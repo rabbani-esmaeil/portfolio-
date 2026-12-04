@@ -165,6 +165,23 @@
         }
       });
     }
+const API_URL = "https://script.google.com/macros/s/AKfycbymm-pXFjkeSM4dLrL9VOTdf8ii4b2J7py4qZY_A9RA1AG1usrYVms5v6rlyMGmxL9OZQ/exec";
+
+// نمونه خواندن لیست موزیک‌ها و کتاب
+fetch(`${API_URL}?type=all`)
+  .then(res => res.json())
+  .then(res => console.log(res.data));
+
+// نمونه ثبت پخش موزیک (یا ارسال فرم تماس)
+fetch(API_URL, {
+  method: "POST",
+  headers: { "Content-Type": "text/plain;charset=utf-8" },
+  body: JSON.stringify({
+    action: "increment_music",
+    id: "track-01",
+    field: "plays"
+  })
+});
   </script>
 </body>
 </html>
