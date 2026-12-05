@@ -495,9 +495,15 @@
       if (!url) return '<p class="text-xs text-amber-600 mb-3">⚠️ لینک ویدیو ثبت نشده است.</p>';
       const driveMatch = url.match(/(?:id=|\/d\/)([a-zA-Z0-9_-]{20,})/);
       if (url.includes('drive.google.com') && driveMatch) {
-        return `<iframe src="https://drive.google.com/file/d/${driveMatch[1]}/preview" class="w-full aspect-video rounded-xl mb-3 border-0 bg-black" allow="autoplay; fullscreen"></iframe>`;
+        const fid = driveMatch[1];
+        return `
+          <div class="relative w-full rounded-xl overflow-hidden bg-black mb-2" style="padding-bottom: 56.25%;">
+            <iframe src="https://drive.google.com/file/d/${fid}/preview" class="absolute inset-0 w-full h-full border-0" allow="autoplay; fullscreen" allowfullscreen></iframe>
+          </div>
+          <a href="https://drive.google.com/file/d/${fid}/view" target="_blank" class="inline-block text-[11px] text-blue-600 dark:text-blue-400 hover:underline mb-3">📺 اگر در موبایل تصویر سیاه است، اینجا بزنید (پخش تمام‌صفحه)</a>
+        `;
       }
-      return `<video controls class="w-full aspect-video rounded-xl mb-3 bg-black"><source src="${escapeHtml(url)}" type="video/mp4"></video>`;
+      return `<video controls playsinline webkit-playsinline preload="metadata" class="w-full rounded-xl mb-3 bg-black max-h-80"><source src="${escapeHtml(url)}" type="video/mp4"></video>`;
     }
 
     function renderMusic() {
