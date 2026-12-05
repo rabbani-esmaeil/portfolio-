@@ -493,6 +493,28 @@
     function getVideoPlayerHtml(v) {
       const url = String(v.video_url || '').trim();
       if (!url) return '<p class="text-xs text-amber-600 mb-3">⚠️ لینک ویدیو ثبت نشده است.</p>';
+
+      // ۱. پشتیبانی از آپارات (لینک معمولی یا لینک امبد)
+      const aparatMatch = url.match(/aparat\.com\/(?:v\/|video\/video\/embed\/videohash\/)([a-zA-Z0-9_-]+)/);
+      if (aparatMatch) {
+        return `
+          <div class="relative w-full rounded-xl overflow-hidden bg-black mb-3" style="padding-bottom: 56.25%;">
+            <iframe src="https://www.aparat.com/video/video/embed/videohash/${aparatMatch[1]}/vt/frame" class="absolute inset-0 w-full h-full border-0" allow="autoplay; fullscreen" allowfullscreen="true" webkitallowfullscreen="true" mozallowfullscreen="true"></iframe>
+          </div>
+        `;
+      }
+
+      // ۲. پشتیبانی از یوتیوب
+      const ytMatch = url.match(/(?:youtube\.com\/watch\?v=|youtu\.be\/|youtube\.com\/embed\/)([a-zA-Z0-9_-]{11})/);
+      if (ytMatch) {
+        return `
+          <div class="relative w-full rounded-xl overflow-hidden bg-black mb-3" style="padding-bottom: 56.25%;">
+            <iframe src="https://www.youtube.com/embed/${ytMatch[1]}" class="absolute inset-0 w-full h-full border-0" allow="autoplay; fullscreen" allowfullscreen></iframe>
+          </div>
+        `;
+      }
+
+      // ۳. پشتیبانی از گوگل درایو
       const driveMatch = url.match(/(?:id=|\/d\/)([a-zA-Z0-9_-]{20,})/);
       if (url.includes('drive.google.com') && driveMatch) {
         const fid = driveMatch[1];
@@ -503,6 +525,8 @@
           <a href="https://drive.google.com/file/d/${fid}/view" target="_blank" class="inline-block text-[11px] text-blue-600 dark:text-blue-400 hover:underline mb-3">📺 اگر در موبایل تصویر سیاه است، اینجا بزنید (پخش تمام‌صفحه)</a>
         `;
       }
+
+      // ۴. فایل مستقیم MP4
       return `<video controls playsinline webkit-playsinline preload="metadata" class="w-full rounded-xl mb-3 bg-black max-h-80"><source src="${escapeHtml(url)}" type="video/mp4"></video>`;
     }
 
