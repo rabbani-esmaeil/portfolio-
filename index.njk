@@ -39,15 +39,16 @@
 
       <nav class="flex flex-wrap items-center gap-1 md:gap-2 text-sm font-medium">
         <button onclick="switchTab('resume')" data-tab="resume" class="nav-btn px-3 py-1.5 rounded-lg bg-blue-600 text-white">رزومه</button>
-        <button onclick="switchTab('art')" data-tab="art" class="nav-btn px-3 py-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800">موزیک و شعر</button>
+        <button onclick="switchTab('art')" data-tab="art" class="nav-btn px-3 py-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800">آثار هنری</button>
         <button onclick="switchTab('notes')" data-tab="notes" class="nav-btn px-3 py-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800">یادداشت‌ها</button>
         <button onclick="switchTab('book')" data-tab="book" class="nav-btn px-3 py-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800">کتاب و ترجمه</button>
         <button onclick="switchTab('contact')" data-tab="contact" class="nav-btn px-3 py-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800">ارتباط با من</button>
       </nav>
 
       <div class="flex items-center gap-2">
+        <button onclick="openAdminModal()" id="adminAddBtn" class="hidden px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-sm">➕ پست جدید</button>
         <button onclick="toggleTheme()" title="تغییر تم" class="p-2 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-sm">🌓</button>
-        <button onclick="openAdminModal()" id="adminLockBtn" title="پنل مدیریت" class="p-2 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-sm">🔒</button>
+        <button onclick="handleLockClick()" id="adminLockBtn" title="ورود / خروج مدیریت" class="p-2 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-sm">🔒</button>
       </div>
     </div>
   </header>
@@ -62,7 +63,7 @@
   <!-- بدنه اصلی -->
   <main class="max-w-5xl mx-auto w-full px-4 py-8 flex-1">
 
-    <!-- ۱. بخش رزومه با گرافیک ارتقایافته -->
+    <!-- ۱. بخش رزومه -->
     <section id="tab-resume" class="tab-section active space-y-8">
       <div class="relative overflow-hidden bg-gradient-to-l from-blue-700 via-indigo-700 to-slate-900 text-white rounded-3xl p-6 md:p-8 shadow-xl">
         <div class="relative z-10 flex flex-col md:flex-row items-center gap-6">
@@ -81,7 +82,6 @@
         </div>
       </div>
 
-      <!-- فیلترهای دسته‌بندی رزومه -->
       <div class="flex flex-wrap items-center justify-between gap-3">
         <h3 class="text-xl font-extrabold flex items-center gap-2">📌 مسیر حرفه‌ای، تحصیلی و پروژه‌ها</h3>
         <div class="flex flex-wrap gap-1.5 text-xs font-bold">
@@ -95,7 +95,7 @@
       <div id="resumeList" class="relative border-r-2 border-slate-200 dark:border-slate-800 pr-6 space-y-5"></div>
     </section>
 
-    <!-- ۲. بخش فعالیت‌های هنری (موزیک و شعر) -->
+    <!-- ۲. بخش آثار هنری (موزیک، شعر و ویدیو) -->
     <section id="tab-art" class="tab-section space-y-10">
       <div>
         <h2 class="text-2xl font-bold mb-5 flex items-center gap-2">🎵 آرشیو موسیقی</h2>
@@ -106,9 +106,14 @@
         <h2 class="text-2xl font-bold mb-5 flex items-center gap-2">✍️ شعرها و دل‌نوشته‌ها</h2>
         <div id="poemsList" class="grid grid-cols-1 md:grid-cols-2 gap-6"></div>
       </div>
+      <hr class="border-slate-200 dark:border-slate-800">
+      <div>
+        <h2 class="text-2xl font-bold mb-5 flex items-center gap-2">🎬 ویدیوها</h2>
+        <div id="videosList" class="grid grid-cols-1 md:grid-cols-2 gap-6"></div>
+      </div>
     </section>
 
-    <!-- ۳. بخش یادداشت‌ها و پست‌ها -->
+    <!-- ۳. بخش یادداشت‌ها -->
     <section id="tab-notes" class="tab-section space-y-6">
       <h2 class="text-2xl font-bold flex items-center gap-2">📝 یادداشت‌ها و پست‌ها</h2>
       <div id="notesList" class="grid grid-cols-1 md:grid-cols-2 gap-6"></div>
@@ -120,7 +125,7 @@
       <div id="bookList" class="space-y-6"></div>
     </section>
 
-    <!-- ۵. بخش ارتباط با من و شبکه‌های اجتماعی -->
+    <!-- ۵. بخش ارتباط با من -->
     <section id="tab-contact" class="tab-section space-y-8">
       <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
         <a href="https://www.linkedin.com/in/esmaeil-rabbani-53648672" target="_blank" class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 rounded-2xl hover:border-blue-500 transition flex items-center gap-4">
@@ -176,15 +181,15 @@
     </div>
   </div>
 
-  <!-- مودال ورود و پنل مدیریت اختصاصی (افزودن + ویرایش) -->
+  <!-- مودال ورود و پنل مدیریت -->
   <div id="adminModal" class="fixed inset-0 z-50 hidden bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-white dark:bg-slate-900 rounded-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto p-6 relative shadow-2xl">
       <button onclick="closeModal('adminModal')" class="absolute top-4 left-4 text-slate-400 hover:text-red-500 text-xl">✕</button>
 
-      <!-- مرحله ۱: فرم ورود ادمین -->
+      <!-- مرحله ۱: فرم ورود -->
       <div id="adminLoginView">
         <h3 class="text-lg font-bold mb-1">🔒 ورود به پنل مدیریت</h3>
-        <p class="text-xs text-slate-500 mb-5">برای افزودن یا ویرایش محتوای بخش‌های سایت وارد شوید.</p>
+        <p class="text-xs text-slate-500 mb-5">برای افزودن، ویرایش یا آرشیو محتوای سایت وارد شوید.</p>
         <form onsubmit="handleAdminLogin(event)" class="space-y-3 text-sm">
           <input type="text" id="login_user" required placeholder="نام کاربری" class="w-full px-4 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700">
           <input type="password" id="login_pass" required placeholder="رمز عبور" class="w-full px-4 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700">
@@ -193,7 +198,7 @@
         </form>
       </div>
 
-      <!-- مرحله ۲: داشبورد با تب‌های مجزا -->
+      <!-- مرحله ۲: داشبورد افزودن / ویرایش -->
       <div id="adminDashboardView" class="hidden">
         <div class="flex items-center justify-between mb-4 pl-8">
           <h3 id="adm_modal_title" class="text-lg font-bold">⚙️ افزودن محتوای جدید</h3>
@@ -203,6 +208,7 @@
         <div id="adm_tabs_bar" class="flex flex-wrap gap-2 mb-5 border-b border-slate-200 dark:border-slate-800 pb-3 text-xs font-bold">
           <button type="button" onclick="selectAdminTab('music')" data-admtab="music" class="adm-tab px-3 py-2 rounded-lg bg-blue-600 text-white">🎵 موزیک</button>
           <button type="button" onclick="selectAdminTab('poems')" data-admtab="poems" class="adm-tab px-3 py-2 rounded-lg bg-slate-100 dark:bg-slate-800">✍️ شعر</button>
+          <button type="button" onclick="selectAdminTab('videos')" data-admtab="videos" class="adm-tab px-3 py-2 rounded-lg bg-slate-100 dark:bg-slate-800">🎬 ویدیو</button>
           <button type="button" onclick="selectAdminTab('notes')" data-admtab="notes" class="adm-tab px-3 py-2 rounded-lg bg-slate-100 dark:bg-slate-800">📝 یادداشت</button>
           <button type="button" onclick="selectAdminTab('resume')" data-admtab="resume" class="adm-tab px-3 py-2 rounded-lg bg-slate-100 dark:bg-slate-800">📌 رزومه</button>
           <button type="button" onclick="selectAdminTab('book')" data-admtab="book" class="adm-tab px-3 py-2 rounded-lg bg-slate-100 dark:bg-slate-800">📚 کتاب</button>
@@ -210,6 +216,7 @@
 
         <form id="adminForm" onsubmit="submitAdminItem(event)" class="space-y-3 text-sm">
           <div id="adm_fields" class="space-y-3"></div>
+
           <div id="adm_progress_wrap" class="hidden space-y-1.5 pt-1">
             <div class="flex justify-between text-xs font-bold text-blue-600 dark:text-blue-400">
               <span id="adm_progress_text">در حال آپلود فایل...</span>
@@ -219,6 +226,7 @@
               <div id="adm_progress_bar" class="bg-blue-600 h-2.5 rounded-full transition-all duration-200" style="width: 0%"></div>
             </div>
           </div>
+
           <button type="submit" id="adm_btn" class="w-full py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl">ذخیره و انتشار در سایت</button>
           <p id="adm_status" class="text-center text-xs hidden"></p>
         </form>
@@ -229,7 +237,7 @@
 {% raw %}
   <script>
     const API_URL = "https://script.google.com/macros/s/AKfycbymm-pXFjkeSM4dLrL9VOTdf8ii4b2J7py4qZY_A9RA1AG1usrYVms5v6rlyMGmxL9OZQ/exec";
-    let SITE_DATA = { resume: [], music: [], poems: [], notes: [], book: [], comments: [], stats: [] };
+    let SITE_DATA = { resume: [], music: [], poems: [], videos: [], notes: [], book: [], comments: [], stats: [] };
     let CURRENT_ADM_TAB = 'music';
     let CURRENT_RESUME_FILTER = 'all';
     let EDITING_ITEM = null;
@@ -239,8 +247,21 @@
     }
 
     function updateLockIcon() {
+      const logged = isAdmin();
       const btn = document.getElementById('adminLockBtn');
-      if (btn) btn.textContent = isAdmin() ? '🔓' : '🔒';
+      const addBtn = document.getElementById('adminAddBtn');
+      if (btn) btn.textContent = logged ? '🔓' : '🔒';
+      if (addBtn) addBtn.classList.toggle('hidden', !logged);
+    }
+
+    function handleLockClick() {
+      if (isAdmin()) {
+        if (confirm('آیا می‌خواهید از پنل مدیریت سایت خارج شوید؟')) {
+          adminLogout();
+        }
+      } else {
+        openAdminModal();
+      }
     }
 
     if (localStorage.theme === 'dark') document.documentElement.classList.add('dark');
@@ -249,7 +270,6 @@
       localStorage.theme = document.documentElement.classList.contains('dark') ? 'dark' : 'light';
     }
 
-    // جابه‌جایی بین تب‌ها و حفظ تب فعلی بعد از رفرش
     function switchTab(tabName, updateHash = true) {
       const validTabs = ['resume', 'art', 'notes', 'book', 'contact'];
       if (!validTabs.includes(tabName)) tabName = 'resume';
@@ -277,6 +297,10 @@
       return String(d).split('T')[0];
     }
 
+    function isArchived(item) {
+      return item && (item.status === 'archived' || item.status === 'draft');
+    }
+
     async function apiPost(payload) {
       const res = await fetch(API_URL, {
         method: 'POST',
@@ -288,7 +312,11 @@
 
     async function loadSiteData() {
       try {
-        const res = await fetch(`${API_URL}?type=all`);
+        let url = `${API_URL}?type=all`;
+        if (isAdmin()) {
+          url += `&admin_user=${encodeURIComponent(sessionStorage.getItem('adm_user'))}&admin_key=${encodeURIComponent(sessionStorage.getItem('adm_key'))}`;
+        }
+        const res = await fetch(url);
         const json = await res.json();
         if (json.ok) {
           SITE_DATA = json.data;
@@ -307,20 +335,25 @@
       renderResume();
       renderMusic();
       renderPoems();
+      renderVideos();
       renderNotes();
       renderBook();
       const views = (SITE_DATA.stats || []).find(s => s.key === 'site_views');
       if (views) document.getElementById('viewsCount').textContent = Number(views.count || 0) + 1;
     }
 
-    function editBtnHtml(section, id) {
+    function adminControlsHtml(section, item) {
       if (!isAdmin()) return '';
-      const escId = escapeHtml(id);
+      const escId = escapeHtml(item.id);
+      const arch = isArchived(item);
       return `
-        <div class="flex items-center gap-1">
-          <button onclick="moveItem('${section}', '${escId}', 'up')" title="انتقال به قبل" class="text-xs px-2 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-blue-100 dark:hover:bg-blue-900/50">⬆️</button>
-          <button onclick="moveItem('${section}', '${escId}', 'down')" title="انتقال به بعد" class="text-xs px-2 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-blue-100 dark:hover:bg-blue-900/50">⬇️</button>
-          <button onclick="openEditModal('${section}', '${escId}')" class="text-xs px-2.5 py-1 rounded-lg bg-amber-100 dark:bg-amber-900/40 text-amber-700 dark:text-amber-300 hover:bg-amber-200 font-bold">✏️ ویرایش</button>
+        <div class="flex flex-wrap items-center gap-1">
+          ${arch ? `<span class="text-[10px] px-2 py-0.5 rounded-full bg-slate-200 dark:bg-slate-700 text-slate-600 dark:text-slate-300 font-bold">آرشیوشده</span>` : ''}
+          <button onclick="moveItem('${section}', '${escId}', 'up')" title="انتقال به قبل" class="text-xs px-1.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-blue-100 dark:hover:bg-blue-900/50">⬆️</button>
+          <button onclick="moveItem('${section}', '${escId}', 'down')" title="انتقال به بعد" class="text-xs px-1.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-blue-100 dark:hover:bg-blue-900/50">⬇️</button>
+          <button onclick="openEditModal('${section}', '${escId}')" title="ویرایش" class="text-xs px-2 py-1 rounded-lg bg-amber-100 dark:bg-amber-900/40 text-amber-700 dark:text-amber-300 hover:bg-amber-200 font-bold">✏️</button>
+          <button onclick="toggleArchiveItem('${section}', '${escId}')" title="${arch ? 'خروج از آرشیو و انتشار' : 'آرشیو (مخفی کردن)'}" class="text-xs px-2 py-1 rounded-lg ${arch ? 'bg-emerald-100 dark:bg-emerald-900/40 text-emerald-700 dark:text-emerald-300' : 'bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-200'} font-bold">${arch ? '👁️' : '📦'}</button>
+          <button onclick="deleteItem('${section}', '${escId}')" title="حذف دائمی" class="text-xs px-2 py-1 rounded-lg bg-rose-100 dark:bg-rose-900/40 text-rose-700 dark:text-rose-300 hover:bg-rose-200 font-bold">🗑️</button>
         </div>
       `;
     }
@@ -332,22 +365,50 @@
       const targetIdx = direction === 'up' ? idx - 1 : idx + 1;
       if (targetIdx < 0 || targetIdx >= list.length) return;
 
-      // جابه‌جایی آنی در ظاهر سایت
       [list[idx], list[targetIdx]] = [list[targetIdx], list[idx]];
       renderAll();
 
-      // ذخیره دائمی ترتیب جدید در گوگل شیت
       const res = await apiPost({
         action: 'admin_reorder_item',
         admin_user: sessionStorage.getItem('adm_user'),
         admin_key: sessionStorage.getItem('adm_key'),
-        section,
-        id,
-        direction
+        section, id, direction
       });
-      if (!res.ok) {
-        alert(res.error || 'خطا در ذخیره ترتیب جدید');
-        loadSiteData();
+      if (!res.ok) { alert(res.error || 'خطا در تغییر ترتیب'); loadSiteData(); }
+    }
+
+    async function toggleArchiveItem(section, id) {
+      const list = SITE_DATA[section] || [];
+      const item = list.find(x => String(x.id) === String(id));
+      if (!item) return;
+
+      const res = await apiPost({
+        action: 'admin_toggle_archive',
+        admin_user: sessionStorage.getItem('adm_user'),
+        admin_key: sessionStorage.getItem('adm_key'),
+        section, id
+      });
+      if (res.ok) {
+        item.status = res.status;
+        renderAll();
+      } else {
+        alert(res.error || 'خطا در تغییر وضعیت آرشیو');
+      }
+    }
+
+    async function deleteItem(section, id) {
+      if (!confirm('آیا از حذف دائمی این مورد مطمئن هستید؟ این عمل قابل بازگشت نیست.')) return;
+      const res = await apiPost({
+        action: 'admin_delete_item',
+        admin_user: sessionStorage.getItem('adm_user'),
+        admin_key: sessionStorage.getItem('adm_key'),
+        section, id
+      });
+      if (res.ok) {
+        SITE_DATA[section] = (SITE_DATA[section] || []).filter(x => String(x.id) !== String(id));
+        renderAll();
+      } else {
+        alert(res.error || 'خطا در حذف آیتم');
       }
     }
 
@@ -365,30 +426,29 @@
     function renderResume() {
       const el = document.getElementById('resumeList');
       let items = SITE_DATA.resume || [];
-      if (CURRENT_RESUME_FILTER !== 'all') {
-        items = items.filter(i => (i.type || 'work') === CURRENT_RESUME_FILTER);
-      }
+      if (CURRENT_RESUME_FILTER !== 'all') items = items.filter(i => (i.type || 'work') === CURRENT_RESUME_FILTER);
       if (!items.length) { el.innerHTML = '<p class="text-slate-400 text-sm">موردی در این دسته‌بندی ثبت نشده است.</p>'; return; }
 
       const styles = {
-        work: { label: 'سابقه اجرایی', icon: '💼', dot: 'bg-blue-600', border: 'border-r-4 border-r-blue-600', badge: 'bg-blue-50 dark:bg-blue-950 text-blue-700 dark:text-blue-300' },
-        edu: { label: 'تحصیلات', icon: '🎓', dot: 'bg-emerald-600', border: 'border-r-4 border-r-emerald-600', badge: 'bg-emerald-50 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300' },
-        project: { label: 'پروژه', icon: '🚀', dot: 'bg-purple-600', border: 'border-r-4 border-r-purple-600', badge: 'bg-purple-50 dark:bg-purple-950 text-purple-700 dark:text-purple-300' }
+        work: { icon: '💼', dot: 'bg-blue-600', border: 'border-r-4 border-r-blue-600', badge: 'bg-blue-50 dark:bg-blue-950 text-blue-700 dark:text-blue-300' },
+        edu: { icon: '🎓', dot: 'bg-emerald-600', border: 'border-r-4 border-r-emerald-600', badge: 'bg-emerald-50 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300' },
+        project: { icon: '🚀', dot: 'bg-purple-600', border: 'border-r-4 border-r-purple-600', badge: 'bg-purple-50 dark:bg-purple-950 text-purple-700 dark:text-purple-300' }
       };
 
       el.innerHTML = items.map(item => {
         const st = styles[item.type] || styles.work;
+        const archCls = isArchived(item) ? 'opacity-60 border-dashed' : '';
         return `
-          <div class="relative bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 ${st.border} rounded-2xl p-5 shadow-sm hover:shadow-md transition">
+          <div class="relative bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 ${st.border} ${archCls} rounded-2xl p-5 shadow-sm hover:shadow-md transition">
             <span class="absolute -right-[33px] top-6 w-4 h-4 rounded-full ${st.dot} ring-4 ring-slate-50 dark:ring-slate-950"></span>
             <div class="flex flex-wrap items-start justify-between gap-2 mb-2">
               <div>
                 <h4 class="font-extrabold text-base md:text-lg flex items-center gap-2">${st.icon} ${escapeHtml(item.role)}</h4>
                 <div class="text-sm text-slate-600 dark:text-slate-300 font-medium mt-0.5">${escapeHtml(item.organization)}</div>
               </div>
-              <div class="flex items-center gap-2">
+              <div class="flex flex-wrap items-center gap-2">
                 ${item.period ? `<span class="text-xs px-2.5 py-1 rounded-full ${st.badge} font-bold">${escapeHtml(item.period)}</span>` : ''}
-                ${editBtnHtml('resume', item.id)}
+                ${adminControlsHtml('resume', item)}
               </div>
             </div>
             ${item.description ? `<p class="text-sm text-slate-600 dark:text-slate-400 leading-7 whitespace-pre-line mt-3 pt-3 border-t border-slate-100 dark:border-slate-800">${escapeHtml(item.description)}</p>` : ''}
@@ -430,37 +490,49 @@
       return `<audio controls class="w-full h-10 mb-3" onplay="handlePlay('${escapeHtml(m.id)}', this)"><source src="${escapeHtml(url)}" type="audio/mpeg"></audio>`;
     }
 
+    function getVideoPlayerHtml(v) {
+      const url = String(v.video_url || '').trim();
+      if (!url) return '<p class="text-xs text-amber-600 mb-3">⚠️ لینک ویدیو ثبت نشده است.</p>';
+      const driveMatch = url.match(/(?:id=|\/d\/)([a-zA-Z0-9_-]{20,})/);
+      if (url.includes('drive.google.com') && driveMatch) {
+        return `<iframe src="https://drive.google.com/file/d/${driveMatch[1]}/preview" class="w-full aspect-video rounded-xl mb-3 border-0 bg-black" allow="autoplay; fullscreen"></iframe>`;
+      }
+      return `<video controls class="w-full aspect-video rounded-xl mb-3 bg-black"><source src="${escapeHtml(url)}" type="video/mp4"></video>`;
+    }
+
     function renderMusic() {
       const el = document.getElementById('musicList');
       const items = SITE_DATA.music || [];
       if (!items.length) { el.innerHTML = '<p class="text-slate-400 text-sm">هنوز موزیکی منتشر نشده است.</p>'; return; }
-      el.innerHTML = items.map(m => `
-        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl overflow-hidden shadow-sm hover:shadow-md transition flex flex-col justify-between">
-          <div>
-            <div class="relative w-full aspect-square max-h-80 bg-slate-100 dark:bg-slate-800 overflow-hidden flex items-center justify-center">
-              ${m.cover_url
-                ? `<img src="${escapeHtml(m.cover_url)}" aria-hidden="true" class="absolute inset-0 w-full h-full object-cover blur-xl scale-110 opacity-40">
-                   <img src="${escapeHtml(m.cover_url)}" alt="${escapeHtml(m.title)}" class="relative z-10 max-w-full max-h-full object-contain shadow-sm">`
-                : `<div class="w-full h-full bg-gradient-to-br from-blue-600/20 to-indigo-600/20 flex items-center justify-center text-6xl">🎵</div>`}
-              ${isAdmin() ? `<div class="absolute top-3 left-3 z-20 bg-white/90 dark:bg-slate-900/90 backdrop-blur p-1 rounded-xl shadow">${editBtnHtml('music', m.id)}</div>` : ''}
-            </div>
-             
-            <div class="p-5">
-              <div class="mb-3">
-                <h4 class="font-extrabold text-lg">${escapeHtml(m.title)}</h4>
-                <p class="text-xs text-slate-400 mt-0.5">${escapeHtml(formatDate(m.date))}</p>
+      el.innerHTML = items.map(m => {
+        const archCls = isArchived(m) ? 'opacity-60 border-dashed' : '';
+        return `
+          <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 ${archCls} rounded-2xl overflow-hidden shadow-sm hover:shadow-md transition flex flex-col justify-between">
+            <div>
+              <div class="relative w-full aspect-square max-h-80 bg-slate-100 dark:bg-slate-800 overflow-hidden flex items-center justify-center">
+                ${m.cover_url
+                  ? `<img src="${escapeHtml(m.cover_url)}" aria-hidden="true" class="absolute inset-0 w-full h-full object-cover blur-xl scale-110 opacity-40">
+                     <img src="${escapeHtml(m.cover_url)}" alt="${escapeHtml(m.title)}" class="relative z-10 max-w-full max-h-full object-contain shadow-sm">`
+                  : `<div class="w-full h-full bg-gradient-to-br from-blue-600/20 to-indigo-600/20 flex items-center justify-center text-6xl">🎵</div>`}
+                ${isAdmin() ? `<div class="absolute top-3 left-3 z-20 bg-white/90 dark:bg-slate-900/90 backdrop-blur p-1 rounded-xl shadow">${adminControlsHtml('music', m)}</div>` : ''}
               </div>
-              ${m.description ? `<p class="text-xs text-slate-600 dark:text-slate-300 mb-4 leading-6">${escapeHtml(m.description)}</p>` : ''}
-              ${getAudioPlayerHtml(m)}
-              <div class="flex items-center justify-between text-xs text-slate-500">
-                <span>🎧 <span id="plays-${escapeHtml(m.id)}">${m.plays || 0}</span> پخش</span>
-                <button onclick="handleLike('music', '${escapeHtml(m.id)}', this)" class="px-2.5 py-1 rounded-lg bg-rose-50 dark:bg-rose-950/50 text-rose-600 hover:bg-rose-100">❤️ <span>${m.likes || 0}</span></button>
+              <div class="p-5">
+                <div class="mb-3">
+                  <h4 class="font-extrabold text-lg">${escapeHtml(m.title)}</h4>
+                  <p class="text-xs text-slate-400 mt-0.5">${escapeHtml(formatDate(m.date))}</p>
+                </div>
+                ${m.description ? `<p class="text-xs text-slate-600 dark:text-slate-300 mb-4 leading-6">${escapeHtml(m.description)}</p>` : ''}
+                ${getAudioPlayerHtml(m)}
+                <div class="flex items-center justify-between text-xs text-slate-500">
+                  <span>🎧 <span id="plays-${escapeHtml(m.id)}">${m.plays || 0}</span> پخش</span>
+                  <button onclick="handleLike('music', '${escapeHtml(m.id)}', this)" class="px-2.5 py-1 rounded-lg bg-rose-50 dark:bg-rose-950/50 text-rose-600 hover:bg-rose-100">❤️ <span>${m.likes || 0}</span></button>
+                </div>
+                ${renderCommentsBox('music', m.id)}
               </div>
-              ${renderCommentsBox('music', m.id)}
             </div>
           </div>
-        </div>
-      `).join('');
+        `;
+      }).join('');
     }
 
     function renderPoems() {
@@ -468,13 +540,13 @@
       const items = SITE_DATA.poems || [];
       if (!items.length) { el.innerHTML = '<p class="text-slate-400 text-sm">هنوز شعری منتشر نشده است.</p>'; return; }
       el.innerHTML = items.map(p => `
-        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-sm">
-          <div class="flex items-center justify-between gap-2 mb-3">
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 ${isArchived(p) ? 'opacity-60 border-dashed' : ''} rounded-2xl p-5 shadow-sm">
+          <div class="flex items-start justify-between gap-2 mb-3">
             <div>
               <h4 class="font-bold text-base">${escapeHtml(p.title)}</h4>
               <span class="text-xs text-slate-400">${escapeHtml(formatDate(p.date))}</span>
             </div>
-            ${editBtnHtml('poems', p.id)}
+            ${adminControlsHtml('poems', p)}
           </div>
           <div class="poem-text text-sm text-slate-700 dark:text-slate-300 bg-slate-50 dark:bg-slate-800/50 p-4 rounded-xl mb-3">${escapeHtml(p.content)}</div>
           <div class="flex justify-end">
@@ -485,18 +557,43 @@
       `).join('');
     }
 
+    function renderVideos() {
+      const el = document.getElementById('videosList');
+      const items = SITE_DATA.videos || [];
+      if (!items.length) { el.innerHTML = '<p class="text-slate-400 text-sm">هنوز ویدیویی منتشر نشده است.</p>'; return; }
+      el.innerHTML = items.map(v => `
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 ${isArchived(v) ? 'opacity-60 border-dashed' : ''} rounded-2xl p-5 shadow-sm flex flex-col justify-between">
+          <div>
+            <div class="flex items-start justify-between gap-2 mb-3">
+              <div>
+                <h4 class="font-bold text-base">${escapeHtml(v.title)}</h4>
+                <p class="text-xs text-slate-400">${escapeHtml(formatDate(v.date))}</p>
+              </div>
+              ${adminControlsHtml('videos', v)}
+            </div>
+            ${v.description ? `<p class="text-xs text-slate-600 dark:text-slate-300 mb-3 leading-6">${escapeHtml(v.description)}</p>` : ''}
+            ${getVideoPlayerHtml(v)}
+            <div class="flex justify-end">
+              <button onclick="handleLike('video', '${escapeHtml(v.id)}', this)" class="text-xs px-2.5 py-1 rounded-lg bg-rose-50 dark:bg-rose-950/50 text-rose-600 hover:bg-rose-100">❤️ <span>${v.likes || 0}</span></button>
+            </div>
+          </div>
+          ${renderCommentsBox('video', v.id)}
+        </div>
+      `).join('');
+    }
+
     function renderNotes() {
       const el = document.getElementById('notesList');
       const items = SITE_DATA.notes || [];
       if (!items.length) { el.innerHTML = '<p class="text-slate-400 text-sm">هنوز یادداشتی منتشر نشده است.</p>'; return; }
       el.innerHTML = items.map((n, idx) => `
-        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-sm flex flex-col justify-between">
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 ${isArchived(n) ? 'opacity-60 border-dashed' : ''} rounded-2xl p-5 shadow-sm flex flex-col justify-between">
           <div>
-            <div class="flex items-center justify-between text-xs mb-2">
+            <div class="flex flex-wrap items-center justify-between gap-2 text-xs mb-2">
               <span class="px-2 py-0.5 rounded-md bg-indigo-50 dark:bg-indigo-950 text-indigo-600 dark:text-indigo-300">${escapeHtml(n.tag || 'یادداشت')}</span>
               <div class="flex items-center gap-2">
                 <span class="text-slate-400">${escapeHtml(formatDate(n.date))}</span>
-                ${editBtnHtml('notes', n.id)}
+                ${adminControlsHtml('notes', n)}
               </div>
             </div>
             <h4 class="font-bold text-lg mb-2">${escapeHtml(n.title)}</h4>
@@ -518,12 +615,12 @@
       const items = SITE_DATA.book || [];
       if (!items.length) { el.innerHTML = '<p class="text-slate-400 text-sm">اطلاعات کتاب در تب Book وارد نشده است.</p>'; return; }
       el.innerHTML = items.map(b => `
-        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 shadow-sm flex flex-col md:flex-row gap-6">
-          ${b.cover_url ? `<img src="${escapeHtml(b.cover_url)}" class="w-40 h-56 object-cover rounded-xl shadow mx-auto md:mx-0">` : `<div class="w-40 h-56 bg-slate-100 dark:bg-slate-800 rounded-xl flex items-center justify-center text-4xl mx-auto md:mx-0">📖</div>`}
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 ${isArchived(b) ? 'opacity-60 border-dashed' : ''} rounded-2xl p-6 shadow-sm flex flex-col md:flex-row gap-6">
+          ${b.cover_url ? `<img src="${escapeHtml(b.cover_url)}" class="w-40 h-56 object-contain bg-slate-50 dark:bg-slate-800 rounded-xl shadow mx-auto md:mx-0">` : `<div class="w-40 h-56 bg-slate-100 dark:bg-slate-800 rounded-xl flex items-center justify-center text-4xl mx-auto md:mx-0">📖</div>`}
           <div class="flex-1 space-y-3">
-            <div class="flex items-start justify-between gap-2">
+            <div class="flex flex-wrap items-start justify-between gap-2">
               <h3 class="text-xl font-extrabold">${escapeHtml(b.title)}</h3>
-              ${editBtnHtml('book', b.id)}
+              ${adminControlsHtml('book', b)}
             </div>
             <div class="text-sm text-blue-600 dark:text-blue-400 font-medium">${escapeHtml(b.publisher || 'انتشارات جهاد دانشگاهی دانشگاه تهران')} ${b.year ? `• سال انتشار: ${escapeHtml(b.year)}` : ''}</div>
             <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed whitespace-pre-line">${escapeHtml(b.summary)}</p>
@@ -556,7 +653,7 @@
     function handleLike(type, id, btn) {
       if (btn.dataset.liked) return;
       btn.dataset.liked = '1';
-      const actionMap = { music: 'increment_music', poem: 'increment_poem', note: 'increment_note' };
+      const actionMap = { music: 'increment_music', poem: 'increment_poem', note: 'increment_note', video: 'increment_video' };
       const payload = { action: actionMap[type], id };
       if (type === 'music') payload.field = 'likes';
       apiPost(payload).then(res => {
@@ -570,18 +667,11 @@
       const btn = form.querySelector('button');
       btn.disabled = true; btn.textContent = '...';
       const res = await apiPost({
-        action: 'add_comment',
-        target_type: targetType,
-        target_id: targetId,
-        name: form.name.value,
-        comment: form.comment.value
+        action: 'add_comment', target_type: targetType, target_id: targetId,
+        name: form.name.value, comment: form.comment.value
       });
-      if (res.ok) {
-        form.reset();
-        alert('نظر شما ثبت شد و پس از تایید نمایش داده می‌شود.');
-      } else {
-        alert('خطا در ثبت نظر');
-      }
+      if (res.ok) { form.reset(); alert('نظر شما ثبت شد و پس از تایید نمایش داده می‌شود.'); }
+      else { alert('خطا در ثبت نظر'); }
       btn.disabled = false; btn.textContent = 'ارسال';
     }
 
@@ -609,7 +699,7 @@
       btn.disabled = false; btn.textContent = 'ارسال پیام';
     }
 
-    // پنل مدیریت: ورود، افزودن و ویرایش
+    // پنل مدیریت
     function openAdminModal() {
       EDITING_ITEM = null;
       document.getElementById('adm_modal_title').textContent = '⚙️ افزودن محتوای جدید';
@@ -654,10 +744,8 @@
       if (res.ok) {
         sessionStorage.setItem('adm_user', user);
         sessionStorage.setItem('adm_key', pass);
-        document.getElementById('adminLoginView').classList.add('hidden');
-        document.getElementById('adminDashboardView').classList.remove('hidden');
-        selectAdminTab('music');
-        renderAll();
+        closeModal('adminModal');
+        loadSiteData();
       } else {
         err.textContent = res.error || 'اطلاعات ورود اشتباه است';
         err.classList.remove('hidden');
@@ -668,8 +756,8 @@
     function adminLogout() {
       sessionStorage.removeItem('adm_user');
       sessionStorage.removeItem('adm_key');
-      renderAll();
-      openAdminModal();
+      closeModal('adminModal');
+      loadSiteData();
     }
 
     function selectAdminTab(tab) {
@@ -708,13 +796,19 @@
       if (sec === 'music') {
         c.innerHTML =
           lbl('نام قطعه موسیقی', inp('title', 'مثلاً: پاییز تهران')) +
-          lbl(isEdit ? 'آپلود فایل صوتی جدید (فقط در صورت نیاز به تغییر)' : 'آپلود فایل صوتی (MP3 - ترجیحاً زیر ۱۵ مگابایت)', fileInp('audio_file', 'audio/*', !isEdit)) +
+          lbl(isEdit ? 'آپلود فایل صوتی جدید (فقط در صورت نیاز به تغییر)' : 'آپلود فایل صوتی (MP3 - زیر ۱۵ مگابایت)', fileInp('audio_file', 'audio/*', !isEdit)) +
           lbl(isEdit ? 'آپلود تصویر کاور جدید (اختیاری)' : 'آپلود تصویر کاور (اختیاری)', fileInp('cover_file', 'image/*', false)) +
           lbl('توضیحات کوتاه', txt('description', 'توضیحی درباره ساخت یا اجرای این قطعه...', 3, false));
       } else if (sec === 'poems') {
         c.innerHTML =
           lbl('عنوان شعر', inp('title', 'مثلاً: سایه‌ای موهوم')) +
           lbl('متن کامل شعر', txt('content', 'ابیات یا متن شعر را اینجا بنویسید...', 6));
+      } else if (sec === 'videos') {
+        c.innerHTML =
+          lbl('عنوان ویدیو', inp('title', 'مثلاً: اجرای زنده...')) +
+          lbl(isEdit ? 'آپلود ویدیوی جدید (زیر ۲۵ مگابایت - اختیاری)' : 'آپلود فایل ویدیو (MP4 - زیر ۲۵ مگابایت)', fileInp('video_file', 'video/*', false)) +
+          lbl('یا لینک مستقیم ویدیو / گوگل درایو (برای فایل‌های حجیم‌تر)', inp('video_url', 'https://drive.google.com/...', false)) +
+          lbl('توضیحات کوتاه', txt('description', 'توضیحی درباره این ویدیو...', 3, false));
       } else if (sec === 'notes') {
         c.innerHTML =
           lbl('عنوان یادداشت', inp('title', 'عنوان مطلب...')) +
@@ -740,7 +834,7 @@
       }
     }
 
-   async function submitAdminItem(e) {
+    async function submitAdminItem(e) {
       e.preventDefault();
       const form = e.target;
       const btn = document.getElementById('adm_btn');
@@ -831,7 +925,6 @@
       btn.textContent = isEdit ? 'ذخیره تغییرات' : 'ذخیره و انتشار در سایت';
     }
 
-    // بازگرداندن تب قبلی بعد از رفرش
     const initialTab = window.location.hash.replace('#', '');
     if (initialTab) switchTab(initialTab, false);
     loadSiteData();
