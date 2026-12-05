@@ -479,50 +479,7 @@
     }
 
     // پنل مدیریت محتوا
-    function openAdminModal() {
-      renderAdminFields();
-      document.getElementById('adminModal').classList.remove('hidden');
-    }
-
-    function renderAdminFields() {
-      const sec = document.getElementById('adm_section').value;
-      const c = document.getElementById('adm_fields');
-      const inp = (name, ph, req = true) => `<input name="${name}" ${req?'required':''} placeholder="${ph}" class="w-full px-3 py-2 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700">`;
-      const txt = (name, ph, req = true) => `<textarea name="${name}" rows="4" ${req?'required':''} placeholder="${ph}" class="w-full px-3 py-2 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700"></textarea>`;
-
-      if (sec === 'notes') c.innerHTML = inp('title','عنوان یادداشت') + inp('date','تاریخ (مثلاً آذر ۱۴۰۵)') + inp('tag','برچسب (مثلاً مدیریت، فناوری)',false) + inp('summary','خلاصه کوتاه',false) + txt('content','متن کامل یادداشت');
-      else if (sec === 'music') c.innerHTML = inp('title','نام قطعه') + inp('date','تاریخ',false) + inp('audio_url','لینک مستقیم فایل صوتی (MP3)') + inp('cover_url','لینک تصویر کاور (اختیاری)',false) + txt('description','توضیحات کوتاه',false);
-      else if (sec === 'poems') c.innerHTML = inp('title','عنوان شعر') + inp('date','تاریخ',false) + txt('content','متن شعر');
-      else if (sec === 'resume') c.innerHTML = inp('role','سمت / عنوان') + inp('organization','سازمان / دانشگاه') + inp('period','بازه زمانی (مثلاً ۱۴۰۲ تاکنون)') + `<select name="type" class="w-full px-3 py-2 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700"><option value="work">سابقه اجرایی</option><option value="edu">تحصیلات</option><option value="project">پروژه</option></select>` + txt('description','توضیحات دستاوردها',false);
-      else if (sec === 'book') c.innerHTML = inp('title','نام کتاب') + inp('publisher','ناشر (پیش‌فرض: انتشارات جهاد دانشگاهی دانشگاه تهران)',false) + inp('year','سال انتشار',false) + inp('cover_url','لینک تصویر جلد',false) + inp('buy_url','لینک صفحه کتاب در سایت ناشر (اختیاری)',false) + txt('summary','معرفی کتاب');
-    }
-
-    async function submitAdminItem(e) {
-      e.preventDefault();
-      const btn = document.getElementById('adm_btn');
-      const st = document.getElementById('adm_status');
-      const fd = new FormData(e.target);
-      const payload = {
-        action: 'admin_add_item',
-        admin_key: document.getElementById('adm_key').value,
-        section: document.getElementById('adm_section').value
-      };
-      fd.forEach((v, k) => payload[k] = v);
-
-      btn.disabled = true; btn.textContent = 'در حال ثبت...';
-      const res = await apiPost(payload);
-      st.classList.remove('hidden');
-      if (res.ok) {
-        st.className = 'text-center text-xs text-emerald-600';
-        st.textContent = 'محتوا با موفقیت ثبت شد! صفحه در حال به‌روزرسانی است...';
-        e.target.reset();
-        setTimeout(() => { closeModal('adminModal'); loadSiteData(); }, 1000);
-      } else {
-        st.className = 'text-center text-xs text-red-600';
-        st.textContent = res.error || 'خطا در ثبت محتوا';
-      }
-      btn.disabled = false; btn.textContent = 'ذخیره و انتشار در سایت';
-    }
+    
 
     loadSiteData();
   </script>
