@@ -47,7 +47,7 @@
 
       <div class="flex items-center gap-2">
         <button onclick="toggleTheme()" title="تغییر تم" class="p-2 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-sm">🌓</button>
-        <button onclick="openAdminModal()" title="پنل افزودن محتوا" class="p-2 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-sm">🔒</button>
+        <button onclick="openAdminModal()" title="پنل مدیریت" class="p-2 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-sm">🔒</button>
       </div>
     </div>
   </header>
@@ -76,9 +76,7 @@
 
       <div>
         <h3 class="text-xl font-bold mb-6 flex items-center gap-2">📌 مسیر حرفه‌ای، تحصیلی و پروژه‌ها</h3>
-        <div id="resumeList" class="relative border-r-2 border-blue-200 dark:border-slate-700 pr-6 space-y-6">
-          <!-- آیتم‌های رزومه اینجا لود می‌شوند -->
-        </div>
+        <div id="resumeList" class="relative border-r-2 border-blue-200 dark:border-slate-700 pr-6 space-y-6"></div>
       </div>
     </section>
 
@@ -155,7 +153,7 @@
     © اسماعیل ربانی — تمامی حقوق محفوظ است | <span id="viewsCount">...</span> بازدید
   </footer>
 
-  <!-- مودال نمایش کامل یادداشت + کامنت -->
+  <!-- مودال نمایش کامل یادداشت -->
   <div id="noteModal" class="fixed inset-0 z-50 hidden bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-white dark:bg-slate-900 rounded-2xl max-w-2xl w-full max-h-[85vh] overflow-y-auto p-6 relative">
       <button onclick="closeModal('noteModal')" class="absolute top-4 left-4 text-slate-400 hover:text-red-500 text-xl">✕</button>
@@ -163,7 +161,7 @@
     </div>
   </div>
 
- <!-- مودال ورود و پنل مدیریت اختصاصی -->
+  <!-- مودال ورود و پنل مدیریت اختصاصی -->
   <div id="adminModal" class="fixed inset-0 z-50 hidden bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-white dark:bg-slate-900 rounded-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto p-6 relative shadow-2xl">
       <button onclick="closeModal('adminModal')" class="absolute top-4 left-4 text-slate-400 hover:text-red-500 text-xl">✕</button>
@@ -187,7 +185,6 @@
           <button onclick="adminLogout()" class="text-xs text-red-500 hover:underline">خروج از حساب</button>
         </div>
 
-        <!-- تب‌های انتخاب نوع محتوا -->
         <div class="flex flex-wrap gap-2 mb-5 border-b border-slate-200 dark:border-slate-800 pb-3 text-xs font-bold">
           <button type="button" onclick="selectAdminTab('music')" data-admtab="music" class="adm-tab px-3 py-2 rounded-lg bg-blue-600 text-white">🎵 موزیک</button>
           <button type="button" onclick="selectAdminTab('poems')" data-admtab="poems" class="adm-tab px-3 py-2 rounded-lg bg-slate-100 dark:bg-slate-800">✍️ شعر</button>
@@ -205,18 +202,18 @@
     </div>
   </div>
 
+{% raw %}
   <script>
     const API_URL = "https://script.google.com/macros/s/AKfycbymm-pXFjkeSM4dLrL9VOTdf8ii4b2J7py4qZY_A9RA1AG1usrYVms5v6rlyMGmxL9OZQ/exec";
     let SITE_DATA = { resume: [], music: [], poems: [], notes: [], book: [], comments: [], stats: [] };
+    let CURRENT_ADM_TAB = 'music';
 
-    // تغییر تم شب و روز
     if (localStorage.theme === 'dark') document.documentElement.classList.add('dark');
     function toggleTheme() {
       document.documentElement.classList.toggle('dark');
       localStorage.theme = document.documentElement.classList.contains('dark') ? 'dark' : 'light';
     }
 
-    // جابه‌جایی بین تب‌ها
     function switchTab(tabName) {
       document.querySelectorAll('.tab-section').forEach(el => el.classList.remove('active'));
       document.getElementById('tab-' + tabName).classList.add('active');
@@ -230,10 +227,15 @@
     }
 
     function escapeHtml(str) {
-  const div = document.createElement('div');
-  div.textContent = str || '';
-  return div.innerHTML.replace(/"/g, '&' + 'quot;').replace(/'/g, '&' + '#39;');
-}
+      const div = document.createElement('div');
+      div.textContent = str || '';
+      return div.innerHTML.replace(/"/g, '&' + 'quot;').replace(/'/g, '&' + '#39;');
+    }
+
+    function formatDate(d) {
+      if (!d) return '';
+      return String(d).split('T')[0];
+    }
 
     async function apiPost(payload) {
       const res = await fetch(API_URL, {
@@ -244,7 +246,6 @@
       return res.json();
     }
 
-    // دریافت اولیه همه اطلاعات
     async function loadSiteData() {
       try {
         const res = await fetch(`${API_URL}?type=all`);
@@ -284,7 +285,7 @@
             <span class="text-xs px-2.5 py-1 rounded-full bg-blue-50 dark:bg-blue-950 text-blue-700 dark:text-blue-300 font-medium">${escapeHtml(item.period)}</span>
           </div>
           <div class="text-sm text-blue-600 dark:text-blue-400 font-medium mb-2">${escapeHtml(item.organization)} <span class="text-xs text-slate-400">• ${typeLabels[item.type] || 'سابقه'}</span></div>
-          <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">${escapeHtml(item.description)}</p>
+          <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed whitespace-pre-line">${escapeHtml(item.description)}</p>
         </div>
       `).join('');
     }
@@ -323,7 +324,7 @@
               ${m.cover_url ? `<img src="${escapeHtml(m.cover_url)}" class="w-16 h-16 rounded-xl object-cover">` : `<div class="w-16 h-16 rounded-xl bg-blue-100 dark:bg-blue-950 flex items-center justify-center text-2xl">🎵</div>`}
               <div>
                 <h4 class="font-bold text-base">${escapeHtml(m.title)}</h4>
-                <p class="text-xs text-slate-400">${escapeHtml(m.date)}</p>
+                <p class="text-xs text-slate-400">${escapeHtml(formatDate(m.date))}</p>
               </div>
             </div>
             ${m.description ? `<p class="text-xs text-slate-600 dark:text-slate-300 mb-3">${escapeHtml(m.description)}</p>` : ''}
@@ -348,7 +349,7 @@
         <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-sm">
           <div class="flex items-center justify-between mb-3">
             <h4 class="font-bold text-base">${escapeHtml(p.title)}</h4>
-            <span class="text-xs text-slate-400">${escapeHtml(p.date)}</span>
+            <span class="text-xs text-slate-400">${escapeHtml(formatDate(p.date))}</span>
           </div>
           <div class="poem-text text-sm text-slate-700 dark:text-slate-300 bg-slate-50 dark:bg-slate-800/50 p-4 rounded-xl mb-3">${escapeHtml(p.content)}</div>
           <div class="flex justify-end">
@@ -368,7 +369,7 @@
           <div>
             <div class="flex items-center justify-between text-xs mb-2">
               <span class="px-2 py-0.5 rounded-md bg-indigo-50 dark:bg-indigo-950 text-indigo-600 dark:text-indigo-300">${escapeHtml(n.tag || 'یادداشت')}</span>
-              <span class="text-slate-400">${escapeHtml(n.date)}</span>
+              <span class="text-slate-400">${escapeHtml(formatDate(n.date))}</span>
             </div>
             <h4 class="font-bold text-lg mb-2">${escapeHtml(n.title)}</h4>
             <p class="text-sm text-slate-600 dark:text-slate-300 line-clamp-3 mb-4">${escapeHtml(n.summary || n.content)}</p>
@@ -404,7 +405,7 @@
     function openNoteModal(idx) {
       const n = SITE_DATA.notes[idx];
       document.getElementById('noteModalBody').innerHTML = `
-        <span class="text-xs text-indigo-600">${escapeHtml(n.tag || '')} • ${escapeHtml(n.date)}</span>
+        <span class="text-xs text-indigo-600">${escapeHtml(n.tag || '')} • ${escapeHtml(formatDate(n.date))}</span>
         <h3 class="text-xl font-extrabold mt-1 mb-4">${escapeHtml(n.title)}</h3>
         <div class="text-sm leading-8 text-slate-700 dark:text-slate-200 whitespace-pre-line">${escapeHtml(n.content)}</div>
       `;
@@ -413,7 +414,6 @@
 
     function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
 
-    // تعاملات: پخش، لایک، کامنت و فرم تماس
     function handlePlay(id, audioEl) {
       if (audioEl.dataset.counted) return;
       audioEl.dataset.counted = '1';
@@ -478,10 +478,128 @@
       btn.disabled = false; btn.textContent = 'ارسال پیام';
     }
 
-    // پنل مدیریت محتوا
-    
+    function openAdminModal() {
+      const isLogged = sessionStorage.getItem('adm_user') && sessionStorage.getItem('adm_key');
+      document.getElementById('adminLoginView').classList.toggle('hidden', !!isLogged);
+      document.getElementById('adminDashboardView').classList.toggle('hidden', !isLogged);
+      if (isLogged) selectAdminTab(CURRENT_ADM_TAB);
+      document.getElementById('adminModal').classList.remove('hidden');
+    }
+
+    async function handleAdminLogin(e) {
+      e.preventDefault();
+      const btn = document.getElementById('login_btn');
+      const err = document.getElementById('login_err');
+      const user = document.getElementById('login_user').value.trim();
+      const pass = document.getElementById('login_pass').value;
+
+      btn.disabled = true; btn.textContent = 'در حال بررسی...';
+      err.classList.add('hidden');
+
+      const res = await apiPost({ action: 'admin_login', admin_user: user, admin_key: pass });
+      if (res.ok) {
+        sessionStorage.setItem('adm_user', user);
+        sessionStorage.setItem('adm_key', pass);
+        document.getElementById('adminLoginView').classList.add('hidden');
+        document.getElementById('adminDashboardView').classList.remove('hidden');
+        selectAdminTab('music');
+      } else {
+        err.textContent = res.error || 'اطلاعات ورود اشتباه است';
+        err.classList.remove('hidden');
+      }
+      btn.disabled = false; btn.textContent = 'ورود به پنل';
+    }
+
+    function adminLogout() {
+      sessionStorage.removeItem('adm_user');
+      sessionStorage.removeItem('adm_key');
+      openAdminModal();
+    }
+
+    function selectAdminTab(tab) {
+      CURRENT_ADM_TAB = tab;
+      document.querySelectorAll('.adm-tab').forEach(btn => {
+        const active = btn.dataset.admtab === tab;
+        btn.className = active
+          ? 'adm-tab px-3 py-2 rounded-lg bg-blue-600 text-white'
+          : 'adm-tab px-3 py-2 rounded-lg bg-slate-100 dark:bg-slate-800';
+      });
+      renderAdminFields(tab);
+    }
+
+    function renderAdminFields(sec) {
+      const c = document.getElementById('adm_fields');
+      const lbl = (t, el) => `<div><label class="block text-xs font-bold mb-1 text-slate-600 dark:text-slate-300">${t}</label>${el}</div>`;
+      const inp = (name, ph, req = true) => `<input name="${name}" ${req?'required':''} placeholder="${ph}" class="w-full px-3 py-2 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700">`;
+      const txt = (name, ph, rows = 4, req = true) => `<textarea name="${name}" rows="${rows}" ${req?'required':''} placeholder="${ph}" class="w-full px-3 py-2 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700"></textarea>`;
+
+      if (sec === 'music') {
+        c.innerHTML =
+          lbl('نام قطعه موسیقی', inp('title', 'مثلاً: پاییز تهران')) +
+          lbl('تاریخ انتشار', inp('date', 'مثلاً: آذر ۱۴۰۵', false)) +
+          lbl('لینک مستقیم فایل صوتی (MP3)', inp('audio_url', 'https://esmaeilrabbani.ir/uploads/...')) +
+          lbl('لینک تصویر کاور (اختیاری)', inp('cover_url', 'https://...', false)) +
+          lbl('توضیحات کوتاه', txt('description', 'توضیحی درباره ساخت یا اجرای این قطعه...', 3, false));
+      } else if (sec === 'poems') {
+        c.innerHTML =
+          lbl('عنوان شعر (فقط اسم شعر)', inp('title', 'مثلاً: سایه‌ای موهوم')) +
+          lbl('تاریخ سرودن', inp('date', 'مثلاً: آذر ۱۴۰۵', false)) +
+          lbl('متن کامل شعر', txt('content', 'ابیات یا متن شعر را اینجا بنویسید...', 6));
+      } else if (sec === 'notes') {
+        c.innerHTML =
+          lbl('عنوان یادداشت', inp('title', 'عنوان مطلب...')) +
+          lbl('تاریخ', inp('date', 'مثلاً: آذر ۱۴۰۵')) +
+          lbl('برچسب موضوعی', inp('tag', 'مدیریت، فناوری، شخصی...', false)) +
+          lbl('خلاصه کوتاه (برای نمایش در کارت)', inp('summary', 'یک یا دو خط خلاصه...', false)) +
+          lbl('متن کامل یادداشت', txt('content', 'متن کامل را اینجا بنویسید...', 6));
+      } else if (sec === 'resume') {
+        c.innerHTML =
+          lbl('سمت / عنوان شغلی یا تحصیلی', inp('role', 'مثلاً: کارشناس ارشد حوزه ریاست')) +
+          lbl('نام سازمان / دانشگاه', inp('organization', 'مثلاً: معاونت علمی، فناوری و اقتصاد دانش‌بنیان')) +
+          lbl('بازه زمانی', inp('period', 'مثلاً: ۱۴۰۲ تاکنون')) +
+          lbl('نوع سابقه', `<select name="type" class="w-full px-3 py-2 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700"><option value="work">سابقه اجرایی</option><option value="edu">تحصیلات</option><option value="project">پروژه</option></select>`) +
+          lbl('شرح وظایف و دستاوردها', txt('description', 'توضیحات...', 4, false));
+      } else if (sec === 'book') {
+        c.innerHTML =
+          lbl('نام کتاب', inp('title', 'عنوان کتاب...')) +
+          lbl('ناشر', inp('publisher', 'انتشارات جهاد دانشگاهی دانشگاه تهران', false)) +
+          lbl('سال انتشار', inp('year', 'مثلاً: ۱۴۰۴', false)) +
+          lbl('لینک تصویر جلد', inp('cover_url', 'https://...', false)) +
+          lbl('لینک صفحه کتاب در سایت ناشر (اختیاری)', inp('buy_url', 'https://...', false)) +
+          lbl('معرفی و خلاصه کتاب', txt('summary', 'توضیحات کتاب...', 5));
+      }
+    }
+
+    async function submitAdminItem(e) {
+      e.preventDefault();
+      const btn = document.getElementById('adm_btn');
+      const st = document.getElementById('adm_status');
+      const fd = new FormData(e.target);
+      const payload = {
+        action: 'admin_add_item',
+        admin_user: sessionStorage.getItem('adm_user'),
+        admin_key: sessionStorage.getItem('adm_key'),
+        section: CURRENT_ADM_TAB
+      };
+      fd.forEach((v, k) => payload[k] = v);
+
+      btn.disabled = true; btn.textContent = 'در حال ثبت...';
+      const res = await apiPost(payload);
+      st.classList.remove('hidden');
+      if (res.ok) {
+        st.className = 'text-center text-xs text-emerald-600';
+        st.textContent = 'محتوا با موفقیت ثبت و منتشر شد!';
+        e.target.reset();
+        setTimeout(() => { st.classList.add('hidden'); loadSiteData(); }, 1000);
+      } else {
+        st.className = 'text-center text-xs text-red-600';
+        st.textContent = res.error || 'خطا در ثبت محتوا';
+      }
+      btn.disabled = false; btn.textContent = 'ذخیره و انتشار در سایت';
+    }
 
     loadSiteData();
   </script>
+{% endraw %}
 </body>
 </html>
