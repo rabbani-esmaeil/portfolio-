@@ -210,6 +210,15 @@
 
         <form id="adminForm" onsubmit="submitAdminItem(event)" class="space-y-3 text-sm">
           <div id="adm_fields" class="space-y-3"></div>
+          <div id="adm_progress_wrap" class="hidden space-y-1.5 pt-1">
+            <div class="flex justify-between text-xs font-bold text-blue-600 dark:text-blue-400">
+              <span id="adm_progress_text">در حال آپلود فایل...</span>
+              <span id="adm_progress_pct">0%</span>
+            </div>
+            <div class="w-full bg-slate-200 dark:bg-slate-800 rounded-full h-2.5 overflow-hidden">
+              <div id="adm_progress_bar" class="bg-blue-600 h-2.5 rounded-full transition-all duration-200" style="width: 0%"></div>
+            </div>
+          </div>
           <button type="submit" id="adm_btn" class="w-full py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl">ذخیره و انتشار در سایت</button>
           <p id="adm_status" class="text-center text-xs hidden"></p>
         </form>
@@ -426,26 +435,28 @@
       const items = SITE_DATA.music || [];
       if (!items.length) { el.innerHTML = '<p class="text-slate-400 text-sm">هنوز موزیکی منتشر نشده است.</p>'; return; }
       el.innerHTML = items.map(m => `
-        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-sm flex flex-col justify-between">
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl overflow-hidden shadow-sm hover:shadow-md transition flex flex-col justify-between">
           <div>
-            <div class="flex items-start justify-between gap-2 mb-3">
-              <div class="flex items-center gap-4">
-                ${m.cover_url ? `<img src="${escapeHtml(m.cover_url)}" class="w-16 h-16 rounded-xl object-cover shadow">` : `<div class="w-16 h-16 rounded-xl bg-blue-100 dark:bg-blue-950 flex items-center justify-center text-2xl">🎵</div>`}
-                <div>
-                  <h4 class="font-bold text-base">${escapeHtml(m.title)}</h4>
-                  <p class="text-xs text-slate-400">${escapeHtml(formatDate(m.date))}</p>
-                </div>
-              </div>
-              ${editBtnHtml('music', m.id)}
+            <div class="relative w-full h-60 bg-slate-100 dark:bg-slate-800">
+              ${m.cover_url
+                ? `<img src="${escapeHtml(m.cover_url)}" alt="${escapeHtml(m.title)}" class="w-full h-full object-cover">`
+                : `<div class="w-full h-full bg-gradient-to-br from-blue-600/20 to-indigo-600/20 flex items-center justify-center text-6xl">🎵</div>`}
+              ${isAdmin() ? `<div class="absolute top-3 left-3 bg-white/90 dark:bg-slate-900/90 backdrop-blur p-1 rounded-xl shadow">${editBtnHtml('music', m.id)}</div>` : ''}
             </div>
-            ${m.description ? `<p class="text-xs text-slate-600 dark:text-slate-300 mb-3 leading-6">${escapeHtml(m.description)}</p>` : ''}
-            ${getAudioPlayerHtml(m)}
-            <div class="flex items-center justify-between text-xs text-slate-500">
-              <span>🎧 <span id="plays-${escapeHtml(m.id)}">${m.plays || 0}</span> پخش</span>
-              <button onclick="handleLike('music', '${escapeHtml(m.id)}', this)" class="px-2.5 py-1 rounded-lg bg-rose-50 dark:bg-rose-950/50 text-rose-600 hover:bg-rose-100">❤️ <span>${m.likes || 0}</span></button>
+            <div class="p-5">
+              <div class="mb-3">
+                <h4 class="font-extrabold text-lg">${escapeHtml(m.title)}</h4>
+                <p class="text-xs text-slate-400 mt-0.5">${escapeHtml(formatDate(m.date))}</p>
+              </div>
+              ${m.description ? `<p class="text-xs text-slate-600 dark:text-slate-300 mb-4 leading-6">${escapeHtml(m.description)}</p>` : ''}
+              ${getAudioPlayerHtml(m)}
+              <div class="flex items-center justify-between text-xs text-slate-500">
+                <span>🎧 <span id="plays-${escapeHtml(m.id)}">${m.plays || 0}</span> پخش</span>
+                <button onclick="handleLike('music', '${escapeHtml(m.id)}', this)" class="px-2.5 py-1 rounded-lg bg-rose-50 dark:bg-rose-950/50 text-rose-600 hover:bg-rose-100">❤️ <span>${m.likes || 0}</span></button>
+              </div>
+              ${renderCommentsBox('music', m.id)}
             </div>
           </div>
-          ${renderCommentsBox('music', m.id)}
         </div>
       `).join('');
     }
@@ -727,11 +738,35 @@
       }
     }
 
+    function apiPostWithProgress(payload, onProgress) {
+      return new Promise((resolve, reject) => {
+        const xhr = new XMLHttpRequest();
+        xhr.open('POST', API_URL, true);
+        xhr.setRequestHeader('Content-Type', 'text/plain;charset=utf-8');
+        xhr.upload.onprogress = (ev) => {
+          if (ev.lengthComputable && onProgress) {
+            const pct = Math.min(95, Math.round((ev.loaded / ev.total) * 95));
+            onProgress(pct, pct >= 95 ? 'در حال ذخیره در گوگل درایو و شیت...' : 'در حال آپلود فایل...');
+          }
+        };
+        xhr.onload = () => {
+          try { resolve(JSON.parse(xhr.responseText)); }
+          catch (err) { reject(err); }
+        };
+        xhr.onerror = () => reject(new Error('Network error'));
+        xhr.send(JSON.stringify(payload));
+      });
+    }
+
     async function submitAdminItem(e) {
       e.preventDefault();
       const form = e.target;
       const btn = document.getElementById('adm_btn');
       const st = document.getElementById('adm_status');
+      const pWrap = document.getElementById('adm_progress_wrap');
+      const pBar = document.getElementById('adm_progress_bar');
+      const pPct = document.getElementById('adm_progress_pct');
+      const pTxt = document.getElementById('adm_progress_text');
       const fd = new FormData(form);
 
       const isEdit = !!EDITING_ITEM;
@@ -749,8 +784,12 @@
       }
 
       btn.disabled = true;
-      btn.textContent = 'در حال آپلود و ذخیره... (لطفاً صبر کنید)';
+      btn.textContent = 'لطفاً صبر کنید...';
       st.classList.add('hidden');
+      pWrap.classList.remove('hidden');
+      pBar.style.width = '5%';
+      pPct.textContent = '5%';
+      pTxt.textContent = 'در حال آماده‌سازی فایل‌ها...';
 
       try {
         for (const [k, v] of fd.entries()) {
@@ -761,7 +800,16 @@
           }
         }
 
-        const res = await apiPost(payload);
+        const res = await apiPostWithProgress(payload, (pct, msg) => {
+          pBar.style.width = pct + '%';
+          pPct.textContent = pct + '%';
+          pTxt.textContent = msg;
+        });
+
+        pBar.style.width = '100%';
+        pPct.textContent = '100%';
+        pTxt.textContent = 'تکمیل شد!';
+
         st.classList.remove('hidden');
         if (res.ok) {
           st.className = 'text-center text-xs text-emerald-600';
@@ -769,6 +817,7 @@
           form.reset();
           setTimeout(() => {
             st.classList.add('hidden');
+            pWrap.classList.add('hidden');
             closeModal('adminModal');
             loadSiteData();
           }, 900);
