@@ -437,12 +437,14 @@
       el.innerHTML = items.map(m => `
         <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl overflow-hidden shadow-sm hover:shadow-md transition flex flex-col justify-between">
           <div>
-            <div class="relative w-full h-60 bg-slate-100 dark:bg-slate-800">
+            <div class="relative w-full aspect-square max-h-80 bg-slate-100 dark:bg-slate-800 overflow-hidden flex items-center justify-center">
               ${m.cover_url
-                ? `<img src="${escapeHtml(m.cover_url)}" alt="${escapeHtml(m.title)}" class="w-full h-full object-cover">`
+                ? `<img src="${escapeHtml(m.cover_url)}" aria-hidden="true" class="absolute inset-0 w-full h-full object-cover blur-xl scale-110 opacity-40">
+                   <img src="${escapeHtml(m.cover_url)}" alt="${escapeHtml(m.title)}" class="relative z-10 max-w-full max-h-full object-contain shadow-sm">`
                 : `<div class="w-full h-full bg-gradient-to-br from-blue-600/20 to-indigo-600/20 flex items-center justify-center text-6xl">🎵</div>`}
-              ${isAdmin() ? `<div class="absolute top-3 left-3 bg-white/90 dark:bg-slate-900/90 backdrop-blur p-1 rounded-xl shadow">${editBtnHtml('music', m.id)}</div>` : ''}
+              ${isAdmin() ? `<div class="absolute top-3 left-3 z-20 bg-white/90 dark:bg-slate-900/90 backdrop-blur p-1 rounded-xl shadow">${editBtnHtml('music', m.id)}</div>` : ''}
             </div>
+             
             <div class="p-5">
               <div class="mb-3">
                 <h4 class="font-extrabold text-lg">${escapeHtml(m.title)}</h4>
