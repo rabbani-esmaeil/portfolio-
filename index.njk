@@ -306,7 +306,40 @@
 
     function editBtnHtml(section, id) {
       if (!isAdmin()) return '';
-      return `<button onclick="openEditModal('${section}', '${escapeHtml(id)}')" class="text-xs px-2.5 py-1 rounded-lg bg-amber-100 dark:bg-amber-900/40 text-amber-700 dark:text-amber-300 hover:bg-amber-200 font-bold">✏️ ویرایش</button>`;
+      const escId = escapeHtml(id);
+      return `
+        <div class="flex items-center gap-1">
+          <button onclick="moveItem('${section}', '${escId}', 'up')" title="انتقال به قبل" class="text-xs px-2 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-blue-100 dark:hover:bg-blue-900/50">⬆️</button>
+          <button onclick="moveItem('${section}', '${escId}', 'down')" title="انتقال به بعد" class="text-xs px-2 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-blue-100 dark:hover:bg-blue-900/50">⬇️</button>
+          <button onclick="openEditModal('${section}', '${escId}')" class="text-xs px-2.5 py-1 rounded-lg bg-amber-100 dark:bg-amber-900/40 text-amber-700 dark:text-amber-300 hover:bg-amber-200 font-bold">✏️ ویرایش</button>
+        </div>
+      `;
+    }
+
+    async function moveItem(section, id, direction) {
+      const list = SITE_DATA[section] || [];
+      const idx = list.findIndex(x => String(x.id) === String(id));
+      if (idx === -1) return;
+      const targetIdx = direction === 'up' ? idx - 1 : idx + 1;
+      if (targetIdx < 0 || targetIdx >= list.length) return;
+
+      // جابه‌جایی آنی در ظاهر سایت
+      [list[idx], list[targetIdx]] = [list[targetIdx], list[idx]];
+      renderAll();
+
+      // ذخیره دائمی ترتیب جدید در گوگل شیت
+      const res = await apiPost({
+        action: 'admin_reorder_item',
+        admin_user: sessionStorage.getItem('adm_user'),
+        admin_key: sessionStorage.getItem('adm_key'),
+        section,
+        id,
+        direction
+      });
+      if (!res.ok) {
+        alert(res.error || 'خطا در ذخیره ترتیب جدید');
+        loadSiteData();
+      }
     }
 
     function filterResume(type) {
