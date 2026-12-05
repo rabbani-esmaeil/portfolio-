@@ -163,24 +163,45 @@
     </div>
   </div>
 
-  <!-- مودال پنل مدیریت (افزودن محتوا) -->
+ <!-- مودال ورود و پنل مدیریت اختصاصی -->
   <div id="adminModal" class="fixed inset-0 z-50 hidden bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-white dark:bg-slate-900 rounded-2xl max-w-lg w-full max-h-[90vh] overflow-y-auto p-6 relative">
+    <div class="bg-white dark:bg-slate-900 rounded-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto p-6 relative shadow-2xl">
       <button onclick="closeModal('adminModal')" class="absolute top-4 left-4 text-slate-400 hover:text-red-500 text-xl">✕</button>
-      <h3 class="text-lg font-bold mb-4">🔒 افزودن محتوای جدید به سایت</h3>
-      <form id="adminForm" onsubmit="submitAdminItem(event)" class="space-y-3 text-sm">
-        <input type="password" id="adm_key" required placeholder="رمز مدیریت (ADMIN_KEY)" class="w-full px-3 py-2 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700">
-        <select id="adm_section" onchange="renderAdminFields()" class="w-full px-3 py-2 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700">
-          <option value="notes">یادداشت / پست جدید</option>
-          <option value="music">موزیک جدید</option>
-          <option value="poems">شعر جدید</option>
-          <option value="resume">آیتم رزومه جدید</option>
-          <option value="book">معرفی کتاب</option>
-        </select>
-        <div id="adm_fields" class="space-y-3"></div>
-        <button type="submit" id="adm_btn" class="w-full py-2.5 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-xl">ذخیره و انتشار در سایت</button>
-        <p id="adm_status" class="text-center text-xs hidden"></p>
-      </form>
+
+      <!-- مرحله ۱: فرم ورود ادمین -->
+      <div id="adminLoginView">
+        <h3 class="text-lg font-bold mb-1">🔒 ورود به پنل مدیریت</h3>
+        <p class="text-xs text-slate-500 mb-5">برای افزودن محتوا به بخش‌های سایت وارد شوید.</p>
+        <form onsubmit="handleAdminLogin(event)" class="space-y-3 text-sm">
+          <input type="text" id="login_user" required placeholder="نام کاربری" class="w-full px-4 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700">
+          <input type="password" id="login_pass" required placeholder="رمز عبور" class="w-full px-4 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700">
+          <button type="submit" id="login_btn" class="w-full py-2.5 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-xl">ورود به پنل</button>
+          <p id="login_err" class="text-center text-xs text-red-600 hidden"></p>
+        </form>
+      </div>
+
+      <!-- مرحله ۲: داشبورد با تب‌های مجزا برای هر بخش -->
+      <div id="adminDashboardView" class="hidden">
+        <div class="flex items-center justify-between mb-4 pl-8">
+          <h3 class="text-lg font-bold">⚙️ پنل مدیریت محتوا</h3>
+          <button onclick="adminLogout()" class="text-xs text-red-500 hover:underline">خروج از حساب</button>
+        </div>
+
+        <!-- تب‌های انتخاب نوع محتوا -->
+        <div class="flex flex-wrap gap-2 mb-5 border-b border-slate-200 dark:border-slate-800 pb-3 text-xs font-bold">
+          <button type="button" onclick="selectAdminTab('music')" data-admtab="music" class="adm-tab px-3 py-2 rounded-lg bg-blue-600 text-white">🎵 موزیک</button>
+          <button type="button" onclick="selectAdminTab('poems')" data-admtab="poems" class="adm-tab px-3 py-2 rounded-lg bg-slate-100 dark:bg-slate-800">✍️ شعر</button>
+          <button type="button" onclick="selectAdminTab('notes')" data-admtab="notes" class="adm-tab px-3 py-2 rounded-lg bg-slate-100 dark:bg-slate-800">📝 یادداشت</button>
+          <button type="button" onclick="selectAdminTab('resume')" data-admtab="resume" class="adm-tab px-3 py-2 rounded-lg bg-slate-100 dark:bg-slate-800">📌 رزومه</button>
+          <button type="button" onclick="selectAdminTab('book')" data-admtab="book" class="adm-tab px-3 py-2 rounded-lg bg-slate-100 dark:bg-slate-800">📚 کتاب</button>
+        </div>
+
+        <form id="adminForm" onsubmit="submitAdminItem(event)" class="space-y-3 text-sm">
+          <div id="adm_fields" class="space-y-3"></div>
+          <button type="submit" id="adm_btn" class="w-full py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl">ذخیره و انتشار در سایت</button>
+          <p id="adm_status" class="text-center text-xs hidden"></p>
+        </form>
+      </div>
     </div>
   </div>
 
