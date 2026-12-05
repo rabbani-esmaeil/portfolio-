@@ -313,6 +313,18 @@
       `;
     }
 
+    function getAudioPlayerHtml(m) {
+      const url = String(m.audio_url || '').trim();
+      if (!url) return '<p class="text-xs text-amber-600 mb-3">⚠️ لینک فایل صوتی در شیت ثبت نشده است.</p>';
+
+      const driveMatch = url.match(/(?:id=|\/d\/)([a-zA-Z0-9_-]{20,})/);
+      if (url.includes('drive.google.com') && driveMatch) {
+        return `<iframe src="https://drive.google.com/file/d/${driveMatch[1]}/preview" class="w-full h-16 rounded-xl mb-3 border-0" allow="autoplay"></iframe>`;
+      }
+
+      return `<audio controls class="w-full h-10 mb-3" onplay="handlePlay('${escapeHtml(m.id)}', this)"><source src="${escapeHtml(url)}" type="audio/mpeg"></audio>`;
+    }
+
     function renderMusic() {
       const el = document.getElementById('musicList');
       const items = SITE_DATA.music || [];
@@ -328,9 +340,7 @@
               </div>
             </div>
             ${m.description ? `<p class="text-xs text-slate-600 dark:text-slate-300 mb-3">${escapeHtml(m.description)}</p>` : ''}
-            <audio controls class="w-full h-10 mb-3" onplay="handlePlay('${escapeHtml(m.id)}', this)">
-              <source src="${escapeHtml(m.audio_url)}" type="audio/mpeg">
-            </audio>
+            ${getAudioPlayerHtml(m)}
             <div class="flex items-center justify-between text-xs text-slate-500">
               <span>🎧 <span id="plays-${escapeHtml(m.id)}">${m.plays || 0}</span> پخش</span>
               <button onclick="handleLike('music', '${escapeHtml(m.id)}', this)" class="px-2.5 py-1 rounded-lg bg-rose-50 dark:bg-rose-950/50 text-rose-600 hover:bg-rose-100">❤️ <span>${m.likes || 0}</span></button>
