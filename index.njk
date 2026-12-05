@@ -738,27 +738,7 @@
       }
     }
 
-    function apiPostWithProgress(payload, onProgress) {
-      return new Promise((resolve, reject) => {
-        const xhr = new XMLHttpRequest();
-        xhr.open('POST', API_URL, true);
-        xhr.setRequestHeader('Content-Type', 'text/plain;charset=utf-8');
-        xhr.upload.onprogress = (ev) => {
-          if (ev.lengthComputable && onProgress) {
-            const pct = Math.min(95, Math.round((ev.loaded / ev.total) * 95));
-            onProgress(pct, pct >= 95 ? 'در حال ذخیره در گوگل درایو و شیت...' : 'در حال آپلود فایل...');
-          }
-        };
-        xhr.onload = () => {
-          try { resolve(JSON.parse(xhr.responseText)); }
-          catch (err) { reject(err); }
-        };
-        xhr.onerror = () => reject(new Error('Network error'));
-        xhr.send(JSON.stringify(payload));
-      });
-    }
-
-    async function submitAdminItem(e) {
+   async function submitAdminItem(e) {
       e.preventDefault();
       const form = e.target;
       const btn = document.getElementById('adm_btn');
@@ -787,10 +767,13 @@
       btn.textContent = 'لطفاً صبر کنید...';
       st.classList.add('hidden');
       pWrap.classList.remove('hidden');
-      pBar.style.width = '5%';
-      pPct.textContent = '5%';
+
+      let pct = 10;
+      pBar.style.width = pct + '%';
+      pPct.textContent = pct + '%';
       pTxt.textContent = 'در حال آماده‌سازی فایل‌ها...';
 
+      let timer = null;
       try {
         for (const [k, v] of fd.entries()) {
           if (v instanceof File) {
@@ -800,11 +783,21 @@
           }
         }
 
-        const res = await apiPostWithProgress(payload, (pct, msg) => {
-          pBar.style.width = pct + '%';
-          pPct.textContent = pct + '%';
-          pTxt.textContent = msg;
-        });
+        pct = 25;
+        pBar.style.width = pct + '%';
+        pPct.textContent = pct + '%';
+        pTxt.textContent = 'در حال آپلود و ذخیره در گوگل درایو...';
+
+        timer = setInterval(() => {
+          if (pct < 90) {
+            pct += Math.max(1, Math.round((90 - pct) / 6));
+            pBar.style.width = pct + '%';
+            pPct.textContent = pct + '%';
+          }
+        }, 400);
+
+        const res = await apiPost(payload);
+        clearInterval(timer);
 
         pBar.style.width = '100%';
         pPct.textContent = '100%';
@@ -826,9 +819,10 @@
           st.textContent = res.error || 'خطا در ذخیره اطلاعات';
         }
       } catch (err) {
+        if (timer) clearInterval(timer);
         st.classList.remove('hidden');
         st.className = 'text-center text-xs text-red-600';
-        st.textContent = 'خطا در آپلود فایل (حجم فایل را بررسی کنید)';
+        st.textContent = 'خطا در ارتباط با سرور (مجدد تلاش کنید)';
       }
 
       btn.disabled = false;
