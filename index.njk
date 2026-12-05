@@ -527,28 +527,39 @@
       renderAdminFields(tab);
     }
 
+    function fileToBase64(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve({
+          name: file.name,
+          mimeType: file.type || 'application/octet-stream',
+          data: reader.result.split(',')[1]
+        });
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
     function renderAdminFields(sec) {
       const c = document.getElementById('adm_fields');
       const lbl = (t, el) => `<div><label class="block text-xs font-bold mb-1 text-slate-600 dark:text-slate-300">${t}</label>${el}</div>`;
       const inp = (name, ph, req = true) => `<input name="${name}" ${req?'required':''} placeholder="${ph}" class="w-full px-3 py-2 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700">`;
+      const fileInp = (name, accept, req = false) => `<input type="file" name="${name}" accept="${accept}" ${req?'required':''} class="w-full px-3 py-2 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-xs">`;
       const txt = (name, ph, rows = 4, req = true) => `<textarea name="${name}" rows="${rows}" ${req?'required':''} placeholder="${ph}" class="w-full px-3 py-2 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700"></textarea>`;
 
       if (sec === 'music') {
         c.innerHTML =
           lbl('نام قطعه موسیقی', inp('title', 'مثلاً: پاییز تهران')) +
-          lbl('تاریخ انتشار', inp('date', 'مثلاً: آذر ۱۴۰۵', false)) +
-          lbl('لینک مستقیم فایل صوتی (MP3)', inp('audio_url', 'https://esmaeilrabbani.ir/uploads/...')) +
-          lbl('لینک تصویر کاور (اختیاری)', inp('cover_url', 'https://...', false)) +
+          lbl('آپلود فایل صوتی (MP3 - ترجیحاً زیر ۱۵ مگابایت)', fileInp('audio_file', 'audio/*', true)) +
+          lbl('آپلود تصویر کاور (اختیاری)', fileInp('cover_file', 'image/*', false)) +
           lbl('توضیحات کوتاه', txt('description', 'توضیحی درباره ساخت یا اجرای این قطعه...', 3, false));
       } else if (sec === 'poems') {
         c.innerHTML =
           lbl('عنوان شعر (فقط اسم شعر)', inp('title', 'مثلاً: سایه‌ای موهوم')) +
-          lbl('تاریخ سرودن', inp('date', 'مثلاً: آذر ۱۴۰۵', false)) +
           lbl('متن کامل شعر', txt('content', 'ابیات یا متن شعر را اینجا بنویسید...', 6));
       } else if (sec === 'notes') {
         c.innerHTML =
           lbl('عنوان یادداشت', inp('title', 'عنوان مطلب...')) +
-          lbl('تاریخ', inp('date', 'مثلاً: آذر ۱۴۰۵')) +
           lbl('برچسب موضوعی', inp('tag', 'مدیریت، فناوری، شخصی...', false)) +
           lbl('خلاصه کوتاه (برای نمایش در کارت)', inp('summary', 'یک یا دو خط خلاصه...', false)) +
           lbl('متن کامل یادداشت', txt('content', 'متن کامل را اینجا بنویسید...', 6));
@@ -564,7 +575,7 @@
           lbl('نام کتاب', inp('title', 'عنوان کتاب...')) +
           lbl('ناشر', inp('publisher', 'انتشارات جهاد دانشگاهی دانشگاه تهران', false)) +
           lbl('سال انتشار', inp('year', 'مثلاً: ۱۴۰۴', false)) +
-          lbl('لینک تصویر جلد', inp('cover_url', 'https://...', false)) +
+          lbl('آپلود تصویر جلد کتاب', fileInp('cover_file', 'image/*', false)) +
           lbl('لینک صفحه کتاب در سایت ناشر (اختیاری)', inp('buy_url', 'https://...', false)) +
           lbl('معرفی و خلاصه کتاب', txt('summary', 'توضیحات کتاب...', 5));
       }
@@ -572,30 +583,56 @@
 
     async function submitAdminItem(e) {
       e.preventDefault();
+      const form = e.target;
       const btn = document.getElementById('adm_btn');
       const st = document.getElementById('adm_status');
-      const fd = new FormData(e.target);
+      const fd = new FormData(form);
+
+      // تولید خودکار تاریخ شمسی استاندارد
+      const todayPersian = new Intl.DateTimeFormat('fa-IR', {
+        year: 'numeric', month: 'long', day: 'numeric'
+      }).format(new Date());
+
       const payload = {
         action: 'admin_add_item',
         admin_user: sessionStorage.getItem('adm_user'),
         admin_key: sessionStorage.getItem('adm_key'),
-        section: CURRENT_ADM_TAB
+        section: CURRENT_ADM_TAB,
+        date: todayPersian
       };
-      fd.forEach((v, k) => payload[k] = v);
 
-      btn.disabled = true; btn.textContent = 'در حال ثبت...';
-      const res = await apiPost(payload);
-      st.classList.remove('hidden');
-      if (res.ok) {
-        st.className = 'text-center text-xs text-emerald-600';
-        st.textContent = 'محتوا با موفقیت ثبت و منتشر شد!';
-        e.target.reset();
-        setTimeout(() => { st.classList.add('hidden'); loadSiteData(); }, 1000);
-      } else {
+      btn.disabled = true;
+      btn.textContent = 'در حال آپلود و ثبت... (لطفاً صبر کنید)';
+      st.classList.add('hidden');
+
+      try {
+        for (const [k, v] of fd.entries()) {
+          if (v instanceof File) {
+            if (v.size > 0) payload[k] = await fileToBase64(v);
+          } else {
+            payload[k] = v;
+          }
+        }
+
+        const res = await apiPost(payload);
+        st.classList.remove('hidden');
+        if (res.ok) {
+          st.className = 'text-center text-xs text-emerald-600';
+          st.textContent = 'فایل و محتوا با موفقیت ثبت و منتشر شد!';
+          form.reset();
+          setTimeout(() => { st.classList.add('hidden'); loadSiteData(); }, 1000);
+        } else {
+          st.className = 'text-center text-xs text-red-600';
+          st.textContent = res.error || 'خطا در ثبت محتوا';
+        }
+      } catch (err) {
+        st.classList.remove('hidden');
         st.className = 'text-center text-xs text-red-600';
-        st.textContent = res.error || 'خطا در ثبت محتوا';
+        st.textContent = 'خطا در آپلود فایل (حجم فایل را بررسی کنید)';
       }
-      btn.disabled = false; btn.textContent = 'ذخیره و انتشار در سایت';
+
+      btn.disabled = false;
+      btn.textContent = 'ذخیره و انتشار در سایت';
     }
 
     loadSiteData();
