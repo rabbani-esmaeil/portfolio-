@@ -126,30 +126,8 @@
     </section>
 
     <!-- ۵. بخش ارتباط با من -->
-    <section id="tab-contact" class="tab-section space-y-8">
-      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-        <a href="https://www.linkedin.com/in/esmaeil-rabbani-53648672" target="_blank" class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 rounded-2xl hover:border-blue-500 transition flex items-center gap-4">
-          <span class="text-2xl">💼</span>
-          <div>
-            <div class="font-bold">لینکدین (LinkedIn)</div>
-            <div class="text-xs text-slate-500">شبکه حرفه‌ای و سوابق</div>
-          </div>
-        </a>
-        <a href="mailto:info@esmaeilrabbani.ir" class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 rounded-2xl hover:border-blue-500 transition flex items-center gap-4">
-          <span class="text-2xl">✉️</span>
-          <div>
-            <div class="font-bold">ایمیل</div>
-            <div class="text-xs text-slate-500">ارسال مستقیم پیام</div>
-          </div>
-        </a>
-        <a href="https://t.me/" target="_blank" class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 rounded-2xl hover:border-blue-500 transition flex items-center gap-4">
-          <span class="text-2xl">✈️</span>
-          <div>
-            <div class="font-bold">تلگرام</div>
-            <div class="text-xs text-slate-500">ارتباط سریع</div>
-          </div>
-        </a>
-      </div>
+   <h2 class="text-2xl font-bold flex items-center gap-2">📞 ارتباط با من</h2>
+      <div id="contactsList" class="grid grid-cols-1 md:grid-cols-3 gap-4"></div>
 
       <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 md:p-8 shadow-sm">
         <h3 class="text-xl font-bold mb-4">ارسال پیام مستقیم</h3>
@@ -212,6 +190,7 @@
           <button type="button" onclick="selectAdminTab('notes')" data-admtab="notes" class="adm-tab px-3 py-2 rounded-lg bg-slate-100 dark:bg-slate-800">📝 یادداشت</button>
           <button type="button" onclick="selectAdminTab('resume')" data-admtab="resume" class="adm-tab px-3 py-2 rounded-lg bg-slate-100 dark:bg-slate-800">📌 رزومه</button>
           <button type="button" onclick="selectAdminTab('book')" data-admtab="book" class="adm-tab px-3 py-2 rounded-lg bg-slate-100 dark:bg-slate-800">📚 کتاب</button>
+          <button type="button" onclick="selectAdminTab('contacts')" data-admtab="contacts" class="adm-tab px-3 py-2 rounded-lg bg-slate-100 dark:bg-slate-800">📞 ارتباط با من</button>
         </div>
 
         <form id="adminForm" onsubmit="submitAdminItem(event)" class="space-y-3 text-sm">
@@ -237,7 +216,7 @@
 {% raw %}
   <script>
     const API_URL = "https://script.google.com/macros/s/AKfycbymm-pXFjkeSM4dLrL9VOTdf8ii4b2J7py4qZY_A9RA1AG1usrYVms5v6rlyMGmxL9OZQ/exec";
-    let SITE_DATA = { resume: [], music: [], poems: [], videos: [], notes: [], book: [], comments: [], stats: [] };
+    let SITE_DATA = { resume: [], music: [], poems: [], videos: [], notes: [], book: [], comments: [], stats: [], contacts: [] };
     let CURRENT_ADM_TAB = 'music';
     let CURRENT_RESUME_FILTER = 'all';
     let EDITING_ITEM = null;
@@ -339,6 +318,7 @@
       renderNotes();
       renderBook();
       renderProfile();
+      renderContacts();
       const views = (SITE_DATA.stats || []).find(s => s.key === 'site_views');
       if (views) document.getElementById('viewsCount').textContent = Number(views.count || 0) + 1;
     }
@@ -695,6 +675,31 @@
       `).join('');
     }
 
+function renderContacts() {
+      const el = document.getElementById('contactsList');
+      const items = SITE_DATA.contacts || [];
+      if (!items.length) {
+        el.innerHTML = '<p class="text-slate-400 text-sm col-span-full">هنوز راه ارتباطی ثبت نشده است. از دکمه «➕ پست جدید» اضافه کنید.</p>';
+        return;
+      }
+      el.innerHTML = items.map(c => {
+        const url = String(c.url || '').trim();
+        const isDirect = url.startsWith('mailto:') || url.startsWith('tel:');
+        const targetAttr = isDirect ? '' : 'target="_blank" rel="noopener noreferrer"';
+        return `
+          <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 ${isArchived(c) ? 'opacity-60 border-dashed' : ''} p-5 rounded-2xl hover:border-blue-500 transition flex flex-col justify-between gap-3">
+            ${isAdmin() ? `<div class="flex justify-end">${adminControlsHtml('contacts', c)}</div>` : ''}
+            <a href="${escapeHtml(url || '#')}" ${targetAttr} class="flex items-center gap-4">
+              <span class="text-2xl">${escapeHtml(c.icon || '🔗')}</span>
+              <div>
+                <div class="font-bold">${escapeHtml(c.title)}</div>
+                ${c.subtitle ? `<div class="text-xs text-slate-500 mt-0.5">${escapeHtml(c.subtitle)}</div>` : ''}
+              </div>
+            </a>
+          </div>
+        `;
+      }).join('');
+    }
     function openNoteModal(idx) {
       const n = SITE_DATA.notes[idx];
       document.getElementById('noteModalBody').innerHTML = `
@@ -901,6 +906,12 @@
           lbl('نام و عنوان اصلی', inp('name', 'سید اسماعیل ربانی')) +
           lbl('متن بیوگرافی کوتاه', txt('bio', 'معرفی کوتاه شما...', 3)) +
           lbl('تگ‌ها (هر تگ را در یک خط جداگانه بنویسید)', txt('tags', '📊 تحلیل داده...\n🏛️ هماهنگی پروژه‌ها...', 4, false));
+      } else if (sec === 'contacts') {
+        c.innerHTML =
+          lbl('عنوان راه ارتباطی', inp('title', 'مثلاً: لینکدین، ایمیل، تلگرام، اینستاگرام')) +
+          lbl('توضیح کوتاه (اختیاری)', inp('subtitle', 'مثلاً: شبکه حرفه‌ای و سوابق', false)) +
+          lbl('لینک یا آدرس', inp('url', 'https://... یا mailto:info@esmaeilrabbani.ir یا tel:0912...')) +
+          lbl('ایموجی / آیکون (اختیاری)', inp('icon', 'مثلاً: 💼 یا ✉️ یا ✈️ یا 📱', false));
       }
     }
 
