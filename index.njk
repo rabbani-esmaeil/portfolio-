@@ -391,6 +391,21 @@
       return item && (item.status === 'archived' || item.status === 'draft');
     }
 
+    function formatMusicDescription(desc) {
+      if (!desc) return '';
+      const lines = String(desc).split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+      if (!lines.length) return '';
+      return `<div class="flex flex-wrap gap-1.5 mb-4">${lines.map(line => {
+        const colonIdx = line.indexOf(':');
+        if (colonIdx > 0 && colonIdx < 35) {
+          const label = line.slice(0, colonIdx).trim();
+          const val = line.slice(colonIdx + 1).trim();
+          return `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800/80 border border-slate-200/80 dark:border-slate-700/80 text-[11px] leading-5"><strong class="text-slate-700 dark:text-slate-200">${escapeHtml(label)}:</strong> <span class="text-slate-600 dark:text-slate-300">${escapeHtml(val)}</span></span>`;
+        }
+        return `<span class="inline-flex items-center px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800/80 border border-slate-200/80 dark:border-slate-700/80 text-[11px] leading-5 text-slate-600 dark:text-slate-300">${escapeHtml(line)}</span>`;
+      }).join('')}</div>`;
+    }
+
     async function apiPost(payload) {
       const res = await fetch(API_URL, {
         method: 'POST',
@@ -572,7 +587,6 @@
         </div>
       `).join('');
 
-      // محبوب‌ترین آثار
       const combined = [
         ...(SITE_DATA.music || []).map(x => ({ type: '🎵 موزیک', title: x.title, score: (Number(x.views)||0) + (Number(x.plays)||0)*2 + (Number(x.likes)||0)*3, meta: `👁️ ${x.views||0} • 🎧 ${x.plays||0} • ❤️ ${x.likes||0}`, tab: 'art' })),
         ...(SITE_DATA.poems || []).map(x => ({ type: '✍️ شعر', title: x.title, score: (Number(x.views)||0) + (Number(x.likes)||0)*3, meta: `👁️ ${x.views||0} • ❤️ ${x.likes||0}`, tab: 'art' })),
@@ -1083,7 +1097,7 @@
       if (url.includes('drive.google.com') && driveMatch) {
         return `<iframe src="https://drive.google.com/file/d/${driveMatch[1]}/preview" class="w-full h-16 rounded-xl mb-3 border-0" allow="autoplay"></iframe>`;
       }
-      return `<audio controls class="w-full h-10 mb-3" onplay="handlePlay('${escapeHtml(m.id)}', this)"><source src="${escapeHtml(url)}" type="audio/mpeg"></audio>`;
+      return `<audio controls preload="metadata" class="w-full h-10 mb-3" onplay="handlePlay('${escapeHtml(m.id)}', this)"><source src="${escapeHtml(url)}" type="audio/mpeg"></audio>`;
     }
 
     function getVideoPlayerHtml(v) {
@@ -1154,7 +1168,7 @@
                   <h4 class="font-extrabold text-lg">${escapeHtml(m.title)}</h4>
                   <p class="text-xs text-slate-400 mt-0.5">${escapeHtml(formatDate(m.date))}</p>
                 </div>
-                ${m.description ? `<p class="text-xs text-slate-600 dark:text-slate-300 mb-4 leading-6">${escapeHtml(m.description)}</p>` : ''}
+                ${formatMusicDescription(m.description)}
                 ${getAudioPlayerHtml(m)}
                 <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500">
                   <div class="flex items-center gap-3">
@@ -1218,7 +1232,7 @@
               </div>
               ${adminControlsHtml('videos', v)}
             </div>
-            ${v.description ? `<p class="text-xs text-slate-600 dark:text-slate-300 mb-3 leading-6">${escapeHtml(v.description)}</p>` : ''}
+            ${v.description ? `<p class="text-xs text-slate-600 dark:text-slate-300 mb-3 leading-6 whitespace-pre-line">${escapeHtml(v.description)}</p>` : ''}
             ${getVideoPlayerHtml(v)}
             <div class="flex items-center justify-between gap-2 text-xs text-slate-500">
               <span>👁️ <span id="views-videos-${escapeHtml(v.id)}">${v.views || 0}</span> بازدید</span>
@@ -1500,9 +1514,10 @@
       if (sec === 'music') {
         c.innerHTML =
           lbl('نام قطعه موسیقی', inp('title', 'مثلاً: پاییز تهران')) +
-          lbl(isEdit ? 'آپلود فایل صوتی جدید (فقط در صورت نیاز به تغییر)' : 'آپلود فایل صوتی (MP3 - زیر ۱۵ مگابایت)', fileInp('audio_file', 'audio/*', !isEdit)) +
+          lbl(isEdit ? 'آپلود فایل صوتی جدید (گوگل درایو - اختیاری)' : 'آپلود فایل صوتی (گوگل درایو - زیر ۱۵ مگابایت)', fileInp('audio_file', 'audio/*', false)) +
+          lbl('یا لینک مستقیم فایل MP3 (برای پخش بدون فیلترشکن، مثلاً /music/track.mp3)', inp('audio_url', '/music/track.mp3 یا https://...', false)) +
           lbl(isEdit ? 'آپلود تصویر کاور جدید (اختیاری)' : 'آپلود تصویر کاور (اختیاری)', fileInp('cover_file', 'image/*', false)) +
-          lbl('توضیحات کوتاه', txt('description', 'توضیحی درباره ساخت یا اجرای این قطعه...', 3, false));
+          lbl('عوامل و توضیحات (هر مورد را در یک خط جداگانه بنویسید)', txt('description', 'شعر: ...\nخواننده: ...\nآهنگسازی و تنظیم: ...', 5, false));
       } else if (sec === 'poems') {
         c.innerHTML =
           lbl('عنوان شعر', inp('title', 'مثلاً: سایه‌ای موهوم')) +
