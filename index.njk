@@ -622,6 +622,9 @@
       el.innerHTML = list.map(c => {
         const target = getCommentTargetInfo(c);
         const approved = c.status === 'approved';
+        const escId = escapeHtml(c.id);
+        const cDate = formatDate(c.date || c.timestamp);
+        const hasReply = !!(c.reply && String(c.reply).trim());
         return `
           <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/70 border ${approved ? 'border-slate-200 dark:border-slate-700' : 'border-amber-300 dark:border-amber-700'} space-y-2.5">
             <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
@@ -632,18 +635,77 @@
                   ${target.label}: ${escapeHtml(target.title)}
                 </button>
               </div>
-              <span class="text-slate-400">${escapeHtml(formatDate(c.date))}</span>
+              <span class="text-slate-400">${escapeHtml(cDate)}</span>
             </div>
-            <p class="text-slate-700 dark:text-slate-200 leading-6">${escapeHtml(c.comment)}</p>
+            <p class="text-slate-700 dark:text-slate-200 leading-6 whitespace-pre-line">${escapeHtml(c.comment)}</p>
+            ${hasReply ? `
+              <div class="p-3 rounded-lg bg-blue-50/80 dark:bg-blue-950/40 border-r-4 border-blue-600 text-xs space-y-1">
+                <div class="flex items-center justify-between text-blue-700 dark:text-blue-300 font-bold">
+                  <span>↩️ پاسخ شما:</span>
+                  <span class="font-normal opacity-75">${escapeHtml(formatDate(c.reply_date))}</span>
+                </div>
+                <p class="text-slate-700 dark:text-slate-200 leading-6 whitespace-pre-line">${escapeHtml(c.reply)}</p>
+              </div>
+            ` : ''}
+            <div id="replyBox-${escId}" class="hidden pt-2">
+              <form onsubmit="submitCommentReply(event, '${escId}')" class="space-y-2">
+                <textarea name="reply" rows="2" placeholder="پاسخ خود را بنویسید (برای حذف پاسخ، خالی ذخیره کنید)..." class="w-full px-3 py-2 rounded-lg bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-xs focus:outline-none focus:ring-2 focus:ring-blue-500">${escapeHtml(c.reply || '')}</textarea>
+                <div class="flex items-center justify-end gap-2">
+                  <button type="button" onclick="toggleReplyBox('${escId}')" class="px-3 py-1 rounded-lg bg-slate-200 dark:bg-slate-700 text-xs font-bold">انصراف</button>
+                  <button type="submit" class="px-3 py-1 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold">💾 ذخیره پاسخ و انتشار</button>
+                </div>
+              </form>
+            </div>
             <div class="flex flex-wrap items-center justify-end gap-2 pt-1">
+              <button onclick="toggleReplyBox('${escId}')" class="px-3 py-1 rounded-lg bg-blue-100 dark:bg-blue-900/40 text-blue-700 dark:text-blue-300 hover:bg-blue-200 text-xs font-bold">${hasReply ? '✏️ ویرایش پاسخ' : '↩️ پاسخ'}</button>
               ${!approved
-                ? `<button onclick="moderateComment('${escapeHtml(c.id)}', 'approve')" class="px-3 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">✅ تایید و انتشار</button>`
-                : `<button onclick="moderateComment('${escapeHtml(c.id)}', 'unapprove')" class="px-3 py-1 rounded-lg bg-amber-100 dark:bg-amber-900/40 text-amber-700 dark:text-amber-300 hover:bg-amber-200 text-xs font-bold">⏸️ لغو تایید (مخفی)</button>`}
-              <button onclick="moderateComment('${escapeHtml(c.id)}', 'delete')" class="px-3 py-1 rounded-lg bg-rose-100 dark:bg-rose-900/40 text-rose-700 dark:text-rose-300 hover:bg-rose-200 text-xs font-bold">🗑️ حذف</button>
+                ? `<button onclick="moderateComment('${escId}', 'approve')" class="px-3 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">✅ تایید و انتشار</button>`
+                : `<button onclick="moderateComment('${escId}', 'unapprove')" class="px-3 py-1 rounded-lg bg-amber-100 dark:bg-amber-900/40 text-amber-700 dark:text-amber-300 hover:bg-amber-200 text-xs font-bold">⏸️ لغو تایید (مخفی)</button>`}
+              <button onclick="moderateComment('${escId}', 'delete')" class="px-3 py-1 rounded-lg bg-rose-100 dark:bg-rose-900/40 text-rose-700 dark:text-rose-300 hover:bg-rose-200 text-xs font-bold">🗑️ حذف</button>
             </div>
           </div>
         `;
       }).join('');
+    }
+
+    function toggleReplyBox(id) {
+      const box = document.getElementById('replyBox-' + id);
+      if (box) box.classList.toggle('hidden');
+    }
+
+    async function submitCommentReply(e, id) {
+      e.preventDefault();
+      const form = e.target;
+      const btn = form.querySelector('button[type="submit"]');
+      const replyText = form.reply.value.trim();
+      btn.disabled = true;
+      btn.textContent = 'در حال ذخیره...';
+
+      const res = await apiPost({
+        action: 'admin_reply_comment',
+        admin_user: sessionStorage.getItem('adm_user'),
+        admin_key: sessionStorage.getItem('adm_key'),
+        id,
+        reply: replyText,
+        approve: true
+      });
+
+      if (res.ok) {
+        (SITE_DATA.all_comments || []).forEach(c => {
+          if (String(c.id) === String(id)) {
+            c.reply = res.reply;
+            c.reply_date = res.reply_date;
+            c.status = 'approved';
+          }
+        });
+        SITE_DATA.comments = (SITE_DATA.all_comments || []).filter(c => c.status === 'approved').slice().reverse();
+        SITE_DATA.pending_comments = (SITE_DATA.all_comments || []).filter(c => c.status !== 'approved');
+        renderAll();
+      } else {
+        alert(res.error || 'خطا در ذخیره پاسخ');
+        btn.disabled = false;
+        btn.textContent = '💾 ذخیره پاسخ و انتشار';
+      }
     }
 
     async function moderateComment(id, mode) {
@@ -910,7 +972,17 @@
     function renderCommentsBox(targetType, targetId) {
       const list = (SITE_DATA.comments || []).filter(c => c.target_type === targetType && String(c.target_id) === String(targetId));
       const itemsHtml = list.length
-        ? list.map(c => `<div class="bg-slate-50 dark:bg-slate-800/70 p-2.5 rounded-lg text-xs"><span class="font-bold text-blue-600 dark:text-blue-400">${escapeHtml(c.name)}:</span> ${escapeHtml(c.comment)}</div>`).join('')
+        ? list.map(c => `
+          <div class="bg-slate-50 dark:bg-slate-800/70 p-2.5 rounded-lg text-xs space-y-1.5">
+            <div><span class="font-bold text-blue-600 dark:text-blue-400">${escapeHtml(c.name)}:</span> ${escapeHtml(c.comment)}</div>
+            ${c.reply ? `
+              <div class="mr-3 pr-2.5 py-1.5 border-r-2 border-blue-500 bg-blue-50/70 dark:bg-blue-950/40 rounded-l-lg text-[11px]">
+                <span class="font-bold text-indigo-700 dark:text-indigo-300">↩️ پاسخ اسماعیل ربانی:</span>
+                <span class="text-slate-700 dark:text-slate-200 whitespace-pre-line">${escapeHtml(c.reply)}</span>
+              </div>
+            ` : ''}
+          </div>
+        `).join('')
         : '<p class="text-xs text-slate-400">اولین نفری باشید که نظر می‌نویسد.</p>';
 
       return `
@@ -1187,8 +1259,13 @@
         action: 'add_comment', target_type: targetType, target_id: targetId,
         name: form.name.value, comment: form.comment.value
       });
-      if (res.ok) { form.reset(); alert('نظر شما ثبت شد و پس از تایید نمایش داده می‌شود.'); }
-      else { alert('خطا در ثبت نظر'); }
+      if (res.ok) {
+        form.reset();
+        alert('نظر شما ثبت شد و پس از تایید نمایش داده می‌شود.');
+        if (isAdmin()) loadSiteData();
+      } else {
+        alert('خطا در ثبت نظر');
+      }
       btn.disabled = false; btn.textContent = 'ارسال';
     }
 
