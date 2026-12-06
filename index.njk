@@ -64,19 +64,19 @@
   <main class="max-w-5xl mx-auto w-full px-4 py-8 flex-1">
 
     <!-- ۱. بخش رزومه -->
-    <section id="tab-resume" class="tab-section active space-y-8">
-      <div class="relative overflow-hidden bg-gradient-to-l from-blue-700 via-indigo-700 to-slate-900 text-white rounded-3xl p-6 md:p-8 shadow-xl">
+    <div class="relative overflow-hidden bg-gradient-to-l from-blue-700 via-indigo-700 to-slate-900 text-white rounded-3xl p-6 md:p-8 shadow-xl">
+        <button onclick="openProfileEditModal()" id="hero_edit_btn" class="hidden absolute top-4 left-4 z-20 px-3 py-1.5 rounded-xl bg-white/20 hover:bg-white/30 backdrop-blur text-white text-xs font-bold">✏️ ویرایش معرفی</button>
         <div class="relative z-10 flex flex-col md:flex-row items-center gap-6">
           <img src="/profile.jpg" onerror="this.src='/avatar.png'" alt="اسماعیل ربانی" class="w-24 h-24 md:w-28 md:h-28 rounded-2xl object-cover ring-4 ring-white/30 shadow-lg">
           <div class="text-center md:text-right flex-1">
-            <h2 class="text-2xl md:text-3xl font-extrabold mb-2">سید اسماعیل ربانی</h2>
-            <p class="text-blue-100 text-sm md:text-base leading-relaxed mb-4">
-              فعال در حوزه مدیریت اجرایی، تحلیل داده، توسعه فناوری و اقتصاد دانش‌بنیان؛ علاقه‌مند به هنر.
+            <h2 id="hero_name" class="text-2xl md:text-3xl font-extrabold mb-2">سید اسماعیل ربانی</h2>
+            <p id="hero_bio" class="text-blue-100 text-sm md:text-base leading-relaxed mb-4">
+              فعال در حوزه مدیریت اجرایی، تحلیل داده، فناوری و اقتصاد دانش‌بنیان؛ علاقه‌مند به موسیقی، ادبیات و ترجمه.
             </p>
-            <div class="flex flex-wrap justify-center md:justify-start gap-2 text-xs">
-              <span class="px-3 py-1 rounded-full bg-white/15 backdrop-blur">📊 تحلیل داده و طراحی داشبورد</span>
+            <div id="hero_tags" class="flex flex-wrap justify-center md:justify-start gap-2 text-xs">
+              <span class="px-3 py-1 rounded-full bg-white/15 backdrop-blur">📊 تحلیل داده و گزارش‌دهی اجرایی</span>
               <span class="px-3 py-1 rounded-full bg-white/15 backdrop-blur">🏛️ هماهنگی و مدیریت پروژه‌ها</span>
-              <span class="px-3 py-1 rounded-full bg-white/15 backdrop-blur">🎵 هنر</span>
+              <span class="px-3 py-1 rounded-full bg-white/15 backdrop-blur">🎵 موسیقی و ادبیات</span>
             </div>
           </div>
         </div>
@@ -338,6 +338,7 @@
       renderVideos();
       renderNotes();
       renderBook();
+      renderProfile();
       const views = (SITE_DATA.stats || []).find(s => s.key === 'site_views');
       if (views) document.getElementById('viewsCount').textContent = Number(views.count || 0) + 1;
     }
@@ -455,6 +456,40 @@
           </div>
         `;
       }).join('');
+    }
+
+    function renderProfile() {
+      const p = SITE_DATA.profile || {};
+      const btn = document.getElementById('hero_edit_btn');
+      if (btn) btn.classList.toggle('hidden', !isAdmin());
+
+      if (p.name) document.getElementById('hero_name').textContent = p.name;
+      if (p.bio) document.getElementById('hero_bio').textContent = p.bio;
+      if (p.tags) {
+        const list = String(p.tags).split('\n').map(t => t.trim()).filter(Boolean);
+        document.getElementById('hero_tags').innerHTML = list
+          .map(t => `<span class="px-3 py-1 rounded-full bg-white/15 backdrop-blur">${escapeHtml(t)}</span>`)
+          .join('');
+      }
+    }
+
+    function openProfileEditModal() {
+      const p = SITE_DATA.profile || {};
+      const currentTags = p.tags || Array.from(document.querySelectorAll('#hero_tags span')).map(el => el.textContent.trim()).join('\n');
+      const item = {
+        name: p.name || document.getElementById('hero_name').textContent.trim(),
+        bio: p.bio || document.getElementById('hero_bio').textContent.trim(),
+        tags: currentTags
+      };
+      EDITING_ITEM = { section: 'profile', item };
+      CURRENT_ADM_TAB = 'profile';
+      document.getElementById('adm_modal_title').textContent = '✏️ ویرایش معرفی و تگ‌ها';
+      document.getElementById('adm_tabs_bar').classList.add('hidden');
+      document.getElementById('adm_btn').textContent = 'ذخیره تغییرات';
+      document.getElementById('adminLoginView').classList.add('hidden');
+      document.getElementById('adminDashboardView').classList.remove('hidden');
+      renderAdminFields('profile', item);
+      document.getElementById('adminModal').classList.remove('hidden');
     }
 
     function renderCommentsBox(targetType, targetId) {
@@ -861,6 +896,11 @@
           lbl(isEdit ? 'آپلود تصویر جلد جدید (اختیاری)' : 'آپلود تصویر جلد کتاب', fileInp('cover_file', 'image/*', false)) +
           lbl('لینک صفحه کتاب در سایت ناشر (اختیاری)', inp('buy_url', 'https://...', false)) +
           lbl('معرفی و خلاصه کتاب', txt('summary', 'توضیحات کتاب...', 5));
+      } else if (sec === 'profile') {
+        c.innerHTML =
+          lbl('نام و عنوان اصلی', inp('name', 'سید اسماعیل ربانی')) +
+          lbl('متن بیوگرافی کوتاه', txt('bio', 'معرفی کوتاه شما...', 3)) +
+          lbl('تگ‌ها (هر تگ را در یک خط جداگانه بنویسید)', txt('tags', '📊 تحلیل داده...\n🏛️ هماهنگی پروژه‌ها...', 4, false));
       }
     }
 
@@ -877,8 +917,7 @@
 
       const isEdit = !!EDITING_ITEM;
       const payload = {
-        action: isEdit ? 'admin_edit_item' : 'admin_add_item',
-        admin_user: sessionStorage.getItem('adm_user'),
+        action: CURRENT_ADM_TAB === 'profile' ? 'admin_edit_profile' : (isEdit ? 'admin_edit_item' : 'admin_add_item'),        admin_user: sessionStorage.getItem('adm_user'),
         admin_key: sessionStorage.getItem('adm_key'),
         section: CURRENT_ADM_TAB
       };
