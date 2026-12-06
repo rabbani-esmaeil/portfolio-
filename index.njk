@@ -1,17 +1,11 @@
 <!DOCTYPE html>
 <html lang="fa" dir="rtl" class="scroll-smooth">
-<script type="text/javascript">
-    (function(c,l,a,r,i,t,y){
-        c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};
-        t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;
-        y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
-    })(window, document, "clarity", "script", "zosioaui3r");
-</script>
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>اسماعیل ربانی | وب‌سایت شخصی</title>
   <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;700;800&display=swap" rel="stylesheet">
   <script>
     tailwind.config = {
@@ -30,6 +24,13 @@
     @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
     .poem-text { white-space: pre-line; line-height: 2.2; }
   </style>
+  <script type="text/javascript">
+    (function(c,l,a,r,i,t,y){
+      c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};
+      t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;
+      y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
+    })(window, document, "clarity", "script", "zosioaui3r");
+  </script>
 </head>
 <body class="bg-slate-50 text-slate-800 dark:bg-slate-950 dark:text-slate-100 transition-colors duration-300 min-h-screen flex flex-col">
 
@@ -45,10 +46,10 @@
       </div>
 
       <nav class="flex flex-wrap items-center gap-1 md:gap-2 text-sm font-medium">
-        <button onclick="switchTab('resume')" data-tab="resume" class="nav-btn px-3 py-1.5 rounded-lg bg-blue-600 text-white">رزومه</button>
-        <button onclick="switchTab('art')" data-tab="art" class="nav-btn px-3 py-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800">آثار هنری</button>
-        <button onclick="switchTab('notes')" data-tab="notes" class="nav-btn px-3 py-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800">یادداشت‌ها</button>
-        <button onclick="switchTab('book')" data-tab="book" class="nav-btn px-3 py-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800">کتاب و ترجمه</button>
+        <button onclick="switchTab('resume')" data-tab="resume" class="nav-btn relative px-3 py-1.5 rounded-lg bg-blue-600 text-white">رزومه</button>
+        <button onclick="switchTab('art')" data-tab="art" class="nav-btn relative px-3 py-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800">آثار هنری</button>
+        <button onclick="switchTab('notes')" data-tab="notes" class="nav-btn relative px-3 py-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800">یادداشت‌ها</button>
+        <button onclick="switchTab('book')" data-tab="book" class="nav-btn relative px-3 py-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800">کتاب و ترجمه</button>
         <button onclick="switchTab('contact')" data-tab="contact" class="nav-btn relative px-3 py-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800">
           ارتباط با من
           <span id="contactMsgBadge" class="hidden absolute -top-1.5 -left-1.5 px-1.5 py-0.5 text-[10px] rounded-full bg-rose-600 text-white font-extrabold">0</span>
@@ -56,8 +57,8 @@
       </nav>
 
       <div class="flex items-center gap-2">
-        <button onclick="openCommentsModal()" id="adminCommentsBtn" class="hidden relative px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold shadow-sm">
-          💬 نظرات
+        <button onclick="switchTab('dashboard')" id="adminDashboardBtn" class="hidden relative px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-sm">
+          📊 داشبورد
           <span id="pendingCommentsBadge" class="hidden absolute -top-1.5 -right-1.5 px-1.5 py-0.5 text-[10px] rounded-full bg-rose-600 text-white font-extrabold">0</span>
         </button>
         <button onclick="openAdminModal()" id="adminAddBtn" class="hidden px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-sm">➕ پست جدید</button>
@@ -94,7 +95,7 @@
               <span class="px-3 py-1 rounded-full bg-white/15 backdrop-blur">🎵 موسیقی و ادبیات</span>
             </div>
             <div class="mt-4">
-              <a id="hero_resume_pdf" href="#" target="_blank" rel="noopener noreferrer" class="hidden inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-white text-blue-700 hover:bg-blue-50 text-xs font-extrabold shadow-md transition">📄 دریافت فایل PDF رزومه</a>
+              <a id="hero_resume_pdf" href="#" onclick="trackResumeDownload()" target="_blank" rel="noopener noreferrer" class="hidden inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-white text-blue-700 hover:bg-blue-50 text-xs font-extrabold shadow-md transition">📄 دریافت فایل PDF رزومه</a>
             </div>
           </div>
         </div>
@@ -181,6 +182,51 @@
       </div>
     </section>
 
+    <!-- ۶. داشبورد مدیریت و آمار (مختص ادمین) -->
+    <section id="tab-dashboard" class="tab-section space-y-8">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 class="text-2xl font-extrabold flex items-center gap-2">📊 داشبورد آمار و مدیریت سایت</h2>
+          <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">نمای لحظه‌ای بازدیدها، تعامل کاربران و مدیریت کامل نظرات</p>
+        </div>
+        <button onclick="loadSiteData()" class="px-3.5 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-blue-500 text-xs font-bold shadow-sm">🔄 بروزرسانی آمار</button>
+      </div>
+
+      <!-- کارت‌های آمار کلیدی -->
+      <div id="dashKpiGrid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4"></div>
+
+      <!-- نمودارها -->
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <div class="lg:col-span-2 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-sm">
+          <h3 class="font-bold text-sm mb-4 flex items-center gap-2">📈 روند بازدید روزانه (۳۰ روز اخیر)</h3>
+          <div class="h-64 relative"><canvas id="dailyViewsChart"></canvas></div>
+        </div>
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-sm">
+          <h3 class="font-bold text-sm mb-4 flex items-center gap-2">🔥 توزیع تعاملات بخش‌ها</h3>
+          <div class="h-64 relative"><canvas id="engagementChart"></canvas></div>
+        </div>
+      </div>
+
+      <!-- محبوب‌ترین آثار -->
+      <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-sm">
+        <h3 class="font-bold text-base mb-4 flex items-center gap-2">🏆 محبوب‌ترین آثار و پست‌ها</h3>
+        <div id="dashTopContent" class="grid grid-cols-1 md:grid-cols-2 gap-3 text-sm"></div>
+      </div>
+
+      <!-- مرکز مدیریت کامل نظرات -->
+      <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 shadow-sm space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <h3 class="font-extrabold text-lg flex items-center gap-2">💬 مدیریت کامل نظرات (جدید و قبلی)</h3>
+          <div class="flex flex-wrap gap-1.5 text-xs font-bold">
+            <button onclick="setDashCommentFilter('all')" data-cfilter="all" class="cfilter-btn px-3 py-1.5 rounded-xl bg-blue-600 text-white">همه</button>
+            <button onclick="setDashCommentFilter('pending')" data-cfilter="pending" class="cfilter-btn px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800">⏳ در انتظار تایید</button>
+            <button onclick="setDashCommentFilter('approved')" data-cfilter="approved" class="cfilter-btn px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800">✅ تاییدشده</button>
+          </div>
+        </div>
+        <div id="dashCommentsList" class="space-y-3 text-sm"></div>
+      </div>
+    </section>
+
   </main>
 
   <!-- فوتر -->
@@ -196,15 +242,6 @@
     </div>
   </div>
 
-  <!-- مودال مدیریت و تایید نظرات -->
-  <div id="commentsModal" class="fixed inset-0 z-50 hidden bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-white dark:bg-slate-900 rounded-2xl max-w-2xl w-full max-h-[85vh] overflow-y-auto p-6 relative shadow-2xl">
-      <button onclick="closeModal('commentsModal')" class="absolute top-4 left-4 text-slate-400 hover:text-red-500 text-xl">✕</button>
-      <h3 class="text-lg font-bold mb-4">💬 نظرات در انتظار تایید</h3>
-      <div id="pendingCommentsList" class="space-y-3 text-sm"></div>
-    </div>
-  </div>
-
   <!-- مودال ورود و پنل مدیریت -->
   <div id="adminModal" class="fixed inset-0 z-50 hidden bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-white dark:bg-slate-900 rounded-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto p-6 relative shadow-2xl">
@@ -213,7 +250,7 @@
       <!-- مرحله ۱: فرم ورود -->
       <div id="adminLoginView">
         <h3 class="text-lg font-bold mb-1">🔒 ورود به پنل مدیریت</h3>
-        <p class="text-xs text-slate-500 mb-5">برای افزودن، ویرایش یا آرشیو محتوای سایت وارد شوید.</p>
+        <p class="text-xs text-slate-500 mb-5">برای افزودن، ویرایش یا مشاهده داشبورد آمار وارد شوید.</p>
         <form onsubmit="handleAdminLogin(event)" class="space-y-3 text-sm">
           <input type="text" id="login_user" required placeholder="نام کاربری" class="w-full px-4 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700">
           <input type="password" id="login_pass" required placeholder="رمز عبور" class="w-full px-4 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700">
@@ -262,10 +299,13 @@
 {% raw %}
   <script>
     const API_URL = "https://script.google.com/macros/s/AKfycbymm-pXFjkeSM4dLrL9VOTdf8ii4b2J7py4qZY_A9RA1AG1usrYVms5v6rlyMGmxL9OZQ/exec";
-    let SITE_DATA = { resume: [], music: [], poems: [], videos: [], notes: [], book: [], contacts: [], comments: [], pending_comments: [], messages: [], stats: [], profile: {} };
+    let SITE_DATA = { resume: [], music: [], poems: [], videos: [], notes: [], book: [], contacts: [], comments: [], pending_comments: [], all_comments: [], messages: [], daily_stats: [], stats: [], profile: {} };
     let CURRENT_ADM_TAB = 'music';
     let CURRENT_RESUME_FILTER = 'all';
+    let CURRENT_DASH_COMMENT_FILTER = 'all';
     let EDITING_ITEM = null;
+    let CHART_DAILY = null;
+    let CHART_ENGAGE = null;
 
     function isAdmin() {
       return !!(sessionStorage.getItem('adm_user') && sessionStorage.getItem('adm_key'));
@@ -275,13 +315,13 @@
       const logged = isAdmin();
       const btn = document.getElementById('adminLockBtn');
       const addBtn = document.getElementById('adminAddBtn');
-      const cmtBtn = document.getElementById('adminCommentsBtn');
+      const dashBtn = document.getElementById('adminDashboardBtn');
       const cmtBadge = document.getElementById('pendingCommentsBadge');
       const contactMsgBadge = document.getElementById('contactMsgBadge');
 
       if (btn) btn.textContent = logged ? '🔓' : '🔒';
       if (addBtn) addBtn.classList.toggle('hidden', !logged);
-      if (cmtBtn) cmtBtn.classList.toggle('hidden', !logged);
+      if (dashBtn) dashBtn.classList.toggle('hidden', !logged);
 
       if (cmtBadge) {
         const cnt = (SITE_DATA.pending_comments || []).length;
@@ -309,11 +349,13 @@
     function toggleTheme() {
       document.documentElement.classList.toggle('dark');
       localStorage.theme = document.documentElement.classList.contains('dark') ? 'dark' : 'light';
+      if (document.getElementById('tab-dashboard').classList.contains('active')) renderDashboardCharts();
     }
 
     function switchTab(tabName, updateHash = true) {
-      const validTabs = ['resume', 'art', 'notes', 'book', 'contact'];
+      const validTabs = ['resume', 'art', 'notes', 'book', 'contact', 'dashboard'];
       if (!validTabs.includes(tabName)) tabName = 'resume';
+      if (tabName === 'dashboard' && !isAdmin()) tabName = 'resume';
 
       document.querySelectorAll('.tab-section').forEach(el => el.classList.remove('active'));
       document.getElementById('tab-' + tabName).classList.add('active');
@@ -323,6 +365,7 @@
           ? 'nav-btn relative px-3 py-1.5 rounded-lg bg-blue-600 text-white'
           : 'nav-btn relative px-3 py-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800';
       });
+      if (tabName === 'dashboard') renderDashboard();
       if (updateHash) history.replaceState(null, '', '#' + tabName);
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
@@ -351,6 +394,10 @@
       return res.json();
     }
 
+    function trackResumeDownload() {
+      apiPost({ action: 'increment_stat', key: 'resume_pdf_downloads' }).catch(() => {});
+    }
+
     async function loadSiteData() {
       try {
         let url = `${API_URL}?type=all`;
@@ -362,7 +409,10 @@
         if (json.ok) {
           SITE_DATA = json.data;
           renderAll();
-          apiPost({ action: 'increment_stat', key: 'site_views' }).catch(() => {});
+          if (!window._viewCounted) {
+            window._viewCounted = true;
+            apiPost({ action: 'increment_stat', key: 'site_views' }).catch(() => {});
+          }
         }
       } catch (e) {
         console.error(e);
@@ -380,6 +430,9 @@
       renderBook();
       renderContacts();
       renderAdminMessages();
+      if (isAdmin() && document.getElementById('tab-dashboard').classList.contains('active')) {
+        renderDashboard();
+      }
       const views = (SITE_DATA.stats || []).find(s => s.key === 'site_views');
       if (views) document.getElementById('viewsCount').textContent = Number(views.count || 0) + 1;
     }
@@ -390,6 +443,238 @@
       renderVideos();
     }
 
+    // ================= داشبورد مدیریت =================
+    function getCommentTargetInfo(c) {
+      const map = {
+        music: { list: SITE_DATA.music || [], label: '🎵 موزیک', tab: 'art' },
+        poem: { list: SITE_DATA.poems || [], label: '✍️ شعر', tab: 'art' },
+        video: { list: SITE_DATA.videos || [], label: '🎬 ویدیو', tab: 'art' },
+        note: { list: SITE_DATA.notes || [], label: '📝 یادداشت', tab: 'notes' }
+      };
+      const cfg = map[c.target_type];
+      if (!cfg) return { label: c.target_type || 'نامشخص', title: 'پست نامشخص', tab: 'resume' };
+      const found = cfg.list.find(x => String(x.id) === String(c.target_id));
+      return {
+        label: cfg.label,
+        title: found ? (found.title || 'بدون عنوان') : `پست حذف‌شده (${c.target_id})`,
+        tab: cfg.tab
+      };
+    }
+
+    function renderDashboard() {
+      if (!isAdmin()) return;
+
+      const stats = SITE_DATA.stats || [];
+      const totalViews = Number((stats.find(s => s.key === 'site_views') || {}).count || 0);
+      const pdfDownloads = Number((stats.find(s => s.key === 'resume_pdf_downloads') || {}).count || 0);
+      const totalPlays = (SITE_DATA.music || []).reduce((acc, x) => acc + (Number(x.plays) || 0), 0);
+      const musicLikes = (SITE_DATA.music || []).reduce((acc, x) => acc + (Number(x.likes) || 0), 0);
+      const poemLikes = (SITE_DATA.poems || []).reduce((acc, x) => acc + (Number(x.likes) || 0), 0);
+      const videoLikes = (SITE_DATA.videos || []).reduce((acc, x) => acc + (Number(x.likes) || 0), 0);
+      const noteLikes = (SITE_DATA.notes || []).reduce((acc, x) => acc + (Number(x.likes) || 0), 0);
+      const totalLikes = musicLikes + poemLikes + videoLikes + noteLikes;
+      const allComments = SITE_DATA.all_comments || [];
+      const pendingCnt = (SITE_DATA.pending_comments || []).length;
+      const msgCnt = (SITE_DATA.messages || []).length;
+
+      const kpis = [
+        { icon: '👁️', title: 'بازدید کل', val: totalViews, sub: 'مجموع بازدید سایت', color: 'from-blue-600 to-indigo-600' },
+        { icon: '🎧', title: 'پخش موزیک', val: totalPlays, sub: `${(SITE_DATA.music || []).length} قطعه`, color: 'from-violet-600 to-purple-600' },
+        { icon: '❤️', title: 'مجموع لایک‌ها', val: totalLikes, sub: 'موزیک، شعر، ویدیو و یادداشت', color: 'from-rose-500 to-pink-600' },
+        { icon: '💬', title: 'کل نظرات', val: allComments.length, sub: pendingCnt ? `${pendingCnt} در انتظار تایید` : 'همه بررسی شده', color: 'from-amber-500 to-orange-600' },
+        { icon: '📩', title: 'پیام‌های تماس', val: msgCnt, sub: 'در تب ارتباط با من', color: 'from-emerald-500 to-teal-600', onclick: "switchTab('contact')" },
+        { icon: '📄', title: 'دانلود رزومه', val: pdfDownloads, sub: 'کلیک روی PDF رزومه', color: 'from-sky-500 to-cyan-600' }
+      ];
+
+      document.getElementById('dashKpiGrid').innerHTML = kpis.map(k => `
+        <div ${k.onclick ? `onclick="${k.onclick}"` : ''} class="${k.onclick ? 'cursor-pointer hover:scale-[1.02]' : ''} transition rounded-2xl p-4 text-white bg-gradient-to-br ${k.color} shadow-md">
+          <div class="flex items-center justify-between text-xs opacity-90 mb-1">
+            <span>${k.title}</span>
+            <span class="text-lg">${k.icon}</span>
+          </div>
+          <div class="text-2xl font-extrabold">${k.val.toLocaleString('fa-IR')}</div>
+          <div class="text-[11px] opacity-85 mt-1">${k.sub}</div>
+        </div>
+      `).join('');
+
+      // محبوب‌ترین آثار
+      const combined = [
+        ...(SITE_DATA.music || []).map(x => ({ type: '🎵 موزیک', title: x.title, score: (Number(x.plays)||0) + (Number(x.likes)||0)*3, meta: `🎧 ${x.plays||0} پخش • ❤️ ${x.likes||0} لایک`, tab: 'art' })),
+        ...(SITE_DATA.poems || []).map(x => ({ type: '✍️ شعر', title: x.title, score: (Number(x.likes)||0)*3, meta: `❤️ ${x.likes||0} لایک`, tab: 'art' })),
+        ...(SITE_DATA.videos || []).map(x => ({ type: '🎬 ویدیو', title: x.title, score: (Number(x.likes)||0)*3, meta: `❤️ ${x.likes||0} لایک`, tab: 'art' })),
+        ...(SITE_DATA.notes || []).map(x => ({ type: '📝 یادداشت', title: x.title, score: (Number(x.likes)||0)*3, meta: `❤️ ${x.likes||0} لایک`, tab: 'notes' }))
+      ].sort((a, b) => b.score - a.score).slice(0, 6);
+
+      document.getElementById('dashTopContent').innerHTML = combined.length
+        ? combined.map((item, i) => `
+          <div onclick="switchTab('${item.tab}')" class="cursor-pointer flex items-center justify-between gap-3 p-3 rounded-xl bg-slate-50 dark:bg-slate-800/70 hover:bg-blue-50 dark:hover:bg-slate-800 border border-slate-200/70 dark:border-slate-700 transition">
+            <div class="flex items-center gap-3 min-w-0">
+              <span class="w-7 h-7 rounded-lg bg-blue-600/10 text-blue-600 dark:text-blue-400 font-extrabold text-xs flex items-center justify-center shrink-0">${i + 1}</span>
+              <div class="truncate">
+                <div class="font-bold truncate">${escapeHtml(item.title)}</div>
+                <div class="text-[11px] text-slate-500">${item.type}</div>
+              </div>
+            </div>
+            <span class="text-xs font-bold text-slate-600 dark:text-slate-300 shrink-0">${item.meta}</span>
+          </div>
+        `).join('')
+        : '<p class="text-slate-400 text-xs">هنوز داده‌ای برای رتبه‌بندی وجود ندارد.</p>';
+
+      renderDashboardCharts();
+      renderDashboardComments();
+    }
+
+    function renderDashboardCharts() {
+      if (typeof Chart === 'undefined') return;
+      const isDark = document.documentElement.classList.contains('dark');
+      const textColor = isDark ? '#cbd5e1' : '#475569';
+      const gridColor = isDark ? 'rgba(148,163,184,0.12)' : 'rgba(148,163,184,0.25)';
+
+      // نمودار بازدید روزانه
+      const daily = SITE_DATA.daily_stats || [];
+      const labels = daily.length ? daily.map(d => formatDate(d.date).slice(5)) : ['امروز'];
+      const vals = daily.length ? daily.map(d => Number(d.views) || 0) : [0];
+
+      const ctx1 = document.getElementById('dailyViewsChart');
+      if (ctx1) {
+        if (CHART_DAILY) CHART_DAILY.destroy();
+        CHART_DAILY = new Chart(ctx1, {
+          type: 'line',
+          data: {
+            labels,
+            datasets: [{
+              label: 'بازدید روزانه',
+              data: vals,
+              borderColor: '#2563eb',
+              backgroundColor: 'rgba(37, 99, 235, 0.15)',
+              fill: true,
+              tension: 0.35,
+              pointRadius: 4,
+              pointBackgroundColor: '#2563eb'
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { display: false } },
+            scales: {
+              x: { ticks: { color: textColor, font: { family: 'Vazirmatn' } }, grid: { display: false } },
+              y: { beginAtZero: true, ticks: { precision: 0, color: textColor, font: { family: 'Vazirmatn' } }, grid: { color: gridColor } }
+            }
+          }
+        });
+      }
+
+      // نمودار تعامل بخش‌ها
+      const musicScore = (SITE_DATA.music || []).reduce((a, x) => a + (Number(x.likes)||0) + (Number(x.plays)||0), 0);
+      const poemScore = (SITE_DATA.poems || []).reduce((a, x) => a + (Number(x.likes)||0), 0);
+      const videoScore = (SITE_DATA.videos || []).reduce((a, x) => a + (Number(x.likes)||0), 0);
+      const noteScore = (SITE_DATA.notes || []).reduce((a, x) => a + (Number(x.likes)||0), 0);
+
+      const ctx2 = document.getElementById('engagementChart');
+      if (ctx2) {
+        if (CHART_ENGAGE) CHART_ENGAGE.destroy();
+        CHART_ENGAGE = new Chart(ctx2, {
+          type: 'doughnut',
+          data: {
+            labels: ['موزیک', 'شعر', 'ویدیو', 'یادداشت'],
+            datasets: [{
+              data: [musicScore, poemScore, videoScore, noteScore],
+              backgroundColor: ['#6366f1', '#ec4899', '#f59e0b', '#10b981'],
+              borderWidth: 0
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            cutout: '62%',
+            plugins: {
+              legend: { position: 'bottom', labels: { color: textColor, font: { family: 'Vazirmatn', size: 12 } } }
+            }
+          }
+        });
+      }
+    }
+
+    function setDashCommentFilter(filter) {
+      CURRENT_DASH_COMMENT_FILTER = filter;
+      document.querySelectorAll('.cfilter-btn').forEach(btn => {
+        const active = btn.dataset.cfilter === filter;
+        btn.className = active
+          ? 'cfilter-btn px-3 py-1.5 rounded-xl bg-blue-600 text-white'
+          : 'cfilter-btn px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800';
+      });
+      renderDashboardComments();
+    }
+
+    function renderDashboardComments() {
+      const el = document.getElementById('dashCommentsList');
+      if (!el) return;
+      let list = SITE_DATA.all_comments || [];
+      if (CURRENT_DASH_COMMENT_FILTER === 'pending') list = list.filter(c => c.status !== 'approved');
+      if (CURRENT_DASH_COMMENT_FILTER === 'approved') list = list.filter(c => c.status === 'approved');
+
+      if (!list.length) {
+        el.innerHTML = '<p class="text-slate-400 text-center py-6 text-xs">نظری در این دسته‌بندی وجود ندارد.</p>';
+        return;
+      }
+
+      el.innerHTML = list.map(c => {
+        const target = getCommentTargetInfo(c);
+        const approved = c.status === 'approved';
+        return `
+          <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/70 border ${approved ? 'border-slate-200 dark:border-slate-700' : 'border-amber-300 dark:border-amber-700'} space-y-2.5">
+            <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="font-extrabold text-slate-800 dark:text-slate-100">${escapeHtml(c.name)}</span>
+                <span class="px-2 py-0.5 rounded-full font-bold ${approved ? 'bg-emerald-100 dark:bg-emerald-900/50 text-emerald-700 dark:text-emerald-300' : 'bg-amber-100 dark:bg-amber-900/50 text-amber-700 dark:text-amber-300'}">${approved ? '✅ منتشرشده' : '⏳ در انتظار تایید'}</span>
+                <button onclick="switchTab('${target.tab}')" class="px-2.5 py-0.5 rounded-full bg-blue-100 dark:bg-blue-900/40 text-blue-700 dark:text-blue-300 hover:underline font-bold">
+                  ${target.label}: ${escapeHtml(target.title)}
+                </button>
+              </div>
+              <span class="text-slate-400">${escapeHtml(formatDate(c.date))}</span>
+            </div>
+            <p class="text-slate-700 dark:text-slate-200 leading-6">${escapeHtml(c.comment)}</p>
+            <div class="flex flex-wrap items-center justify-end gap-2 pt-1">
+              ${!approved
+                ? `<button onclick="moderateComment('${escapeHtml(c.id)}', 'approve')" class="px-3 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">✅ تایید و انتشار</button>`
+                : `<button onclick="moderateComment('${escapeHtml(c.id)}', 'unapprove')" class="px-3 py-1 rounded-lg bg-amber-100 dark:bg-amber-900/40 text-amber-700 dark:text-amber-300 hover:bg-amber-200 text-xs font-bold">⏸️ لغو تایید (مخفی)</button>`}
+              <button onclick="moderateComment('${escapeHtml(c.id)}', 'delete')" class="px-3 py-1 rounded-lg bg-rose-100 dark:bg-rose-900/40 text-rose-700 dark:text-rose-300 hover:bg-rose-200 text-xs font-bold">🗑️ حذف</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    async function moderateComment(id, mode) {
+      if (mode === 'delete' && !confirm('این نظر به‌صورت دائمی حذف شود؟')) return;
+      const actionMap = {
+        approve: 'admin_approve_comment',
+        unapprove: 'admin_unapprove_comment',
+        delete: 'admin_delete_comment'
+      };
+      const res = await apiPost({
+        action: actionMap[mode],
+        admin_user: sessionStorage.getItem('adm_user'),
+        admin_key: sessionStorage.getItem('adm_key'),
+        id
+      });
+      if (res.ok) {
+        if (mode === 'delete') {
+          SITE_DATA.all_comments = (SITE_DATA.all_comments || []).filter(c => String(c.id) !== String(id));
+        } else {
+          const newStatus = mode === 'approve' ? 'approved' : 'pending';
+          (SITE_DATA.all_comments || []).forEach(c => { if (String(c.id) === String(id)) c.status = newStatus; });
+        }
+        SITE_DATA.comments = (SITE_DATA.all_comments || []).filter(c => c.status === 'approved').slice().reverse();
+        SITE_DATA.pending_comments = (SITE_DATA.all_comments || []).filter(c => c.status !== 'approved');
+        renderAll();
+      } else {
+        alert(res.error || 'خطا در انجام عملیات');
+      }
+    }
+
+    // ================= بخش‌های اصلی سایت =================
     function renderProfile() {
       const p = SITE_DATA.profile || {};
       const btn = document.getElementById('hero_edit_btn');
@@ -504,57 +789,6 @@
         updateLockIcon();
       } else {
         alert(res.error || 'خطا در حذف پیام');
-      }
-    }
-
-    function openCommentsModal() {
-      renderPendingComments();
-      document.getElementById('commentsModal').classList.remove('hidden');
-    }
-
-    function renderPendingComments() {
-      const el = document.getElementById('pendingCommentsList');
-      const list = SITE_DATA.pending_comments || [];
-      if (!list.length) {
-        el.innerHTML = '<p class="text-slate-400 text-center py-6">هیچ نظر در انتظار تاییدی وجود ندارد.</p>';
-        return;
-      }
-      const typeNames = { music: 'موزیک', poem: 'شعر', video: 'ویدیو', note: 'یادداشت' };
-      el.innerHTML = list.map(c => `
-        <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 space-y-2">
-          <div class="flex items-center justify-between text-xs text-slate-500">
-            <span class="font-bold text-slate-800 dark:text-slate-100">${escapeHtml(c.name)} <span class="font-normal text-blue-600">(${typeNames[c.target_type] || c.target_type})</span></span>
-            <span>${escapeHtml(formatDate(c.date))}</span>
-          </div>
-          <p class="text-slate-700 dark:text-slate-200 leading-6">${escapeHtml(c.comment)}</p>
-          <div class="flex items-center gap-2 pt-1">
-            <button onclick="moderateComment('${escapeHtml(c.id)}', 'approve')" class="px-3 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">✅ تایید و انتشار</button>
-            <button onclick="moderateComment('${escapeHtml(c.id)}', 'delete')" class="px-3 py-1 rounded-lg bg-rose-100 dark:bg-rose-900/40 text-rose-700 dark:text-rose-300 hover:bg-rose-200 text-xs font-bold">🗑️ حذف</button>
-          </div>
-        </div>
-      `).join('');
-    }
-
-    async function moderateComment(id, mode) {
-      if (mode === 'delete' && !confirm('این نظر حذف شود؟')) return;
-      const action = mode === 'approve' ? 'admin_approve_comment' : 'admin_delete_comment';
-      const res = await apiPost({
-        action,
-        admin_user: sessionStorage.getItem('adm_user'),
-        admin_key: sessionStorage.getItem('adm_key'),
-        id
-      });
-      if (res.ok) {
-        const target = (SITE_DATA.pending_comments || []).find(c => String(c.id) === String(id));
-        SITE_DATA.pending_comments = (SITE_DATA.pending_comments || []).filter(c => String(c.id) !== String(id));
-        if (mode === 'approve' && target) {
-          target.status = 'approved';
-          SITE_DATA.comments.push(target);
-        }
-        renderPendingComments();
-        renderAll();
-      } else {
-        alert(res.error || 'خطا در انجام عملیات');
       }
     }
 
@@ -1041,6 +1275,7 @@
       sessionStorage.removeItem('adm_user');
       sessionStorage.removeItem('adm_key');
       closeModal('adminModal');
+      if (document.getElementById('tab-dashboard').classList.contains('active')) switchTab('resume');
       loadSiteData();
     }
 
@@ -1226,7 +1461,6 @@
     if (initialTab) switchTab(initialTab, false);
     loadSiteData();
   </script>
-
 {% endraw %}
 </body>
 </html>
