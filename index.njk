@@ -42,14 +42,13 @@
         <button onclick="switchTab('art')" data-tab="art" class="nav-btn px-3 py-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800">آثار هنری</button>
         <button onclick="switchTab('notes')" data-tab="notes" class="nav-btn px-3 py-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800">یادداشت‌ها</button>
         <button onclick="switchTab('book')" data-tab="book" class="nav-btn px-3 py-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800">کتاب و ترجمه</button>
-        <button onclick="switchTab('contact')" data-tab="contact" class="nav-btn px-3 py-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800">ارتباط با من</button>
+        <button onclick="switchTab('contact')" data-tab="contact" class="nav-btn relative px-3 py-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800">
+          ارتباط با من
+          <span id="contactMsgBadge" class="hidden absolute -top-1.5 -left-1.5 px-1.5 py-0.5 text-[10px] rounded-full bg-rose-600 text-white font-extrabold">0</span>
+        </button>
       </nav>
 
       <div class="flex items-center gap-2">
-        <button onclick="openMessagesModal()" id="adminMessagesBtn" class="hidden relative px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-sm">
-          📩 پیام‌ها
-          <span id="messagesBadge" class="hidden absolute -top-1.5 -right-1.5 px-1.5 py-0.5 text-[10px] rounded-full bg-rose-600 text-white font-extrabold">0</span>
-        </button>
         <button onclick="openCommentsModal()" id="adminCommentsBtn" class="hidden relative px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold shadow-sm">
           💬 نظرات
           <span id="pendingCommentsBadge" class="hidden absolute -top-1.5 -right-1.5 px-1.5 py-0.5 text-[10px] rounded-full bg-rose-600 text-white font-extrabold">0</span>
@@ -148,6 +147,18 @@
       <h2 class="text-2xl font-bold flex items-center gap-2">📞 ارتباط با من</h2>
       <div id="contactsList" class="grid grid-cols-1 md:grid-cols-3 gap-4"></div>
 
+      <!-- صندوق پیام‌های دریافتی (فقط برای مدیر) -->
+      <div id="adminMessagesSection" class="hidden bg-indigo-50/70 dark:bg-indigo-950/30 border border-indigo-200 dark:border-indigo-900 rounded-2xl p-6 shadow-sm space-y-4">
+        <div class="flex items-center justify-between gap-2">
+          <h3 class="text-lg font-extrabold text-indigo-900 dark:text-indigo-200 flex items-center gap-2">
+            📩 صندوق پیام‌های دریافتی
+            <span id="adminMessagesCount" class="text-xs px-2 py-0.5 rounded-full bg-indigo-600 text-white">0</span>
+          </h3>
+          <span class="text-[11px] px-2.5 py-1 rounded-full bg-indigo-100 dark:bg-indigo-900/60 text-indigo-700 dark:text-indigo-300 font-bold">🔒 فقط قابل مشاهده برای مدیر</span>
+        </div>
+        <div id="adminMessagesList" class="space-y-3 text-sm"></div>
+      </div>
+
       <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 md:p-8 shadow-sm">
         <h3 class="text-xl font-bold mb-4">ارسال پیام مستقیم</h3>
         <form id="contactForm" onsubmit="submitContact(event)" class="space-y-4">
@@ -175,15 +186,6 @@
     <div class="bg-white dark:bg-slate-900 rounded-2xl max-w-2xl w-full max-h-[85vh] overflow-y-auto p-6 relative">
       <button onclick="closeModal('noteModal')" class="absolute top-4 left-4 text-slate-400 hover:text-red-500 text-xl">✕</button>
       <div id="noteModalBody"></div>
-    </div>
-  </div>
-
-  <!-- مودال صندوق پیام‌های ارتباط با من -->
-  <div id="messagesModal" class="fixed inset-0 z-50 hidden bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-white dark:bg-slate-900 rounded-2xl max-w-2xl w-full max-h-[85vh] overflow-y-auto p-6 relative shadow-2xl">
-      <button onclick="closeModal('messagesModal')" class="absolute top-4 left-4 text-slate-400 hover:text-red-500 text-xl">✕</button>
-      <h3 class="text-lg font-bold mb-4">📩 پیام‌های دریافتی (ارتباط با من)</h3>
-      <div id="adminMessagesList" class="space-y-3 text-sm"></div>
     </div>
   </div>
 
@@ -267,24 +269,22 @@
       const btn = document.getElementById('adminLockBtn');
       const addBtn = document.getElementById('adminAddBtn');
       const cmtBtn = document.getElementById('adminCommentsBtn');
-      const msgBtn = document.getElementById('adminMessagesBtn');
       const cmtBadge = document.getElementById('pendingCommentsBadge');
-      const msgBadge = document.getElementById('messagesBadge');
+      const contactMsgBadge = document.getElementById('contactMsgBadge');
 
       if (btn) btn.textContent = logged ? '🔓' : '🔒';
       if (addBtn) addBtn.classList.toggle('hidden', !logged);
       if (cmtBtn) cmtBtn.classList.toggle('hidden', !logged);
-      if (msgBtn) msgBtn.classList.toggle('hidden', !logged);
 
       if (cmtBadge) {
         const cnt = (SITE_DATA.pending_comments || []).length;
         cmtBadge.textContent = cnt;
         cmtBadge.classList.toggle('hidden', !logged || cnt === 0);
       }
-      if (msgBadge) {
+      if (contactMsgBadge) {
         const mCnt = (SITE_DATA.messages || []).length;
-        msgBadge.textContent = mCnt;
-        msgBadge.classList.toggle('hidden', !logged || mCnt === 0);
+        contactMsgBadge.textContent = mCnt;
+        contactMsgBadge.classList.toggle('hidden', !logged || mCnt === 0);
       }
     }
 
@@ -313,8 +313,8 @@
       document.querySelectorAll('.nav-btn').forEach(btn => {
         const isActive = btn.dataset.tab === tabName;
         btn.className = isActive
-          ? 'nav-btn px-3 py-1.5 rounded-lg bg-blue-600 text-white'
-          : 'nav-btn px-3 py-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800';
+          ? 'nav-btn relative px-3 py-1.5 rounded-lg bg-blue-600 text-white'
+          : 'nav-btn relative px-3 py-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800';
       });
       if (updateHash) history.replaceState(null, '', '#' + tabName);
       window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -372,6 +372,7 @@
       renderNotes();
       renderBook();
       renderContacts();
+      renderAdminMessages();
       const views = (SITE_DATA.stats || []).find(s => s.key === 'site_views');
       if (views) document.getElementById('viewsCount').textContent = Number(views.count || 0) + 1;
     }
@@ -431,18 +432,26 @@
       document.getElementById('adminModal').classList.remove('hidden');
     }
 
-    function openMessagesModal() {
-      renderAdminMessages();
-      document.getElementById('messagesModal').classList.remove('hidden');
-    }
-
     function renderAdminMessages() {
+      const sec = document.getElementById('adminMessagesSection');
       const el = document.getElementById('adminMessagesList');
-      const list = SITE_DATA.messages || [];
-      if (!list.length) {
-        el.innerHTML = '<p class="text-slate-400 text-center py-6">هیچ پیامی در صندوق دریافتی نیست.</p>';
+      const cntEl = document.getElementById('adminMessagesCount');
+      if (!sec || !el) return;
+
+      if (!isAdmin()) {
+        sec.classList.add('hidden');
         return;
       }
+      sec.classList.remove('hidden');
+
+      const list = SITE_DATA.messages || [];
+      if (cntEl) cntEl.textContent = list.length;
+
+      if (!list.length) {
+        el.innerHTML = '<p class="text-slate-500 dark:text-slate-400 text-center py-4 text-xs">هنوز پیامی از طریق فرم تماس دریافت نشده است.</p>';
+        return;
+      }
+
       el.innerHTML = list.map((m, idx) => {
         const vals = Object.values(m);
         const rawDate = m.date || m.timestamp || vals[0] || '';
@@ -451,7 +460,7 @@
         const subject = m.subject || vals[3] || '';
         const msg = m.message || vals[4] || '';
         return `
-          <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 space-y-2">
+          <div class="p-4 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-2 shadow-sm">
             <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500">
               <span class="font-bold text-slate-800 dark:text-slate-100">${escapeHtml(name)} ${email ? `(<a href="mailto:${escapeHtml(email)}" class="text-blue-600 hover:underline">${escapeHtml(email)}</a>)` : ''}</span>
               <span>${escapeHtml(formatDate(rawDate))}</span>
@@ -959,6 +968,7 @@
         st.className = 'text-sm mt-2 text-emerald-600';
         st.textContent = 'پیام شما با موفقیت ثبت شد.';
         document.getElementById('contactForm').reset();
+        if (isAdmin()) loadSiteData();
       } else {
         st.className = 'text-sm mt-2 text-red-600';
         st.textContent = 'خطا در ارسال پیام.';
