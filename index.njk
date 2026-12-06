@@ -64,7 +64,8 @@
   <main class="max-w-5xl mx-auto w-full px-4 py-8 flex-1">
 
     <!-- ۱. بخش رزومه -->
-    <div class="relative overflow-hidden bg-gradient-to-l from-blue-700 via-indigo-700 to-slate-900 text-white rounded-3xl p-6 md:p-8 shadow-xl">
+    <section id="tab-resume" class="tab-section active space-y-8">
+      <div class="relative overflow-hidden bg-gradient-to-l from-blue-700 via-indigo-700 to-slate-900 text-white rounded-3xl p-6 md:p-8 shadow-xl">
         <button onclick="openProfileEditModal()" id="hero_edit_btn" class="hidden absolute top-4 left-4 z-20 px-3 py-1.5 rounded-xl bg-white/20 hover:bg-white/30 backdrop-blur text-white text-xs font-bold">✏️ ویرایش معرفی</button>
         <div class="relative z-10 flex flex-col md:flex-row items-center gap-6">
           <img src="/profile.jpg" onerror="this.src='/avatar.png'" alt="اسماعیل ربانی" class="w-24 h-24 md:w-28 md:h-28 rounded-2xl object-cover ring-4 ring-white/30 shadow-lg">
@@ -126,7 +127,8 @@
     </section>
 
     <!-- ۵. بخش ارتباط با من -->
-   <h2 class="text-2xl font-bold flex items-center gap-2">📞 ارتباط با من</h2>
+    <section id="tab-contact" class="tab-section space-y-8">
+      <h2 class="text-2xl font-bold flex items-center gap-2">📞 ارتباط با من</h2>
       <div id="contactsList" class="grid grid-cols-1 md:grid-cols-3 gap-4"></div>
 
       <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 md:p-8 shadow-sm">
@@ -216,7 +218,7 @@
 {% raw %}
   <script>
     const API_URL = "https://script.google.com/macros/s/AKfycbymm-pXFjkeSM4dLrL9VOTdf8ii4b2J7py4qZY_A9RA1AG1usrYVms5v6rlyMGmxL9OZQ/exec";
-    let SITE_DATA = { resume: [], music: [], poems: [], videos: [], notes: [], book: [], comments: [], stats: [], contacts: [] };
+    let SITE_DATA = { resume: [], music: [], poems: [], videos: [], notes: [], book: [], contacts: [], comments: [], stats: [], profile: {} };
     let CURRENT_ADM_TAB = 'music';
     let CURRENT_RESUME_FILTER = 'all';
     let EDITING_ITEM = null;
@@ -311,16 +313,50 @@
 
     function renderAll() {
       updateLockIcon();
+      renderProfile();
       renderResume();
       renderMusic();
       renderPoems();
       renderVideos();
       renderNotes();
       renderBook();
-      renderProfile();
       renderContacts();
       const views = (SITE_DATA.stats || []).find(s => s.key === 'site_views');
       if (views) document.getElementById('viewsCount').textContent = Number(views.count || 0) + 1;
+    }
+
+    function renderProfile() {
+      const p = SITE_DATA.profile || {};
+      const btn = document.getElementById('hero_edit_btn');
+      if (btn) btn.classList.toggle('hidden', !isAdmin());
+
+      if (p.name) document.getElementById('hero_name').textContent = p.name;
+      if (p.bio) document.getElementById('hero_bio').textContent = p.bio;
+      if (p.tags) {
+        const list = String(p.tags).split('\n').map(t => t.trim()).filter(Boolean);
+        document.getElementById('hero_tags').innerHTML = list
+          .map(t => `<span class="px-3 py-1 rounded-full bg-white/15 backdrop-blur">${escapeHtml(t)}</span>`)
+          .join('');
+      }
+    }
+
+    function openProfileEditModal() {
+      const p = SITE_DATA.profile || {};
+      const currentTags = p.tags || Array.from(document.querySelectorAll('#hero_tags span')).map(el => el.textContent.trim()).join('\n');
+      const item = {
+        name: p.name || document.getElementById('hero_name').textContent.trim(),
+        bio: p.bio || document.getElementById('hero_bio').textContent.trim(),
+        tags: currentTags
+      };
+      EDITING_ITEM = { section: 'profile', item };
+      CURRENT_ADM_TAB = 'profile';
+      document.getElementById('adm_modal_title').textContent = '✏️ ویرایش معرفی و تگ‌ها';
+      document.getElementById('adm_tabs_bar').classList.add('hidden');
+      document.getElementById('adm_btn').textContent = 'ذخیره تغییرات';
+      document.getElementById('adminLoginView').classList.add('hidden');
+      document.getElementById('adminDashboardView').classList.remove('hidden');
+      renderAdminFields('profile', item);
+      document.getElementById('adminModal').classList.remove('hidden');
     }
 
     function adminControlsHtml(section, item) {
@@ -438,40 +474,6 @@
       }).join('');
     }
 
-    function renderProfile() {
-      const p = SITE_DATA.profile || {};
-      const btn = document.getElementById('hero_edit_btn');
-      if (btn) btn.classList.toggle('hidden', !isAdmin());
-
-      if (p.name) document.getElementById('hero_name').textContent = p.name;
-      if (p.bio) document.getElementById('hero_bio').textContent = p.bio;
-      if (p.tags) {
-        const list = String(p.tags).split('\n').map(t => t.trim()).filter(Boolean);
-        document.getElementById('hero_tags').innerHTML = list
-          .map(t => `<span class="px-3 py-1 rounded-full bg-white/15 backdrop-blur">${escapeHtml(t)}</span>`)
-          .join('');
-      }
-    }
-
-    function openProfileEditModal() {
-      const p = SITE_DATA.profile || {};
-      const currentTags = p.tags || Array.from(document.querySelectorAll('#hero_tags span')).map(el => el.textContent.trim()).join('\n');
-      const item = {
-        name: p.name || document.getElementById('hero_name').textContent.trim(),
-        bio: p.bio || document.getElementById('hero_bio').textContent.trim(),
-        tags: currentTags
-      };
-      EDITING_ITEM = { section: 'profile', item };
-      CURRENT_ADM_TAB = 'profile';
-      document.getElementById('adm_modal_title').textContent = '✏️ ویرایش معرفی و تگ‌ها';
-      document.getElementById('adm_tabs_bar').classList.add('hidden');
-      document.getElementById('adm_btn').textContent = 'ذخیره تغییرات';
-      document.getElementById('adminLoginView').classList.add('hidden');
-      document.getElementById('adminDashboardView').classList.remove('hidden');
-      renderAdminFields('profile', item);
-      document.getElementById('adminModal').classList.remove('hidden');
-    }
-
     function renderCommentsBox(targetType, targetId) {
       const list = (SITE_DATA.comments || []).filter(c => c.target_type === targetType && String(c.target_id) === String(targetId));
       const itemsHtml = list.length
@@ -509,7 +511,6 @@
       const url = String(v.video_url || '').trim();
       if (!url) return '<p class="text-xs text-amber-600 mb-3">⚠️ لینک ویدیو ثبت نشده است.</p>';
 
-      // ۱. پشتیبانی از آپارات (لینک معمولی یا لینک امبد)
       const aparatMatch = url.match(/aparat\.com\/(?:v\/|video\/video\/embed\/videohash\/)([a-zA-Z0-9_-]+)/);
       if (aparatMatch) {
         return `
@@ -519,7 +520,6 @@
         `;
       }
 
-      // ۲. پشتیبانی از یوتیوب
       const ytMatch = url.match(/(?:youtube\.com\/watch\?v=|youtu\.be\/|youtube\.com\/embed\/)([a-zA-Z0-9_-]{11})/);
       if (ytMatch) {
         return `
@@ -529,7 +529,6 @@
         `;
       }
 
-      // ۳. پشتیبانی از گوگل درایو
       const driveMatch = url.match(/(?:id=|\/d\/)([a-zA-Z0-9_-]{20,})/);
       if (url.includes('drive.google.com') && driveMatch) {
         const fid = driveMatch[1];
@@ -541,7 +540,6 @@
         `;
       }
 
-      // ۴. فایل مستقیم MP4
       return `<video controls playsinline webkit-playsinline preload="metadata" class="w-full rounded-xl mb-3 bg-black max-h-80"><source src="${escapeHtml(url)}" type="video/mp4"></video>`;
     }
 
@@ -675,7 +673,7 @@
       `).join('');
     }
 
-function renderContacts() {
+    function renderContacts() {
       const el = document.getElementById('contactsList');
       const items = SITE_DATA.contacts || [];
       if (!items.length) {
@@ -700,6 +698,7 @@ function renderContacts() {
         `;
       }).join('');
     }
+
     function openNoteModal(idx) {
       const n = SITE_DATA.notes[idx];
       document.getElementById('noteModalBody').innerHTML = `
@@ -779,7 +778,7 @@ function renderContacts() {
       const logged = isAdmin();
       document.getElementById('adminLoginView').classList.toggle('hidden', logged);
       document.getElementById('adminDashboardView').classList.toggle('hidden', !logged);
-      if (logged) selectAdminTab(CURRENT_ADM_TAB);
+      if (logged) selectAdminTab(CURRENT_ADM_TAB === 'profile' ? 'music' : CURRENT_ADM_TAB);
       document.getElementById('adminModal').classList.remove('hidden');
     }
 
@@ -877,7 +876,7 @@ function renderContacts() {
         c.innerHTML =
           lbl('عنوان ویدیو', inp('title', 'مثلاً: اجرای زنده...')) +
           lbl(isEdit ? 'آپلود ویدیوی جدید (زیر ۲۵ مگابایت - اختیاری)' : 'آپلود فایل ویدیو (MP4 - زیر ۲۵ مگابایت)', fileInp('video_file', 'video/*', false)) +
-          lbl('یا لینک مستقیم ویدیو / گوگل درایو (برای فایل‌های حجیم‌تر)', inp('video_url', 'https://drive.google.com/...', false)) +
+          lbl('یا لینک مستقیم ویدیو / آپارات / یوتیوب / گوگل درایو', inp('video_url', 'https://www.aparat.com/v/...', false)) +
           lbl('توضیحات کوتاه', txt('description', 'توضیحی درباره این ویدیو...', 3, false));
       } else if (sec === 'notes') {
         c.innerHTML =
@@ -928,14 +927,15 @@ function renderContacts() {
 
       const isEdit = !!EDITING_ITEM;
       const payload = {
-        action: CURRENT_ADM_TAB === 'profile' ? 'admin_edit_profile' : (isEdit ? 'admin_edit_item' : 'admin_add_item'),        admin_user: sessionStorage.getItem('adm_user'),
+        action: CURRENT_ADM_TAB === 'profile' ? 'admin_edit_profile' : (isEdit ? 'admin_edit_item' : 'admin_add_item'),
+        admin_user: sessionStorage.getItem('adm_user'),
         admin_key: sessionStorage.getItem('adm_key'),
         section: CURRENT_ADM_TAB
       };
 
-      if (isEdit) {
+      if (isEdit && CURRENT_ADM_TAB !== 'profile') {
         payload.id = EDITING_ITEM.item.id;
-      } else {
+      } else if (!isEdit) {
         payload.date = new Intl.DateTimeFormat('fa-IR', { year: 'numeric', month: 'long', day: 'numeric' }).format(new Date());
       }
 
@@ -962,7 +962,7 @@ function renderContacts() {
         pct = 25;
         pBar.style.width = pct + '%';
         pPct.textContent = pct + '%';
-        pTxt.textContent = 'در حال آپلود و ذخیره در گوگل درایو...';
+        pTxt.textContent = 'در حال آپلود و ذخیره در سرور...';
 
         timer = setInterval(() => {
           if (pct < 90) {
@@ -1011,4 +1011,4 @@ function renderContacts() {
   </script>
 {% endraw %}
 </body>
-</html> 
+</html>
