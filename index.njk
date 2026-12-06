@@ -30,7 +30,7 @@
   <header class="sticky top-0 z-40 bg-white/85 dark:bg-slate-900/85 backdrop-blur border-b border-slate-200 dark:border-slate-800">
     <div class="max-w-5xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
       <div class="flex items-center gap-3 cursor-pointer" onclick="switchTab('resume')">
-        <img src="/profile.jpg" onerror="this.src='/avatar.png'" alt="اسماعیل ربانی" class="w-10 h-10 rounded-full object-cover ring-2 ring-blue-600">
+        <img id="header_avatar" src="/profile.jpg" onerror="this.src='/avatar.png'" alt="اسماعیل ربانی" class="w-10 h-10 rounded-full object-cover ring-2 ring-blue-600">
         <div>
           <h1 class="font-extrabold text-base md:text-lg leading-tight">اسماعیل ربانی</h1>
           <p class="text-xs text-slate-500 dark:text-slate-400">وب‌سایت شخصی و حرفه‌ای</p>
@@ -46,6 +46,10 @@
       </nav>
 
       <div class="flex items-center gap-2">
+        <button onclick="openCommentsModal()" id="adminCommentsBtn" class="hidden relative px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold shadow-sm">
+          💬 نظرات
+          <span id="pendingCommentsBadge" class="hidden absolute -top-1.5 -right-1.5 px-1.5 py-0.5 text-[10px] rounded-full bg-rose-600 text-white font-extrabold">0</span>
+        </button>
         <button onclick="openAdminModal()" id="adminAddBtn" class="hidden px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-sm">➕ پست جدید</button>
         <button onclick="toggleTheme()" title="تغییر تم" class="p-2 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-sm">🌓</button>
         <button onclick="handleLockClick()" id="adminLockBtn" title="ورود / خروج مدیریت" class="p-2 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-sm">🔒</button>
@@ -68,7 +72,7 @@
       <div class="relative overflow-hidden bg-gradient-to-l from-blue-700 via-indigo-700 to-slate-900 text-white rounded-3xl p-6 md:p-8 shadow-xl">
         <button onclick="openProfileEditModal()" id="hero_edit_btn" class="hidden absolute top-4 left-4 z-20 px-3 py-1.5 rounded-xl bg-white/20 hover:bg-white/30 backdrop-blur text-white text-xs font-bold">✏️ ویرایش معرفی</button>
         <div class="relative z-10 flex flex-col md:flex-row items-center gap-6">
-          <img src="/profile.jpg" onerror="this.src='/avatar.png'" alt="اسماعیل ربانی" class="w-24 h-24 md:w-28 md:h-28 rounded-2xl object-cover ring-4 ring-white/30 shadow-lg">
+          <img id="hero_avatar" src="/profile.jpg" onerror="this.src='/avatar.png'" alt="اسماعیل ربانی" class="w-24 h-24 md:w-28 md:h-28 rounded-2xl object-cover ring-4 ring-white/30 shadow-lg">
           <div class="text-center md:text-right flex-1">
             <h2 id="hero_name" class="text-2xl md:text-3xl font-extrabold mb-2">سید اسماعیل ربانی</h2>
             <p id="hero_bio" class="text-blue-100 text-sm md:text-base leading-relaxed mb-4">
@@ -161,6 +165,15 @@
     </div>
   </div>
 
+  <!-- مودال مدیریت و تایید نظرات -->
+  <div id="commentsModal" class="fixed inset-0 z-50 hidden bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white dark:bg-slate-900 rounded-2xl max-w-2xl w-full max-h-[85vh] overflow-y-auto p-6 relative shadow-2xl">
+      <button onclick="closeModal('commentsModal')" class="absolute top-4 left-4 text-slate-400 hover:text-red-500 text-xl">✕</button>
+      <h3 class="text-lg font-bold mb-4">💬 نظرات در انتظار تایید</h3>
+      <div id="pendingCommentsList" class="space-y-3 text-sm"></div>
+    </div>
+  </div>
+
   <!-- مودال ورود و پنل مدیریت -->
   <div id="adminModal" class="fixed inset-0 z-50 hidden bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-white dark:bg-slate-900 rounded-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto p-6 relative shadow-2xl">
@@ -218,7 +231,7 @@
 {% raw %}
   <script>
     const API_URL = "https://script.google.com/macros/s/AKfycbymm-pXFjkeSM4dLrL9VOTdf8ii4b2J7py4qZY_A9RA1AG1usrYVms5v6rlyMGmxL9OZQ/exec";
-    let SITE_DATA = { resume: [], music: [], poems: [], videos: [], notes: [], book: [], contacts: [], comments: [], stats: [], profile: {} };
+    let SITE_DATA = { resume: [], music: [], poems: [], videos: [], notes: [], book: [], contacts: [], comments: [], pending_comments: [], stats: [], profile: {} };
     let CURRENT_ADM_TAB = 'music';
     let CURRENT_RESUME_FILTER = 'all';
     let EDITING_ITEM = null;
@@ -231,8 +244,16 @@
       const logged = isAdmin();
       const btn = document.getElementById('adminLockBtn');
       const addBtn = document.getElementById('adminAddBtn');
+      const cmtBtn = document.getElementById('adminCommentsBtn');
+      const badge = document.getElementById('pendingCommentsBadge');
       if (btn) btn.textContent = logged ? '🔓' : '🔒';
       if (addBtn) addBtn.classList.toggle('hidden', !logged);
+      if (cmtBtn) cmtBtn.classList.toggle('hidden', !logged);
+      if (badge) {
+        const cnt = (SITE_DATA.pending_comments || []).length;
+        badge.textContent = cnt;
+        badge.classList.toggle('hidden', !logged || cnt === 0);
+      }
     }
 
     function handleLockClick() {
@@ -332,6 +353,12 @@
 
       if (p.name) document.getElementById('hero_name').textContent = p.name;
       if (p.bio) document.getElementById('hero_bio').textContent = p.bio;
+      if (p.avatar_url) {
+        const hImg = document.getElementById('header_avatar');
+        const bImg = document.getElementById('hero_avatar');
+        if (hImg) hImg.src = p.avatar_url;
+        if (bImg) bImg.src = p.avatar_url;
+      }
       if (p.tags) {
         const list = String(p.tags).split('\n').map(t => t.trim()).filter(Boolean);
         document.getElementById('hero_tags').innerHTML = list
@@ -350,13 +377,64 @@
       };
       EDITING_ITEM = { section: 'profile', item };
       CURRENT_ADM_TAB = 'profile';
-      document.getElementById('adm_modal_title').textContent = '✏️ ویرایش معرفی و تگ‌ها';
+      document.getElementById('adm_modal_title').textContent = '✏️ ویرایش معرفی و عکس پروفایل';
       document.getElementById('adm_tabs_bar').classList.add('hidden');
       document.getElementById('adm_btn').textContent = 'ذخیره تغییرات';
       document.getElementById('adminLoginView').classList.add('hidden');
       document.getElementById('adminDashboardView').classList.remove('hidden');
       renderAdminFields('profile', item);
       document.getElementById('adminModal').classList.remove('hidden');
+    }
+
+    function openCommentsModal() {
+      renderPendingComments();
+      document.getElementById('commentsModal').classList.remove('hidden');
+    }
+
+    function renderPendingComments() {
+      const el = document.getElementById('pendingCommentsList');
+      const list = SITE_DATA.pending_comments || [];
+      if (!list.length) {
+        el.innerHTML = '<p class="text-slate-400 text-center py-6">هیچ نظر در انتظار تاییدی وجود ندارد.</p>';
+        return;
+      }
+      const typeNames = { music: 'موزیک', poem: 'شعر', video: 'ویدیو', note: 'یادداشت' };
+      el.innerHTML = list.map(c => `
+        <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 space-y-2">
+          <div class="flex items-center justify-between text-xs text-slate-500">
+            <span class="font-bold text-slate-800 dark:text-slate-100">${escapeHtml(c.name)} <span class="font-normal text-blue-600">(${typeNames[c.target_type] || c.target_type})</span></span>
+            <span>${escapeHtml(formatDate(c.date))}</span>
+          </div>
+          <p class="text-slate-700 dark:text-slate-200 leading-6">${escapeHtml(c.comment)}</p>
+          <div class="flex items-center gap-2 pt-1">
+            <button onclick="moderateComment('${escapeHtml(c.id)}', 'approve')" class="px-3 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">✅ تایید و انتشار</button>
+            <button onclick="moderateComment('${escapeHtml(c.id)}', 'delete')" class="px-3 py-1 rounded-lg bg-rose-100 dark:bg-rose-900/40 text-rose-700 dark:text-rose-300 hover:bg-rose-200 text-xs font-bold">🗑️ حذف</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    async function moderateComment(id, mode) {
+      if (mode === 'delete' && !confirm('این نظر حذف شود؟')) return;
+      const action = mode === 'approve' ? 'admin_approve_comment' : 'admin_delete_comment';
+      const res = await apiPost({
+        action,
+        admin_user: sessionStorage.getItem('adm_user'),
+        admin_key: sessionStorage.getItem('adm_key'),
+        id
+      });
+      if (res.ok) {
+        const target = (SITE_DATA.pending_comments || []).find(c => String(c.id) === String(id));
+        SITE_DATA.pending_comments = (SITE_DATA.pending_comments || []).filter(c => String(c.id) !== String(id));
+        if (mode === 'approve' && target) {
+          target.status = 'approved';
+          SITE_DATA.comments.push(target);
+        }
+        renderPendingComments();
+        renderAll();
+      } else {
+        alert(res.error || 'خطا در انجام عملیات');
+      }
     }
 
     function adminControlsHtml(section, item) {
@@ -682,7 +760,7 @@
       }
       el.innerHTML = items.map(c => {
         const url = String(c.url || '').trim();
-        const isDirect = url.startsWith('mailto:') || url.startsWith('tel:');
+        const isDirect = url.startsWith('mailto:') || url.startsWith('tel:') || url.startsWith('sms:');
         const targetAttr = isDirect ? '' : 'target="_blank" rel="noopener noreferrer"';
         return `
           <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 ${isArchived(c) ? 'opacity-60 border-dashed' : ''} p-5 rounded-2xl hover:border-blue-500 transition flex flex-col justify-between gap-3">
@@ -904,12 +982,13 @@
         c.innerHTML =
           lbl('نام و عنوان اصلی', inp('name', 'سید اسماعیل ربانی')) +
           lbl('متن بیوگرافی کوتاه', txt('bio', 'معرفی کوتاه شما...', 3)) +
-          lbl('تگ‌ها (هر تگ را در یک خط جداگانه بنویسید)', txt('tags', '📊 تحلیل داده...\n🏛️ هماهنگی پروژه‌ها...', 4, false));
+          lbl('تگ‌ها (هر تگ را در یک خط جداگانه بنویسید)', txt('tags', '📊 تحلیل داده...\n🏛️ هماهنگی پروژه‌ها...', 4, false)) +
+          lbl('آپلود عکس پروفایل جدید (اختیاری)', fileInp('avatar_file', 'image/*', false));
       } else if (sec === 'contacts') {
         c.innerHTML =
           lbl('عنوان راه ارتباطی', inp('title', 'مثلاً: لینکدین، ایمیل، تلگرام، اینستاگرام')) +
           lbl('توضیح کوتاه (اختیاری)', inp('subtitle', 'مثلاً: شبکه حرفه‌ای و سوابق', false)) +
-          lbl('لینک یا آدرس', inp('url', 'https://... یا mailto:info@esmaeilrabbani.ir یا tel:0912...')) +
+          lbl('لینک یا آدرس', inp('url', 'https://... یا mailto:info@esmaeilrabbani.ir یا tel:+98912...')) +
           lbl('ایموجی / آیکون (اختیاری)', inp('icon', 'مثلاً: 💼 یا ✉️ یا ✈️ یا 📱', false));
       }
     }
