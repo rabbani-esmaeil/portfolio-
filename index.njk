@@ -234,6 +234,11 @@
     © اسماعیل ربانی — تمامی حقوق محفوظ است | <span id="viewsCount">...</span> بازدید
   </footer>
 
+  <!-- اعلان کپی شدن لینک -->
+  <div id="shareToast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 hidden px-4 py-2.5 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-xs font-bold shadow-xl">
+    ✅ لینک مستقیم این مطلب کپی شد!
+  </div>
+
   <!-- مودال نمایش کامل یادداشت -->
   <div id="noteModal" class="fixed inset-0 z-50 hidden bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-white dark:bg-slate-900 rounded-2xl max-w-2xl w-full max-h-[85vh] overflow-y-auto p-6 relative">
@@ -306,6 +311,7 @@
     let EDITING_ITEM = null;
     let CHART_DAILY = null;
     let CHART_ENGAGE = null;
+    const VIEWED_ITEMS = new Set();
 
     function isAdmin() {
       return !!(sessionStorage.getItem('adm_user') && sessionStorage.getItem('adm_key'));
@@ -366,7 +372,7 @@
           : 'nav-btn relative px-3 py-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800';
       });
       if (tabName === 'dashboard') renderDashboard();
-      if (updateHash) history.replaceState(null, '', '#' + tabName);
+      if (updateHash) history.replaceState(null, '', window.location.pathname + '#' + tabName);
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
@@ -398,6 +404,74 @@
       apiPost({ action: 'increment_stat', key: 'resume_pdf_downloads' }).catch(() => {});
     }
 
+    function trackItemView(section, id) {
+      const key = section + ':' + id;
+      if (VIEWED_ITEMS.has(key)) return;
+      VIEWED_ITEMS.add(key);
+      apiPost({ action: 'increment_item_view', section, id }).then(res => {
+        if (res.ok) {
+          const el = document.getElementById(`views-${section}-${id}`);
+          if (el) el.textContent = res.count;
+          const item = (SITE_DATA[section] || []).find(x => String(x.id) === String(id));
+          if (item) item.views = res.count;
+        }
+      }).catch(() => {});
+    }
+
+    function showShareToast(msg) {
+      const toast = document.getElementById('shareToast');
+      if (!toast) return;
+      toast.textContent = msg || '✅ لینک مستقیم این مطلب کپی شد!';
+      toast.classList.remove('hidden');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => toast.classList.add('hidden'), 2400);
+    }
+
+    async function sharePost(section, id, title) {
+      const shareUrl = `${window.location.origin}${window.location.pathname}?type=${encodeURIComponent(section)}&id=${encodeURIComponent(id)}`;
+      const fullTitle = `${title} | اسماعیل ربانی`;
+      if (navigator.share) {
+        try {
+          await navigator.share({ title: fullTitle, text: fullTitle, url: shareUrl });
+          return;
+        } catch (err) {
+          if (err && err.name === 'AbortError') return;
+        }
+      }
+      try {
+        await navigator.clipboard.writeText(shareUrl);
+        showShareToast('✅ لینک مستقیم این مطلب کپی شد!');
+      } catch (e) {
+        prompt('لینک مستقیم این مطلب را کپی کنید:', shareUrl);
+      }
+    }
+
+    function handleDeepLink() {
+      if (window._deepLinkHandled) return;
+      const params = new URLSearchParams(window.location.search);
+      const type = params.get('type');
+      const id = params.get('id');
+      if (!type || !id) return;
+      window._deepLinkHandled = true;
+
+      const tabMap = { music: 'art', poems: 'art', videos: 'art', notes: 'notes', book: 'book' };
+      const targetTab = tabMap[type];
+      if (!targetTab) return;
+
+      switchTab(targetTab, false);
+      trackItemView(type, id);
+
+      setTimeout(() => {
+        const card = document.getElementById(`post-${type}-${id}`);
+        if (card) {
+          card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          card.classList.add('ring-2', 'ring-blue-500', 'ring-offset-2', 'dark:ring-offset-slate-950');
+          setTimeout(() => card.classList.remove('ring-2', 'ring-blue-500', 'ring-offset-2', 'dark:ring-offset-slate-950'), 4000);
+        }
+        if (type === 'notes') openNoteModal(id);
+      }, 250);
+    }
+
     async function loadSiteData() {
       try {
         let url = `${API_URL}?type=all`;
@@ -409,6 +483,7 @@
         if (json.ok) {
           SITE_DATA = json.data;
           renderAll();
+          handleDeepLink();
           if (!window._viewCounted) {
             window._viewCounted = true;
             apiPost({ action: 'increment_stat', key: 'site_views' }).catch(() => {});
@@ -499,10 +574,11 @@
 
       // محبوب‌ترین آثار
       const combined = [
-        ...(SITE_DATA.music || []).map(x => ({ type: '🎵 موزیک', title: x.title, score: (Number(x.plays)||0) + (Number(x.likes)||0)*3, meta: `🎧 ${x.plays||0} پخش • ❤️ ${x.likes||0} لایک`, tab: 'art' })),
-        ...(SITE_DATA.poems || []).map(x => ({ type: '✍️ شعر', title: x.title, score: (Number(x.likes)||0)*3, meta: `❤️ ${x.likes||0} لایک`, tab: 'art' })),
-        ...(SITE_DATA.videos || []).map(x => ({ type: '🎬 ویدیو', title: x.title, score: (Number(x.likes)||0)*3, meta: `❤️ ${x.likes||0} لایک`, tab: 'art' })),
-        ...(SITE_DATA.notes || []).map(x => ({ type: '📝 یادداشت', title: x.title, score: (Number(x.likes)||0)*3, meta: `❤️ ${x.likes||0} لایک`, tab: 'notes' }))
+        ...(SITE_DATA.music || []).map(x => ({ type: '🎵 موزیک', title: x.title, score: (Number(x.views)||0) + (Number(x.plays)||0)*2 + (Number(x.likes)||0)*3, meta: `👁️ ${x.views||0} • 🎧 ${x.plays||0} • ❤️ ${x.likes||0}`, tab: 'art' })),
+        ...(SITE_DATA.poems || []).map(x => ({ type: '✍️ شعر', title: x.title, score: (Number(x.views)||0) + (Number(x.likes)||0)*3, meta: `👁️ ${x.views||0} • ❤️ ${x.likes||0}`, tab: 'art' })),
+        ...(SITE_DATA.videos || []).map(x => ({ type: '🎬 ویدیو', title: x.title, score: (Number(x.views)||0) + (Number(x.likes)||0)*3, meta: `👁️ ${x.views||0} • ❤️ ${x.likes||0}`, tab: 'art' })),
+        ...(SITE_DATA.notes || []).map(x => ({ type: '📝 یادداشت', title: x.title, score: (Number(x.views)||0) + (Number(x.likes)||0)*3, meta: `👁️ ${x.views||0} • ❤️ ${x.likes||0}`, tab: 'notes' })),
+        ...(SITE_DATA.book || []).map(x => ({ type: '📚 کتاب', title: x.title, score: (Number(x.views)||0), meta: `👁️ ${x.views||0} بازدید`, tab: 'book' }))
       ].sort((a, b) => b.score - a.score).slice(0, 6);
 
       document.getElementById('dashTopContent').innerHTML = combined.length
@@ -530,7 +606,6 @@
       const textColor = isDark ? '#cbd5e1' : '#475569';
       const gridColor = isDark ? 'rgba(148,163,184,0.12)' : 'rgba(148,163,184,0.25)';
 
-      // نمودار بازدید روزانه
       const daily = SITE_DATA.daily_stats || [];
       const labels = daily.length ? daily.map(d => formatDate(d.date).slice(5)) : ['امروز'];
       const vals = daily.length ? daily.map(d => Number(d.views) || 0) : [0];
@@ -565,11 +640,10 @@
         });
       }
 
-      // نمودار تعامل بخش‌ها
-      const musicScore = (SITE_DATA.music || []).reduce((a, x) => a + (Number(x.likes)||0) + (Number(x.plays)||0), 0);
-      const poemScore = (SITE_DATA.poems || []).reduce((a, x) => a + (Number(x.likes)||0), 0);
-      const videoScore = (SITE_DATA.videos || []).reduce((a, x) => a + (Number(x.likes)||0), 0);
-      const noteScore = (SITE_DATA.notes || []).reduce((a, x) => a + (Number(x.likes)||0), 0);
+      const musicScore = (SITE_DATA.music || []).reduce((a, x) => a + (Number(x.likes)||0) + (Number(x.plays)||0) + (Number(x.views)||0), 0);
+      const poemScore = (SITE_DATA.poems || []).reduce((a, x) => a + (Number(x.likes)||0) + (Number(x.views)||0), 0);
+      const videoScore = (SITE_DATA.videos || []).reduce((a, x) => a + (Number(x.likes)||0) + (Number(x.views)||0), 0);
+      const noteScore = (SITE_DATA.notes || []).reduce((a, x) => a + (Number(x.likes)||0) + (Number(x.views)||0), 0);
 
       const ctx2 = document.getElementById('engagementChart');
       if (ctx2) {
@@ -1053,6 +1127,10 @@
       return inp ? inp.value.trim().toLowerCase() : '';
     }
 
+    function shareBtnHtml(section, item) {
+      return `<button onclick="sharePost('${section}', '${escapeHtml(item.id)}', '${escapeHtml(item.title || '')}')" title="اشتراک‌گذاری لینک مستقیم" class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-blue-100 dark:hover:bg-blue-900/40 text-slate-600 dark:text-slate-300 hover:text-blue-600 text-xs font-medium transition">🔗 اشتراک</button>`;
+    }
+
     function renderMusic() {
       const el = document.getElementById('musicList');
       const q = getArtQuery();
@@ -1062,7 +1140,7 @@
       el.innerHTML = items.map(m => {
         const archCls = isArchived(m) ? 'opacity-60 border-dashed' : '';
         return `
-          <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 ${archCls} rounded-2xl overflow-hidden shadow-sm hover:shadow-md transition flex flex-col justify-between">
+          <div id="post-music-${escapeHtml(m.id)}" class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 ${archCls} rounded-2xl overflow-hidden shadow-sm hover:shadow-md transition flex flex-col justify-between">
             <div>
               <div class="relative w-full aspect-square max-h-80 bg-slate-100 dark:bg-slate-800 overflow-hidden flex items-center justify-center">
                 ${m.cover_url
@@ -1078,9 +1156,15 @@
                 </div>
                 ${m.description ? `<p class="text-xs text-slate-600 dark:text-slate-300 mb-4 leading-6">${escapeHtml(m.description)}</p>` : ''}
                 ${getAudioPlayerHtml(m)}
-                <div class="flex items-center justify-between text-xs text-slate-500">
-                  <span>🎧 <span id="plays-${escapeHtml(m.id)}">${m.plays || 0}</span> پخش</span>
-                  <button onclick="handleLike('music', '${escapeHtml(m.id)}', this)" class="px-2.5 py-1 rounded-lg bg-rose-50 dark:bg-rose-950/50 text-rose-600 hover:bg-rose-100">❤️ <span>${m.likes || 0}</span></button>
+                <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500">
+                  <div class="flex items-center gap-3">
+                    <span>🎧 <span id="plays-${escapeHtml(m.id)}">${m.plays || 0}</span></span>
+                    <span>👁️ <span id="views-music-${escapeHtml(m.id)}">${m.views || 0}</span></span>
+                  </div>
+                  <div class="flex items-center gap-1.5">
+                    ${shareBtnHtml('music', m)}
+                    <button onclick="handleLike('music', '${escapeHtml(m.id)}', this)" class="px-2.5 py-1 rounded-lg bg-rose-50 dark:bg-rose-950/50 text-rose-600 hover:bg-rose-100">❤️ <span>${m.likes || 0}</span></button>
+                  </div>
                 </div>
                 ${renderCommentsBox('music', m.id)}
               </div>
@@ -1097,7 +1181,7 @@
       if (q) items = items.filter(p => `${p.title || ''} ${p.content || ''}`.toLowerCase().includes(q));
       if (!items.length) { el.innerHTML = `<p class="text-slate-400 text-sm">${q ? 'شعری با این عبارت پیدا نشد.' : 'هنوز شعری منتشر نشده است.'}</p>`; return; }
       el.innerHTML = items.map(p => `
-        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 ${isArchived(p) ? 'opacity-60 border-dashed' : ''} rounded-2xl p-5 shadow-sm">
+        <div id="post-poems-${escapeHtml(p.id)}" class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 ${isArchived(p) ? 'opacity-60 border-dashed' : ''} rounded-2xl p-5 shadow-sm transition">
           <div class="flex items-start justify-between gap-2 mb-3">
             <div>
               <h4 class="font-bold text-base">${escapeHtml(p.title)}</h4>
@@ -1106,8 +1190,12 @@
             ${adminControlsHtml('poems', p)}
           </div>
           <div class="poem-text text-sm text-slate-700 dark:text-slate-300 bg-slate-50 dark:bg-slate-800/50 p-4 rounded-xl mb-3">${escapeHtml(p.content)}</div>
-          <div class="flex justify-end">
-            <button onclick="handleLike('poem', '${escapeHtml(p.id)}', this)" class="text-xs px-2.5 py-1 rounded-lg bg-rose-50 dark:bg-rose-950/50 text-rose-600 hover:bg-rose-100">❤️ <span>${p.likes || 0}</span></button>
+          <div class="flex items-center justify-between gap-2 text-xs text-slate-500">
+            <span>👁️ <span id="views-poems-${escapeHtml(p.id)}">${p.views || 0}</span> بازدید</span>
+            <div class="flex items-center gap-1.5">
+              ${shareBtnHtml('poems', p)}
+              <button onclick="handleLike('poem', '${escapeHtml(p.id)}', this)" class="text-xs px-2.5 py-1 rounded-lg bg-rose-50 dark:bg-rose-950/50 text-rose-600 hover:bg-rose-100">❤️ <span>${p.likes || 0}</span></button>
+            </div>
           </div>
           ${renderCommentsBox('poem', p.id)}
         </div>
@@ -1121,7 +1209,7 @@
       if (q) items = items.filter(v => `${v.title || ''} ${v.description || ''}`.toLowerCase().includes(q));
       if (!items.length) { el.innerHTML = `<p class="text-slate-400 text-sm">${q ? 'ویدیویی با این عبارت پیدا نشد.' : 'هنوز ویدیویی منتشر نشده است.'}</p>`; return; }
       el.innerHTML = items.map(v => `
-        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 ${isArchived(v) ? 'opacity-60 border-dashed' : ''} rounded-2xl p-5 shadow-sm flex flex-col justify-between">
+        <div id="post-videos-${escapeHtml(v.id)}" class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 ${isArchived(v) ? 'opacity-60 border-dashed' : ''} rounded-2xl p-5 shadow-sm flex flex-col justify-between transition">
           <div>
             <div class="flex items-start justify-between gap-2 mb-3">
               <div>
@@ -1132,8 +1220,12 @@
             </div>
             ${v.description ? `<p class="text-xs text-slate-600 dark:text-slate-300 mb-3 leading-6">${escapeHtml(v.description)}</p>` : ''}
             ${getVideoPlayerHtml(v)}
-            <div class="flex justify-end">
-              <button onclick="handleLike('video', '${escapeHtml(v.id)}', this)" class="text-xs px-2.5 py-1 rounded-lg bg-rose-50 dark:bg-rose-950/50 text-rose-600 hover:bg-rose-100">❤️ <span>${v.likes || 0}</span></button>
+            <div class="flex items-center justify-between gap-2 text-xs text-slate-500">
+              <span>👁️ <span id="views-videos-${escapeHtml(v.id)}">${v.views || 0}</span> بازدید</span>
+              <div class="flex items-center gap-1.5">
+                ${shareBtnHtml('videos', v)}
+                <button onclick="handleLike('video', '${escapeHtml(v.id)}', this)" class="text-xs px-2.5 py-1 rounded-lg bg-rose-50 dark:bg-rose-950/50 text-rose-600 hover:bg-rose-100">❤️ <span>${v.likes || 0}</span></button>
+              </div>
             </div>
           </div>
           ${renderCommentsBox('video', v.id)}
@@ -1149,7 +1241,7 @@
       if (q) items = items.filter(n => `${n.title || ''} ${n.tag || ''} ${n.summary || ''} ${n.content || ''}`.toLowerCase().includes(q));
       if (!items.length) { el.innerHTML = `<p class="text-slate-400 text-sm">${q ? 'یادداشتی با این عبارت پیدا نشد.' : 'هنوز یادداشتی منتشر نشده است.'}</p>`; return; }
       el.innerHTML = items.map(n => `
-        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 ${isArchived(n) ? 'opacity-60 border-dashed' : ''} rounded-2xl p-5 shadow-sm flex flex-col justify-between">
+        <div id="post-notes-${escapeHtml(n.id)}" class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 ${isArchived(n) ? 'opacity-60 border-dashed' : ''} rounded-2xl p-5 shadow-sm flex flex-col justify-between transition">
           <div>
             <div class="flex flex-wrap items-center justify-between gap-2 text-xs mb-2">
               <span class="px-2 py-0.5 rounded-md bg-indigo-50 dark:bg-indigo-950 text-indigo-600 dark:text-indigo-300">${escapeHtml(n.tag || 'یادداشت')}</span>
@@ -1162,9 +1254,13 @@
             <p class="text-sm text-slate-600 dark:text-slate-300 line-clamp-3 mb-4">${escapeHtml(n.summary || n.content)}</p>
           </div>
           <div>
-            <div class="flex items-center justify-between">
+            <div class="flex flex-wrap items-center justify-between gap-2">
               <button onclick="openNoteModal('${escapeHtml(n.id)}')" class="text-xs font-bold text-blue-600 hover:underline">مطالعه کامل ←</button>
-              <button onclick="handleLike('note', '${escapeHtml(n.id)}', this)" class="text-xs px-2.5 py-1 rounded-lg bg-rose-50 dark:bg-rose-950/50 text-rose-600">❤️ <span>${n.likes || 0}</span></button>
+              <div class="flex items-center gap-1.5 text-xs text-slate-500">
+                <span>👁️ <span id="views-notes-${escapeHtml(n.id)}">${n.views || 0}</span></span>
+                ${shareBtnHtml('notes', n)}
+                <button onclick="handleLike('note', '${escapeHtml(n.id)}', this)" class="text-xs px-2.5 py-1 rounded-lg bg-rose-50 dark:bg-rose-950/50 text-rose-600">❤️ <span>${n.likes || 0}</span></button>
+              </div>
             </div>
             ${renderCommentsBox('note', n.id)}
           </div>
@@ -1177,7 +1273,7 @@
       const items = SITE_DATA.book || [];
       if (!items.length) { el.innerHTML = '<p class="text-slate-400 text-sm">اطلاعات کتاب در تب Book وارد نشده است.</p>'; return; }
       el.innerHTML = items.map(b => `
-        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 ${isArchived(b) ? 'opacity-60 border-dashed' : ''} rounded-2xl p-6 shadow-sm flex flex-col md:flex-row gap-6">
+        <div id="post-book-${escapeHtml(b.id)}" class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 ${isArchived(b) ? 'opacity-60 border-dashed' : ''} rounded-2xl p-6 shadow-sm flex flex-col md:flex-row gap-6 transition">
           ${b.cover_url ? `<img src="${escapeHtml(b.cover_url)}" class="w-40 h-56 object-contain bg-slate-50 dark:bg-slate-800 rounded-xl shadow mx-auto md:mx-0">` : `<div class="w-40 h-56 bg-slate-100 dark:bg-slate-800 rounded-xl flex items-center justify-center text-4xl mx-auto md:mx-0">📖</div>`}
           <div class="flex-1 space-y-3">
             <div class="flex flex-wrap items-start justify-between gap-2">
@@ -1186,7 +1282,15 @@
             </div>
             <div class="text-sm text-blue-600 dark:text-blue-400 font-medium">${escapeHtml(b.publisher || 'انتشارات جهاد دانشگاهی دانشگاه تهران')} ${b.year ? `• سال انتشار: ${escapeHtml(b.year)}` : ''}</div>
             <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed whitespace-pre-line">${escapeHtml(b.summary)}</p>
-            ${b.buy_url ? `<a href="${escapeHtml(b.buy_url)}" target="_blank" class="inline-block mt-2 px-5 py-2 bg-blue-600 hover:bg-blue-700 text-white text-sm font-bold rounded-xl">اطلاعات بیشتر و تهیه کتاب</a>` : ''}
+            <div class="flex flex-wrap items-center justify-between gap-3 pt-2">
+              <div>
+                ${b.buy_url ? `<a href="${escapeHtml(b.buy_url)}" target="_blank" class="inline-block px-5 py-2 bg-blue-600 hover:bg-blue-700 text-white text-sm font-bold rounded-xl">اطلاعات بیشتر و تهیه کتاب</a>` : ''}
+              </div>
+              <div class="flex items-center gap-2 text-xs text-slate-500">
+                <span>👁️ <span id="views-book-${escapeHtml(b.id)}">${b.views || 0}</span> بازدید</span>
+                ${shareBtnHtml('book', b)}
+              </div>
+            </div>
           </div>
         </div>
       `).join('');
@@ -1221,9 +1325,13 @@
     function openNoteModal(id) {
       const n = (SITE_DATA.notes || []).find(x => String(x.id) === String(id));
       if (!n) return;
+      trackItemView('notes', n.id);
       document.getElementById('noteModalBody').innerHTML = `
-        <span class="text-xs text-indigo-600">${escapeHtml(n.tag || '')} • ${escapeHtml(formatDate(n.date))}</span>
-        <h3 class="text-xl font-extrabold mt-1 mb-4">${escapeHtml(n.title)}</h3>
+        <div class="flex flex-wrap items-center justify-between gap-2 pl-8">
+          <span class="text-xs text-indigo-600">${escapeHtml(n.tag || '')} • ${escapeHtml(formatDate(n.date))}</span>
+          ${shareBtnHtml('notes', n)}
+        </div>
+        <h3 class="text-xl font-extrabold mt-2 mb-4">${escapeHtml(n.title)}</h3>
         <div class="text-sm leading-8 text-slate-700 dark:text-slate-200 whitespace-pre-line">${escapeHtml(n.content)}</div>
       `;
       document.getElementById('noteModal').classList.remove('hidden');
@@ -1535,9 +1643,9 @@
     }
 
     const initialTab = window.location.hash.replace('#', '');
-    if (initialTab) switchTab(initialTab, false);
+    if (initialTab && !window.location.search.includes('type=')) switchTab(initialTab, false);
     loadSiteData();
   </script>
 {% endraw %}
 </body>
-</html> 
+</html>
