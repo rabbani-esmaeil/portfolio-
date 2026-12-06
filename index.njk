@@ -46,6 +46,10 @@
       </nav>
 
       <div class="flex items-center gap-2">
+        <button onclick="openMessagesModal()" id="adminMessagesBtn" class="hidden relative px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-sm">
+          📩 پیام‌ها
+          <span id="messagesBadge" class="hidden absolute -top-1.5 -right-1.5 px-1.5 py-0.5 text-[10px] rounded-full bg-rose-600 text-white font-extrabold">0</span>
+        </button>
         <button onclick="openCommentsModal()" id="adminCommentsBtn" class="hidden relative px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold shadow-sm">
           💬 نظرات
           <span id="pendingCommentsBadge" class="hidden absolute -top-1.5 -right-1.5 px-1.5 py-0.5 text-[10px] rounded-full bg-rose-600 text-white font-extrabold">0</span>
@@ -83,6 +87,9 @@
               <span class="px-3 py-1 rounded-full bg-white/15 backdrop-blur">🏛️ هماهنگی و مدیریت پروژه‌ها</span>
               <span class="px-3 py-1 rounded-full bg-white/15 backdrop-blur">🎵 موسیقی و ادبیات</span>
             </div>
+            <div class="mt-4">
+              <a id="hero_resume_pdf" href="#" target="_blank" rel="noopener noreferrer" class="hidden inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-white text-blue-700 hover:bg-blue-50 text-xs font-extrabold shadow-md transition">📄 دریافت فایل PDF رزومه</a>
+            </div>
           </div>
         </div>
       </div>
@@ -102,6 +109,9 @@
 
     <!-- ۲. بخش آثار هنری (موزیک، شعر و ویدیو) -->
     <section id="tab-art" class="tab-section space-y-10">
+      <div class="relative">
+        <input type="search" id="artSearch" oninput="renderArtFiltered()" placeholder="🔍 جست‌وجو در موزیک‌ها، شعرها و ویدیوها..." class="w-full px-4 py-3 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-sm shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+      </div>
       <div>
         <h2 class="text-2xl font-bold mb-5 flex items-center gap-2">🎵 آرشیو موسیقی</h2>
         <div id="musicList" class="grid grid-cols-1 md:grid-cols-2 gap-6"></div>
@@ -120,7 +130,10 @@
 
     <!-- ۳. بخش یادداشت‌ها -->
     <section id="tab-notes" class="tab-section space-y-6">
-      <h2 class="text-2xl font-bold flex items-center gap-2">📝 یادداشت‌ها و پست‌ها</h2>
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <h2 class="text-2xl font-bold flex items-center gap-2">📝 یادداشت‌ها و پست‌ها</h2>
+        <input type="search" id="notesSearch" oninput="renderNotes()" placeholder="🔍 جست‌وجو در یادداشت‌ها..." class="w-full sm:w-72 px-4 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-sm shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+      </div>
       <div id="notesList" class="grid grid-cols-1 md:grid-cols-2 gap-6"></div>
     </section>
 
@@ -162,6 +175,15 @@
     <div class="bg-white dark:bg-slate-900 rounded-2xl max-w-2xl w-full max-h-[85vh] overflow-y-auto p-6 relative">
       <button onclick="closeModal('noteModal')" class="absolute top-4 left-4 text-slate-400 hover:text-red-500 text-xl">✕</button>
       <div id="noteModalBody"></div>
+    </div>
+  </div>
+
+  <!-- مودال صندوق پیام‌های ارتباط با من -->
+  <div id="messagesModal" class="fixed inset-0 z-50 hidden bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white dark:bg-slate-900 rounded-2xl max-w-2xl w-full max-h-[85vh] overflow-y-auto p-6 relative shadow-2xl">
+      <button onclick="closeModal('messagesModal')" class="absolute top-4 left-4 text-slate-400 hover:text-red-500 text-xl">✕</button>
+      <h3 class="text-lg font-bold mb-4">📩 پیام‌های دریافتی (ارتباط با من)</h3>
+      <div id="adminMessagesList" class="space-y-3 text-sm"></div>
     </div>
   </div>
 
@@ -231,7 +253,7 @@
 {% raw %}
   <script>
     const API_URL = "https://script.google.com/macros/s/AKfycbymm-pXFjkeSM4dLrL9VOTdf8ii4b2J7py4qZY_A9RA1AG1usrYVms5v6rlyMGmxL9OZQ/exec";
-    let SITE_DATA = { resume: [], music: [], poems: [], videos: [], notes: [], book: [], contacts: [], comments: [], pending_comments: [], stats: [], profile: {} };
+    let SITE_DATA = { resume: [], music: [], poems: [], videos: [], notes: [], book: [], contacts: [], comments: [], pending_comments: [], messages: [], stats: [], profile: {} };
     let CURRENT_ADM_TAB = 'music';
     let CURRENT_RESUME_FILTER = 'all';
     let EDITING_ITEM = null;
@@ -245,14 +267,24 @@
       const btn = document.getElementById('adminLockBtn');
       const addBtn = document.getElementById('adminAddBtn');
       const cmtBtn = document.getElementById('adminCommentsBtn');
-      const badge = document.getElementById('pendingCommentsBadge');
+      const msgBtn = document.getElementById('adminMessagesBtn');
+      const cmtBadge = document.getElementById('pendingCommentsBadge');
+      const msgBadge = document.getElementById('messagesBadge');
+
       if (btn) btn.textContent = logged ? '🔓' : '🔒';
       if (addBtn) addBtn.classList.toggle('hidden', !logged);
       if (cmtBtn) cmtBtn.classList.toggle('hidden', !logged);
-      if (badge) {
+      if (msgBtn) msgBtn.classList.toggle('hidden', !logged);
+
+      if (cmtBadge) {
         const cnt = (SITE_DATA.pending_comments || []).length;
-        badge.textContent = cnt;
-        badge.classList.toggle('hidden', !logged || cnt === 0);
+        cmtBadge.textContent = cnt;
+        cmtBadge.classList.toggle('hidden', !logged || cnt === 0);
+      }
+      if (msgBadge) {
+        const mCnt = (SITE_DATA.messages || []).length;
+        msgBadge.textContent = mCnt;
+        msgBadge.classList.toggle('hidden', !logged || mCnt === 0);
       }
     }
 
@@ -336,14 +368,18 @@
       updateLockIcon();
       renderProfile();
       renderResume();
-      renderMusic();
-      renderPoems();
-      renderVideos();
+      renderArtFiltered();
       renderNotes();
       renderBook();
       renderContacts();
       const views = (SITE_DATA.stats || []).find(s => s.key === 'site_views');
       if (views) document.getElementById('viewsCount').textContent = Number(views.count || 0) + 1;
+    }
+
+    function renderArtFiltered() {
+      renderMusic();
+      renderPoems();
+      renderVideos();
     }
 
     function renderProfile() {
@@ -358,6 +394,15 @@
         const bImg = document.getElementById('hero_avatar');
         if (hImg) hImg.src = p.avatar_url;
         if (bImg) bImg.src = p.avatar_url;
+      }
+      const pdfBtn = document.getElementById('hero_resume_pdf');
+      if (pdfBtn) {
+        if (p.resume_pdf_url) {
+          pdfBtn.href = p.resume_pdf_url;
+          pdfBtn.classList.remove('hidden');
+        } else {
+          pdfBtn.classList.add('hidden');
+        }
       }
       if (p.tags) {
         const list = String(p.tags).split('\n').map(t => t.trim()).filter(Boolean);
@@ -377,13 +422,73 @@
       };
       EDITING_ITEM = { section: 'profile', item };
       CURRENT_ADM_TAB = 'profile';
-      document.getElementById('adm_modal_title').textContent = '✏️ ویرایش معرفی و عکس پروفایل';
+      document.getElementById('adm_modal_title').textContent = '✏️ ویرایش معرفی، عکس و PDF رزومه';
       document.getElementById('adm_tabs_bar').classList.add('hidden');
       document.getElementById('adm_btn').textContent = 'ذخیره تغییرات';
       document.getElementById('adminLoginView').classList.add('hidden');
       document.getElementById('adminDashboardView').classList.remove('hidden');
       renderAdminFields('profile', item);
       document.getElementById('adminModal').classList.remove('hidden');
+    }
+
+    function openMessagesModal() {
+      renderAdminMessages();
+      document.getElementById('messagesModal').classList.remove('hidden');
+    }
+
+    function renderAdminMessages() {
+      const el = document.getElementById('adminMessagesList');
+      const list = SITE_DATA.messages || [];
+      if (!list.length) {
+        el.innerHTML = '<p class="text-slate-400 text-center py-6">هیچ پیامی در صندوق دریافتی نیست.</p>';
+        return;
+      }
+      el.innerHTML = list.map((m, idx) => {
+        const vals = Object.values(m);
+        const rawDate = m.date || m.timestamp || vals[0] || '';
+        const name = m.name || vals[1] || 'ناشناس';
+        const email = m.email || vals[2] || '';
+        const subject = m.subject || vals[3] || '';
+        const msg = m.message || vals[4] || '';
+        return `
+          <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 space-y-2">
+            <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500">
+              <span class="font-bold text-slate-800 dark:text-slate-100">${escapeHtml(name)} ${email ? `(<a href="mailto:${escapeHtml(email)}" class="text-blue-600 hover:underline">${escapeHtml(email)}</a>)` : ''}</span>
+              <span>${escapeHtml(formatDate(rawDate))}</span>
+            </div>
+            ${subject ? `<div class="text-xs font-bold text-indigo-600 dark:text-indigo-400">موضوع: ${escapeHtml(subject)}</div>` : ''}
+            <p class="text-slate-700 dark:text-slate-200 leading-6 whitespace-pre-line">${escapeHtml(msg)}</p>
+            <div class="flex items-center justify-end gap-2 pt-1">
+              ${email ? `<a href="mailto:${escapeHtml(email)}?subject=${encodeURIComponent('پاسخ: ' + subject)}" class="px-3 py-1 rounded-lg bg-blue-100 dark:bg-blue-900/40 text-blue-700 dark:text-blue-300 text-xs font-bold">✉️ پاسخ</a>` : ''}
+              <button onclick="deleteAdminMessage(${idx})" class="px-3 py-1 rounded-lg bg-rose-100 dark:bg-rose-900/40 text-rose-700 dark:text-rose-300 hover:bg-rose-200 text-xs font-bold">🗑️ حذف</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    async function deleteAdminMessage(idx) {
+      if (!confirm('این پیام به‌صورت دائمی حذف شود؟')) return;
+      const m = (SITE_DATA.messages || [])[idx];
+      if (!m) return;
+      const vals = Object.values(m);
+      const rawDate = m.date || m.timestamp || vals[0] || '';
+      const name = m.name || vals[1] || '';
+
+      const res = await apiPost({
+        action: 'admin_delete_message',
+        admin_user: sessionStorage.getItem('adm_user'),
+        admin_key: sessionStorage.getItem('adm_key'),
+        date: rawDate,
+        name: name
+      });
+      if (res.ok) {
+        SITE_DATA.messages.splice(idx, 1);
+        renderAdminMessages();
+        updateLockIcon();
+      } else {
+        alert(res.error || 'خطا در حذف پیام');
+      }
     }
 
     function openCommentsModal() {
@@ -621,10 +726,17 @@
       return `<video controls playsinline webkit-playsinline preload="metadata" class="w-full rounded-xl mb-3 bg-black max-h-80"><source src="${escapeHtml(url)}" type="video/mp4"></video>`;
     }
 
+    function getArtQuery() {
+      const inp = document.getElementById('artSearch');
+      return inp ? inp.value.trim().toLowerCase() : '';
+    }
+
     function renderMusic() {
       const el = document.getElementById('musicList');
-      const items = SITE_DATA.music || [];
-      if (!items.length) { el.innerHTML = '<p class="text-slate-400 text-sm">هنوز موزیکی منتشر نشده است.</p>'; return; }
+      const q = getArtQuery();
+      let items = SITE_DATA.music || [];
+      if (q) items = items.filter(m => `${m.title || ''} ${m.description || ''}`.toLowerCase().includes(q));
+      if (!items.length) { el.innerHTML = `<p class="text-slate-400 text-sm">${q ? 'موزیکی با این عبارت پیدا نشد.' : 'هنوز موزیکی منتشر نشده است.'}</p>`; return; }
       el.innerHTML = items.map(m => {
         const archCls = isArchived(m) ? 'opacity-60 border-dashed' : '';
         return `
@@ -658,8 +770,10 @@
 
     function renderPoems() {
       const el = document.getElementById('poemsList');
-      const items = SITE_DATA.poems || [];
-      if (!items.length) { el.innerHTML = '<p class="text-slate-400 text-sm">هنوز شعری منتشر نشده است.</p>'; return; }
+      const q = getArtQuery();
+      let items = SITE_DATA.poems || [];
+      if (q) items = items.filter(p => `${p.title || ''} ${p.content || ''}`.toLowerCase().includes(q));
+      if (!items.length) { el.innerHTML = `<p class="text-slate-400 text-sm">${q ? 'شعری با این عبارت پیدا نشد.' : 'هنوز شعری منتشر نشده است.'}</p>`; return; }
       el.innerHTML = items.map(p => `
         <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 ${isArchived(p) ? 'opacity-60 border-dashed' : ''} rounded-2xl p-5 shadow-sm">
           <div class="flex items-start justify-between gap-2 mb-3">
@@ -680,8 +794,10 @@
 
     function renderVideos() {
       const el = document.getElementById('videosList');
-      const items = SITE_DATA.videos || [];
-      if (!items.length) { el.innerHTML = '<p class="text-slate-400 text-sm">هنوز ویدیویی منتشر نشده است.</p>'; return; }
+      const q = getArtQuery();
+      let items = SITE_DATA.videos || [];
+      if (q) items = items.filter(v => `${v.title || ''} ${v.description || ''}`.toLowerCase().includes(q));
+      if (!items.length) { el.innerHTML = `<p class="text-slate-400 text-sm">${q ? 'ویدیویی با این عبارت پیدا نشد.' : 'هنوز ویدیویی منتشر نشده است.'}</p>`; return; }
       el.innerHTML = items.map(v => `
         <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 ${isArchived(v) ? 'opacity-60 border-dashed' : ''} rounded-2xl p-5 shadow-sm flex flex-col justify-between">
           <div>
@@ -705,9 +821,12 @@
 
     function renderNotes() {
       const el = document.getElementById('notesList');
-      const items = SITE_DATA.notes || [];
-      if (!items.length) { el.innerHTML = '<p class="text-slate-400 text-sm">هنوز یادداشتی منتشر نشده است.</p>'; return; }
-      el.innerHTML = items.map((n, idx) => `
+      const inp = document.getElementById('notesSearch');
+      const q = inp ? inp.value.trim().toLowerCase() : '';
+      let items = SITE_DATA.notes || [];
+      if (q) items = items.filter(n => `${n.title || ''} ${n.tag || ''} ${n.summary || ''} ${n.content || ''}`.toLowerCase().includes(q));
+      if (!items.length) { el.innerHTML = `<p class="text-slate-400 text-sm">${q ? 'یادداشتی با این عبارت پیدا نشد.' : 'هنوز یادداشتی منتشر نشده است.'}</p>`; return; }
+      el.innerHTML = items.map(n => `
         <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 ${isArchived(n) ? 'opacity-60 border-dashed' : ''} rounded-2xl p-5 shadow-sm flex flex-col justify-between">
           <div>
             <div class="flex flex-wrap items-center justify-between gap-2 text-xs mb-2">
@@ -722,7 +841,7 @@
           </div>
           <div>
             <div class="flex items-center justify-between">
-              <button onclick="openNoteModal(${idx})" class="text-xs font-bold text-blue-600 hover:underline">مطالعه کامل ←</button>
+              <button onclick="openNoteModal('${escapeHtml(n.id)}')" class="text-xs font-bold text-blue-600 hover:underline">مطالعه کامل ←</button>
               <button onclick="handleLike('note', '${escapeHtml(n.id)}', this)" class="text-xs px-2.5 py-1 rounded-lg bg-rose-50 dark:bg-rose-950/50 text-rose-600">❤️ <span>${n.likes || 0}</span></button>
             </div>
             ${renderCommentsBox('note', n.id)}
@@ -777,8 +896,9 @@
       }).join('');
     }
 
-    function openNoteModal(idx) {
-      const n = SITE_DATA.notes[idx];
+    function openNoteModal(id) {
+      const n = (SITE_DATA.notes || []).find(x => String(x.id) === String(id));
+      if (!n) return;
       document.getElementById('noteModalBody').innerHTML = `
         <span class="text-xs text-indigo-600">${escapeHtml(n.tag || '')} • ${escapeHtml(formatDate(n.date))}</span>
         <h3 class="text-xl font-extrabold mt-1 mb-4">${escapeHtml(n.title)}</h3>
@@ -983,7 +1103,8 @@
           lbl('نام و عنوان اصلی', inp('name', 'سید اسماعیل ربانی')) +
           lbl('متن بیوگرافی کوتاه', txt('bio', 'معرفی کوتاه شما...', 3)) +
           lbl('تگ‌ها (هر تگ را در یک خط جداگانه بنویسید)', txt('tags', '📊 تحلیل داده...\n🏛️ هماهنگی پروژه‌ها...', 4, false)) +
-          lbl('آپلود عکس پروفایل جدید (اختیاری)', fileInp('avatar_file', 'image/*', false));
+          lbl('آپلود عکس پروفایل جدید (اختیاری)', fileInp('avatar_file', 'image/*', false)) +
+          lbl('آپلود فایل PDF رزومه (اختیاری)', fileInp('resume_pdf_file', 'application/pdf', false));
       } else if (sec === 'contacts') {
         c.innerHTML =
           lbl('عنوان راه ارتباطی', inp('title', 'مثلاً: لینکدین، ایمیل، تلگرام، اینستاگرام')) +
