@@ -17,6 +17,10 @@ module.exports = {
           900: "#0d2b27",
           950: "#071917"
         }
+      },
+      boxShadow: {
+        soft: "0 10px 30px -12px rgba(13, 43, 39, 0.10)",
+        "soft-lg": "0 20px 45px -16px rgba(13, 43, 39, 0.18)"
       }
     }
   },
