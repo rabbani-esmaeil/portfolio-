@@ -65,7 +65,10 @@ const SVG_ICONS = {
 
 function icon(name, cls = 'w-4 h-4') {
   const body = SVG_ICONS[name] || SVG_ICONS.link;
-  return `<svg class="${cls} shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${body}</svg>`;
+  const sizeMap = { 'w-3': 12, 'w-3.5': 14, 'w-4': 16, 'w-5': 20, 'w-7': 28, 'w-12': 48, 'w-16': 64 };
+  const match = cls.match(/\bw-(3\.5|3|4|5|7|12|16)\b/);
+  const px = match ? (sizeMap['w-' + match[1]] || 16) : 16;
+  return `<svg width="${px}" height="${px}" class="${cls} shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${body}</svg>`;
 }
 
 function getContactIconName(c) {
