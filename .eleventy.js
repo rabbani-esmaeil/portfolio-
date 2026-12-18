@@ -1,10 +1,20 @@
-module.exports = function(eleventyConfig) {
-  eleventyConfig.addPassthroughCopy("admin");
+module.exports = function (eleventyConfig) {
+  eleventyConfig.addPassthroughCopy("assets");
   eleventyConfig.addPassthroughCopy("uploads");
-  
-  // این خطوط برای کپی شدن عکس‌ها در سایت نهایی اضافه می‌شوند
   eleventyConfig.addPassthroughCopy("profile.jpg");
   eleventyConfig.addPassthroughCopy("avatar.png");
+  eleventyConfig.addPassthroughCopy("CNAME");
+
+  eleventyConfig.addFilter("safeJson", function (value) {
+    return JSON.stringify(value || {}).replace(/</g, "\\u003c").replace(/>/g, "\\u003e");
+  });
+
+  eleventyConfig.addFilter("splitLines", function (value) {
+    return String(value || "")
+      .split(/\r?\n/)
+      .map(s => s.trim())
+      .filter(Boolean);
+  });
 
   return {
     dir: {

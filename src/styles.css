@@ -1,0 +1,58 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+body {
+  font-family: "Vazirmatn", sans-serif;
+}
+
+.tab-section {
+  display: none;
+  animation: bentoIn 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.tab-section.active {
+  display: block;
+}
+
+.art-sub-panel {
+  display: none;
+  animation: bentoIn 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.art-sub-panel.active {
+  display: block;
+}
+
+@keyframes bentoIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.99);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.bento-card {
+  transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.25s ease, border-color 0.25s ease;
+}
+
+.bento-card:hover {
+  transform: translateY(-2px);
+}
+
+.poem-text {
+  white-space: pre-line;
+  line-height: 2.25;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}

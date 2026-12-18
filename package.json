@@ -1,8 +1,11 @@
 {
   "scripts": {
-    "build": "eleventy"
+    "build:css": "tailwindcss -i ./src/styles.css -o ./assets/styles.css --minify",
+    "build": "npm run build:css && eleventy",
+    "start": "npm run build:css && eleventy --serve"
   },
   "devDependencies": {
-    "@11ty/eleventy": "^2.0.1"
+    "@11ty/eleventy": "^2.0.1",
+    "tailwindcss": "^3.4.19"
   }
 }

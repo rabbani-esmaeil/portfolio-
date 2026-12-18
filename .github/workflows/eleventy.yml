@@ -29,8 +29,8 @@ jobs:
           node-version: "20"
       - name: Install dependencies
         run: npm install
-      - name: Build Eleventy
-        run: npx @11ty/eleventy
+      - name: Build Tailwind CSS & Eleventy
+        run: npm run build
       - name: Setup Pages
         uses: actions/configure-pages@v4
       - name: Upload artifact
