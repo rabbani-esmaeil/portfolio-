@@ -45,7 +45,7 @@
       <div class="space-y-0 lg:space-y-6">
         <!-- برند و پروفایل کوچک -->
         <div class="flex items-center justify-between gap-3">
-          <div class="flex items-center gap-3 cursor-pointer group" onclick="switchTab('resume')">
+          <div class="flex items-center gap-3 cursor-pointer group" onclick="switchTab('home')">
             <img id="header_avatar" src="/profile.jpg" onerror="this.src='/avatar.png'" alt="{{ siteName }}" class="w-10 h-10 lg:w-11 lg:h-11 rounded-2xl object-cover ring-2 ring-emerald-400/60 group-hover:ring-emerald-300 shadow-md transition">
             <div>
               <h1 class="font-extrabold text-sm lg:text-base leading-tight text-white">اسماعیل ربانی</h1>
@@ -70,7 +70,11 @@
 
         <!-- منوی ناوبری دسکتاپ -->
         <nav class="hidden lg:flex flex-col items-stretch gap-1.5 text-sm font-medium">
-          <button onclick="switchTab('resume')" data-tab="resume" class="nav-btn relative flex items-center gap-3 px-3.5 py-2.5 rounded-2xl bg-emerald-400 text-[#071917] font-extrabold shadow-sm transition">
+          <button onclick="switchTab('home')" data-tab="home" class="nav-btn relative flex items-center gap-3 px-3.5 py-2.5 rounded-2xl bg-emerald-400 text-[#071917] font-extrabold shadow-sm transition">
+            <svg width="16" height="16" class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+            <span>خانه</span>
+          </button>
+          <button onclick="switchTab('resume')" data-tab="resume" class="nav-btn relative flex items-center gap-3 px-3.5 py-2.5 rounded-2xl text-emerald-50/80 hover:bg-white/10 hover:text-white transition">
             <svg width="16" height="16" class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="14" x="2" y="7" rx="2" ry="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>
             <span>رزومه</span>
           </button>
@@ -128,7 +132,7 @@
     <!-- ستون محتوای اصلی (Bento Workspace) -->
     <div class="flex-1 min-w-0 flex flex-col">
 
-      <!-- لودینگ اسکلتون اولیه (فقط اگر کش و اسنپ‌شات خالی باشد نمایش داده می‌شود) -->
+      <!-- لودینگ اسکلتون اولیه -->
       <div id="loadingBar" class="mb-5 space-y-4">
         <div class="rounded-[28px] bg-white dark:bg-[#0E2421] border border-[#DCE7E2] dark:border-emerald-900/60 p-6 animate-pulse flex flex-col md:flex-row items-center gap-5">
           <div class="w-24 h-24 rounded-[22px] bg-slate-200 dark:bg-emerald-950 shrink-0"></div>
@@ -143,8 +147,9 @@
       <!-- بدنه اصلی -->
       <main class="flex-1 space-y-6">
 
-        <!-- ۱. بخش رزومه -->
-        <section id="tab-resume" class="tab-section active space-y-6">
+        <!-- ۰. صفحه اصلی (خانه - Bento Hub) -->
+        <section id="tab-home" class="tab-section active space-y-6">
+          <!-- بنر معرفی اصلی (Hero) -->
           <div class="relative overflow-hidden bg-gradient-to-l from-[#0D2B27] via-[#123B35] to-[#0A221F] text-white rounded-[28px] p-6 md:p-8 shadow-soft-lg border border-white/10">
             <div class="pointer-events-none absolute inset-0 hero-grid-bg opacity-60"></div>
             <div class="pointer-events-none absolute -left-16 -top-16 w-60 h-60 rounded-full bg-emerald-400/15 blur-3xl"></div>
@@ -181,9 +186,13 @@
                 </div>
 
                 <div class="mt-5 flex flex-wrap items-center justify-center md:justify-start gap-2.5">
-                  <a id="hero_resume_pdf" href="#" onclick="trackResumeDownload()" target="_blank" rel="noopener noreferrer" class="hidden inline-flex items-center gap-2 px-4 py-2.5 rounded-2xl bg-emerald-400 hover:bg-emerald-300 text-[#071917] text-xs font-extrabold shadow-md transition">
+                  <button onclick="switchTab('resume')" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-2xl bg-emerald-400 hover:bg-emerald-300 text-[#071917] text-xs font-extrabold shadow-md transition">
+                    <svg width="16" height="16" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="14" x="2" y="7" rx="2" ry="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>
+                    <span>مشاهده رزومه کامل</span>
+                  </button>
+                  <a id="hero_resume_pdf" href="#" onclick="trackResumeDownload()" target="_blank" rel="noopener noreferrer" class="hidden inline-flex items-center gap-2 px-4 py-2.5 rounded-2xl bg-white/15 hover:bg-white/25 border border-white/20 text-white text-xs font-extrabold shadow-sm transition">
                     <svg width="16" height="16" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg>
-                    <span>دریافت فایل PDF رزومه</span>
+                    <span>دریافت PDF رزومه</span>
                   </a>
                   <div id="hero_quick_contacts" class="flex flex-wrap items-center justify-center md:justify-start gap-2"></div>
                 </div>
@@ -191,32 +200,61 @@
             </div>
           </div>
 
-          <!-- هدر و فیلتر رزومه -->
-          <div class="bg-white/90 dark:bg-[#0E2421]/90 backdrop-blur border border-[#DCE7E2] dark:border-emerald-900/60 rounded-[24px] p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3 shadow-soft">
-            <h3 class="text-base sm:text-lg font-extrabold flex items-center gap-2.5 text-[#0D2B27] dark:text-white">
-              <span class="w-8 h-8 rounded-xl bg-emerald-50 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300 flex items-center justify-center">
+          <!-- نوار آمار سریع و دسترسی مستقیم به بخش‌ها -->
+          <div id="homeQuickStats" class="grid grid-cols-2 md:grid-cols-4 gap-3.5"></div>
+
+          <!-- ویترین برگزیده‌های سایت (Bento Showcase) -->
+          <div id="homeShowcase" class="grid grid-cols-1 lg:grid-cols-12 gap-5"></div>
+        </section>
+
+        <!-- ۱. بخش رزومه با زیرتب‌های مجزا -->
+        <section id="tab-resume" class="tab-section space-y-5">
+          <div class="bg-white/90 dark:bg-[#0E2421]/90 backdrop-blur border border-[#DCE7E2] dark:border-emerald-900/60 rounded-[26px] p-4 sm:p-5 shadow-soft space-y-4">
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+              <div>
+                <h2 class="text-xl font-extrabold text-[#0D2B27] dark:text-white flex items-center gap-2.5">
+                  <span class="w-9 h-9 rounded-2xl bg-emerald-50 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300 flex items-center justify-center">
+                    <svg width="20" height="20" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="14" x="2" y="7" rx="2" ry="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>
+                  </span>
+                  <span>رزومه و مسیر حرفه‌ای</span>
+                </h2>
+                <p class="text-xs text-slate-500 dark:text-emerald-200/60 mt-1">سوابق اجرایی، تحصیلات دانشگاهی و پروژه‌ها در تب‌های مجزا</p>
+              </div>
+              <a id="resume_pdf_btn_alt" href="#" onclick="trackResumeDownload()" target="_blank" rel="noopener noreferrer" class="hidden inline-flex items-center gap-2 px-4 py-2 rounded-2xl bg-[#0D2B27] hover:bg-[#16443d] dark:bg-emerald-400 dark:hover:bg-emerald-300 text-white dark:text-[#071917] text-xs font-extrabold shadow-sm transition self-start md:self-auto">
+                <svg width="14" height="14" class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg>
+                <span>دریافت PDF رزومه</span>
+              </a>
+            </div>
+
+            <!-- زیرتب‌های رزومه -->
+            <div class="flex flex-wrap items-center gap-2 pt-3 border-t border-[#E8F0EC] dark:border-emerald-900/50 text-xs sm:text-sm font-bold">
+              <button onclick="switchResumeSubTab('work')" data-ressub="work" class="resume-sub-btn inline-flex items-center gap-2 px-4 py-2 rounded-full bg-[#0D2B27] text-white dark:bg-emerald-400 dark:text-[#071917] shadow-sm transition">
                 <svg width="16" height="16" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="14" x="2" y="7" rx="2" ry="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>
-              </span>
-              <span>مسیر حرفه‌ای، تحصیلی و پروژه‌ها</span>
-            </h3>
-            <div class="flex flex-wrap gap-1.5 text-xs font-bold">
-              <button onclick="filterResume('all')" data-rfilter="all" class="rfilter-btn px-3.5 py-1.5 rounded-full bg-[#0D2B27] text-white dark:bg-emerald-400 dark:text-[#071917] transition">همه</button>
-              <button onclick="filterResume('work')" data-rfilter="work" class="rfilter-btn inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#F2F6F4] dark:bg-emerald-950/70 text-slate-600 dark:text-emerald-100 hover:bg-emerald-100/70 transition">
-                <svg width="14" height="14" class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="14" x="2" y="7" rx="2" ry="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>
                 <span>سوابق اجرایی</span>
+                <span id="resCnt-work" class="px-2 py-0.5 rounded-full text-[11px] bg-white/20 dark:bg-black/15">۰</span>
               </button>
-              <button onclick="filterResume('edu')" data-rfilter="edu" class="rfilter-btn inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#F2F6F4] dark:bg-emerald-950/70 text-slate-600 dark:text-emerald-100 hover:bg-emerald-100/70 transition">
-                <svg width="14" height="14" class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>
+              <button onclick="switchResumeSubTab('edu')" data-ressub="edu" class="resume-sub-btn inline-flex items-center gap-2 px-4 py-2 rounded-full bg-[#F2F6F4] dark:bg-emerald-950/70 text-slate-700 dark:text-emerald-100 hover:bg-emerald-100/70 dark:hover:bg-emerald-900/60 transition">
+                <svg width="16" height="16" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>
                 <span>تحصیلات</span>
+                <span id="resCnt-edu" class="px-2 py-0.5 rounded-full text-[11px] bg-black/5 dark:bg-white/10">۰</span>
               </button>
-              <button onclick="filterResume('project')" data-rfilter="project" class="rfilter-btn inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#F2F6F4] dark:bg-emerald-950/70 text-slate-600 dark:text-emerald-100 hover:bg-emerald-100/70 transition">
-                <svg width="14" height="14" class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09z"/><path d="m12 15-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2z"/><path d="M9 12H4s.55-3.03 2-4c1.62-1.08 5 0 5 0"/><path d="M12 15v5s3.03-.55 4-2c1.08-1.62 0-5 0-5"/></svg>
+              <button onclick="switchResumeSubTab('project')" data-ressub="project" class="resume-sub-btn inline-flex items-center gap-2 px-4 py-2 rounded-full bg-[#F2F6F4] dark:bg-emerald-950/70 text-slate-700 dark:text-emerald-100 hover:bg-emerald-100/70 dark:hover:bg-emerald-900/60 transition">
+                <svg width="16" height="16" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09z"/><path d="m12 15-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2z"/></svg>
                 <span>پروژه‌ها</span>
+                <span id="resCnt-project" class="px-2 py-0.5 rounded-full text-[11px] bg-black/5 dark:bg-white/10">۰</span>
               </button>
             </div>
           </div>
 
-          <div id="resumeList" class="relative border-r-2 border-emerald-200 dark:border-emerald-900/80 pr-6 space-y-4"></div>
+          <div id="resume-sub-work" class="resume-sub-panel art-sub-panel active">
+            <div id="resumeList-work" class="relative border-r-2 border-emerald-200 dark:border-emerald-900/80 pr-6 space-y-4"></div>
+          </div>
+          <div id="resume-sub-edu" class="resume-sub-panel art-sub-panel">
+            <div id="resumeList-edu" class="relative border-r-2 border-emerald-200 dark:border-emerald-900/80 pr-6 space-y-4"></div>
+          </div>
+          <div id="resume-sub-project" class="resume-sub-panel art-sub-panel">
+            <div id="resumeList-project" class="relative border-r-2 border-emerald-200 dark:border-emerald-900/80 pr-6 space-y-4"></div>
+          </div>
         </section>
 
         <!-- ۲. بخش آثار هنری با زیرتب‌های مجزا (موزیک، شعر، ویدیو) -->
@@ -447,28 +485,32 @@
   </div>
 
   <!-- نوار ناوبری پایین صفحه در موبایل -->
-  <nav id="mobileBottomNav" class="lg:hidden fixed bottom-0 inset-x-0 z-40 bg-white/90 dark:bg-[#0B221F]/95 backdrop-blur-lg border-t border-[#DCE7E2] dark:border-emerald-900/70 px-2 py-1.5 flex items-center justify-around shadow-lg">
-    <button onclick="switchTab('resume')" data-tab="resume" class="mob-nav-btn flex flex-col items-center gap-0.5 px-2.5 py-1.5 rounded-2xl text-[11px] font-extrabold text-[#0D2B27] dark:text-emerald-300 bg-emerald-100/80 dark:bg-emerald-400/15 transition">
+  <nav id="mobileBottomNav" class="lg:hidden fixed bottom-0 inset-x-0 z-40 bg-white/90 dark:bg-[#0B221F]/95 backdrop-blur-lg border-t border-[#DCE7E2] dark:border-emerald-900/70 px-1.5 py-1.5 flex items-center justify-around gap-0.5 shadow-lg overflow-x-auto no-scrollbar">
+    <button onclick="switchTab('home')" data-tab="home" class="mob-nav-btn shrink-0 flex flex-col items-center gap-0.5 px-2.5 py-1.5 rounded-2xl text-[10px] font-extrabold text-[#0D2B27] dark:text-emerald-300 bg-emerald-100/80 dark:bg-emerald-400/15 transition">
+      <svg width="16" height="16" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+      <span>خانه</span>
+    </button>
+    <button onclick="switchTab('resume')" data-tab="resume" class="mob-nav-btn shrink-0 flex flex-col items-center gap-0.5 px-2.5 py-1.5 rounded-2xl text-[10px] font-medium text-slate-500 dark:text-emerald-100/70 transition">
       <svg width="16" height="16" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="14" x="2" y="7" rx="2" ry="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>
       <span>رزومه</span>
     </button>
-    <button onclick="switchTab('art')" data-tab="art" class="mob-nav-btn flex flex-col items-center gap-0.5 px-2.5 py-1.5 rounded-2xl text-[11px] font-medium text-slate-500 dark:text-emerald-100/70 transition">
+    <button onclick="switchTab('art')" data-tab="art" class="mob-nav-btn shrink-0 flex flex-col items-center gap-0.5 px-2.5 py-1.5 rounded-2xl text-[10px] font-medium text-slate-500 dark:text-emerald-100/70 transition">
       <svg width="16" height="16" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
       <span>آثار هنری</span>
     </button>
-    <button onclick="switchTab('notes')" data-tab="notes" class="mob-nav-btn flex flex-col items-center gap-0.5 px-2.5 py-1.5 rounded-2xl text-[11px] font-medium text-slate-500 dark:text-emerald-100/70 transition">
+    <button onclick="switchTab('notes')" data-tab="notes" class="mob-nav-btn shrink-0 flex flex-col items-center gap-0.5 px-2.5 py-1.5 rounded-2xl text-[10px] font-medium text-slate-500 dark:text-emerald-100/70 transition">
       <svg width="16" height="16" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/></svg>
       <span>یادداشت</span>
     </button>
-    <button onclick="switchTab('book')" data-tab="book" class="mob-nav-btn flex flex-col items-center gap-0.5 px-2.5 py-1.5 rounded-2xl text-[11px] font-medium text-slate-500 dark:text-emerald-100/70 transition">
+    <button onclick="switchTab('book')" data-tab="book" class="mob-nav-btn shrink-0 flex flex-col items-center gap-0.5 px-2.5 py-1.5 rounded-2xl text-[10px] font-medium text-slate-500 dark:text-emerald-100/70 transition">
       <svg width="16" height="16" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
       <span>کتاب</span>
     </button>
-    <button onclick="switchTab('contact')" data-tab="contact" class="mob-nav-btn relative flex flex-col items-center gap-0.5 px-2.5 py-1.5 rounded-2xl text-[11px] font-medium text-slate-500 dark:text-emerald-100/70 transition">
+    <button onclick="switchTab('contact')" data-tab="contact" class="mob-nav-btn shrink-0 relative flex flex-col items-center gap-0.5 px-2.5 py-1.5 rounded-2xl text-[10px] font-medium text-slate-500 dark:text-emerald-100/70 transition">
       <svg width="16" height="16" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
       <span>تماس</span>
     </button>
-    <button onclick="switchTab('dashboard')" id="mobDashboardBtn" data-tab="dashboard" class="mob-nav-btn hidden flex flex-col items-center gap-0.5 px-2.5 py-1.5 rounded-2xl text-[11px] font-medium text-slate-500 dark:text-emerald-100/70 transition">
+    <button onclick="switchTab('dashboard')" id="mobDashboardBtn" data-tab="dashboard" class="mob-nav-btn hidden shrink-0 flex flex-col items-center gap-0.5 px-2.5 py-1.5 rounded-2xl text-[10px] font-medium text-slate-500 dark:text-emerald-100/70 transition">
       <svg width="16" height="16" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" x2="18" y1="20" y2="10"/><line x1="12" x2="12" y1="20" y2="4"/><line x1="6" x2="6" y1="20" y2="14"/></svg>
       <span>آمار</span>
     </button>
@@ -495,7 +537,7 @@
   <!-- اعلان Toast -->
   <div id="shareToast" class="fixed top-5 left-1/2 -translate-x-1/2 z-50 hidden px-5 py-3 rounded-2xl bg-[#0D2B27] dark:bg-emerald-400 text-white dark:text-[#071917] text-xs font-extrabold shadow-2xl border border-white/10 flex items-center gap-2"></div>
 
-  <!-- مودال تایید اختصاصی (جایگزین confirm) -->
+  <!-- مودال تایید اختصاصی -->
   <div id="confirmModal" class="fixed inset-0 z-50 hidden bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-white dark:bg-[#0E2421] border border-[#DCE7E2] dark:border-emerald-900 rounded-[26px] max-w-sm w-full p-6 shadow-2xl space-y-4">
       <h4 class="font-extrabold text-base text-[#0D2B27] dark:text-white">تایید عملیات</h4>

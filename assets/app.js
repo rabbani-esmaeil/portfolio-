@@ -8,7 +8,7 @@ let SITE_DATA = {
 };
 let CURRENT_ADM_TAB = 'music';
 let CURRENT_ART_SUB = 'music';
-let CURRENT_RESUME_FILTER = 'all';
+let CURRENT_RESUME_SUB = 'work';
 let CURRENT_NOTE_TAG = 'all';
 let CURRENT_DASH_COMMENT_FILTER = 'all';
 let EDITING_ITEM = null;
@@ -205,9 +205,9 @@ function toggleTheme() {
 }
 
 function switchTab(tabName, updateHash = true) {
-  const validTabs = ['resume', 'art', 'notes', 'book', 'contact', 'dashboard'];
-  if (!validTabs.includes(tabName)) tabName = 'resume';
-  if (tabName === 'dashboard' && !isAdmin()) tabName = 'resume';
+  const validTabs = ['home', 'resume', 'art', 'notes', 'book', 'contact', 'dashboard'];
+  if (!validTabs.includes(tabName)) tabName = 'home';
+  if (tabName === 'dashboard' && !isAdmin()) tabName = 'home';
 
   document.querySelectorAll('.tab-section').forEach(el => el.classList.remove('active'));
   const targetEl = document.getElementById('tab-' + tabName);
@@ -225,13 +225,36 @@ function switchTab(tabName, updateHash = true) {
     const isActive = btn.dataset.tab === tabName;
     const hiddenCls = (btn.id === 'mobDashboardBtn' && !isAdmin()) ? 'hidden ' : '';
     btn.className = hiddenCls + (isActive
-      ? 'mob-nav-btn flex flex-col items-center gap-0.5 px-2.5 py-1.5 rounded-2xl text-[11px] font-extrabold text-[#0D2B27] dark:text-emerald-300 bg-emerald-100/80 dark:bg-emerald-400/15 transition'
-      : 'mob-nav-btn flex flex-col items-center gap-0.5 px-2.5 py-1.5 rounded-2xl text-[11px] font-medium text-slate-500 dark:text-emerald-100/70 transition');
+      ? 'mob-nav-btn shrink-0 flex flex-col items-center gap-0.5 px-2.5 py-1.5 rounded-2xl text-[10px] font-extrabold text-[#0D2B27] dark:text-emerald-300 bg-emerald-100/80 dark:bg-emerald-400/15 transition'
+      : 'mob-nav-btn shrink-0 flex flex-col items-center gap-0.5 px-2.5 py-1.5 rounded-2xl text-[10px] font-medium text-slate-500 dark:text-emerald-100/70 transition');
   });
 
   if (tabName === 'dashboard') renderDashboard();
   if (updateHash) history.replaceState(null, '', window.location.pathname + '#' + tabName);
   window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function switchResumeSubTab(subName) {
+  const validSubs = ['work', 'edu', 'project'];
+  if (!validSubs.includes(subName)) subName = 'work';
+  CURRENT_RESUME_SUB = subName;
+
+  document.querySelectorAll('.resume-sub-panel').forEach(el => el.classList.remove('active'));
+  const panel = document.getElementById('resume-sub-' + subName);
+  if (panel) panel.classList.add('active');
+
+  document.querySelectorAll('.resume-sub-btn').forEach(btn => {
+    const active = btn.dataset.ressub === subName;
+    btn.className = active
+      ? 'resume-sub-btn inline-flex items-center gap-2 px-4 py-2 rounded-full bg-[#0D2B27] text-white dark:bg-emerald-400 dark:text-[#071917] shadow-sm transition'
+      : 'resume-sub-btn inline-flex items-center gap-2 px-4 py-2 rounded-full bg-[#F2F6F4] dark:bg-emerald-950/70 text-slate-700 dark:text-emerald-100 hover:bg-emerald-100/70 dark:hover:bg-emerald-900/60 transition';
+    const badge = btn.querySelector('span[id^="resCnt-"]');
+    if (badge) {
+      badge.className = active
+        ? 'px-2 py-0.5 rounded-full text-[11px] bg-white/20 dark:bg-black/15'
+        : 'px-2 py-0.5 rounded-full text-[11px] bg-black/5 dark:bg-white/10';
+    }
+  });
 }
 
 function switchArtSubTab(subName) {
@@ -482,6 +505,7 @@ async function loadSiteData() {
 function renderAll() {
   updateLockIcon();
   renderProfile();
+  renderHome();
   renderResume();
   renderArtFiltered();
   renderNotes();
@@ -494,6 +518,148 @@ function renderAll() {
   }
   const views = (SITE_DATA.stats || []).find(s => s.key === 'site_views');
   if (views) updateViewsDisplay(Number(views.count || 0));
+}
+
+function renderHome() {
+  const quickEl = document.getElementById('homeQuickStats');
+  const showcaseEl = document.getElementById('homeShowcase');
+  if (!quickEl || !showcaseEl) return;
+
+  const resumeItems = (SITE_DATA.resume || []).filter(x => !isArchived(x));
+  const musicItems = (SITE_DATA.music || []).filter(x => !isArchived(x));
+  const poemItems = (SITE_DATA.poems || []).filter(x => !isArchived(x));
+  const videoItems = (SITE_DATA.videos || []).filter(x => !isArchived(x));
+  const noteItems = (SITE_DATA.notes || []).filter(x => !isArchived(x));
+  const bookItems = (SITE_DATA.book || []).filter(x => !isArchived(x));
+
+  const quickCards = [
+    { icon: 'briefcase', title: 'سوابق و تحصیلات', val: resumeItems.length, unit: 'عنوان', action: "switchTab('resume')" },
+    { icon: 'music', title: 'قطعات موسیقی', val: musicItems.length, unit: 'اثر', action: "switchTab('art'); switchArtSubTab('music')" },
+    { icon: 'feather', title: 'اشعار و ویدیوها', val: poemItems.length + videoItems.length, unit: 'اثر', action: "switchTab('art'); switchArtSubTab('poems')" },
+    { icon: 'fileText', title: 'یادداشت و کتاب', val: noteItems.length + bookItems.length, unit: 'مورد', action: noteItems.length ? "switchTab('notes')" : "switchTab('book')" }
+  ];
+
+  quickEl.innerHTML = quickCards.map(c => `
+    <button onclick="${c.action}" class="bento-card text-right bg-white dark:bg-[#0E2421] border border-[#DCE7E2] dark:border-emerald-900/60 hover:border-emerald-500 rounded-[22px] p-4 shadow-soft flex items-center justify-between gap-3 transition group">
+      <div>
+        <div class="text-xs text-slate-500 dark:text-emerald-200/70 font-medium">${c.title}</div>
+        <div class="text-xl font-extrabold text-[#0D2B27] dark:text-white mt-1">${toFaNum(c.val)} <span class="text-xs font-bold text-emerald-700 dark:text-emerald-400">${c.unit}</span></div>
+      </div>
+      <span class="w-10 h-10 rounded-2xl bg-[#F2F6F4] dark:bg-emerald-950 text-[#0D2B27] dark:text-emerald-300 group-hover:bg-emerald-400 group-hover:text-[#071917] flex items-center justify-center shrink-0 transition">${icon(c.icon, 'w-5 h-5')}</span>
+    </button>
+  `).join('');
+
+  const topTrack = musicItems[0];
+  const topNote = noteItems[0];
+  const topRole = resumeItems[0];
+  const topBook = bookItems[0];
+  const topPoem = poemItems[0];
+
+  const blocks = [];
+
+  if (topTrack) {
+    const cover = safeUrl(topTrack.cover_url);
+    const tid = escapeHtml(topTrack.id);
+    blocks.push(`
+      <div class="lg:col-span-6 bento-card bg-white dark:bg-[#0E2421] border border-[#DCE7E2] dark:border-emerald-900/60 rounded-[26px] p-5 shadow-soft flex flex-col justify-between gap-4">
+        <div class="flex items-center justify-between gap-2">
+          <span class="inline-flex items-center gap-1.5 text-xs font-extrabold text-emerald-700 dark:text-emerald-400">${icon('music', 'w-4 h-4')}<span>برگزیده موسیقی</span></span>
+          <button onclick="switchTab('art'); switchArtSubTab('music')" class="text-xs font-bold text-slate-500 hover:text-[#0D2B27] dark:text-emerald-200/70 dark:hover:text-emerald-300">همه آثار ←</button>
+        </div>
+        <div class="flex items-center gap-4">
+          ${cover
+            ? `<img src="${escapeHtml(cover)}" alt="${escapeHtml(topTrack.title)}" class="w-20 h-20 rounded-2xl object-cover shadow-md shrink-0">`
+            : `<div class="w-20 h-20 rounded-2xl bg-emerald-50 dark:bg-emerald-950 flex items-center justify-center text-emerald-700 dark:text-emerald-300 shrink-0">${icon('music', 'w-7 h-7')}</div>`}
+          <div class="min-w-0 flex-1">
+            <h3 class="font-extrabold text-base text-[#0D2B27] dark:text-white truncate">${escapeHtml(topTrack.title)}</h3>
+            <p class="text-xs text-slate-500 dark:text-slate-300 line-clamp-2 mt-1 leading-6">${escapeHtml(String(topTrack.description || '').replace(/\r?\n/g, ' • '))}</p>
+          </div>
+          ${getTrackSrc(topTrack) ? `
+            <button type="button" onclick="toggleTrackPlay('${tid}')" data-card-play="${tid}" class="w-11 h-11 rounded-full bg-[#0D2B27] hover:bg-[#16443d] dark:bg-emerald-400 dark:hover:bg-emerald-300 text-white dark:text-[#071917] flex items-center justify-center shrink-0 shadow-md transition hover:scale-105" aria-label="پخش">
+              ${icon('play', 'w-4 h-4')}
+            </button>
+          ` : ''}
+        </div>
+      </div>
+    `);
+  }
+
+  if (topNote) {
+    blocks.push(`
+      <div class="lg:col-span-6 bento-card bg-white dark:bg-[#0E2421] border border-[#DCE7E2] dark:border-emerald-900/60 rounded-[26px] p-5 shadow-soft flex flex-col justify-between gap-3">
+        <div class="flex items-center justify-between gap-2">
+          <span class="inline-flex items-center gap-1.5 text-xs font-extrabold text-emerald-700 dark:text-emerald-400">${icon('fileText', 'w-4 h-4')}<span>تازه‌ترین یادداشت</span></span>
+          <button onclick="switchTab('notes')" class="text-xs font-bold text-slate-500 hover:text-[#0D2B27] dark:text-emerald-200/70 dark:hover:text-emerald-300">همه یادداشت‌ها ←</button>
+        </div>
+        <div>
+          <h3 class="font-extrabold text-base text-[#0D2B27] dark:text-white mb-1.5">${escapeHtml(topNote.title)}</h3>
+          <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 line-clamp-2 leading-7">${escapeHtml(topNote.summary || topNote.content)}</p>
+        </div>
+        <div class="flex items-center justify-between pt-1">
+          <span class="text-[11px] px-2.5 py-0.5 rounded-full bg-emerald-50 dark:bg-emerald-950 text-emerald-800 dark:text-emerald-300 font-bold">${escapeHtml(topNote.tag || 'یادداشت')}</span>
+          <button onclick="openNoteModal('${escapeHtml(topNote.id)}')" class="text-xs font-extrabold text-emerald-700 dark:text-emerald-400 hover:underline">مطالعه کامل ←</button>
+        </div>
+      </div>
+    `);
+  }
+
+  if (topRole) {
+    blocks.push(`
+      <div class="lg:col-span-7 bento-card bg-white dark:bg-[#0E2421] border border-[#DCE7E2] dark:border-emerald-900/60 rounded-[26px] p-5 shadow-soft flex flex-col justify-between gap-3">
+        <div class="flex items-center justify-between gap-2">
+          <span class="inline-flex items-center gap-1.5 text-xs font-extrabold text-emerald-700 dark:text-emerald-400">${icon('briefcase', 'w-4 h-4')}<span>جایگاه فعلی</span></span>
+          <button onclick="switchTab('resume')" class="text-xs font-bold text-slate-500 hover:text-[#0D2B27] dark:text-emerald-200/70 dark:hover:text-emerald-300">رزومه کامل ←</button>
+        </div>
+        <div>
+          <h3 class="font-extrabold text-base text-[#0D2B27] dark:text-white">${escapeHtml(topRole.role)}</h3>
+          <div class="flex flex-wrap items-center gap-2 mt-1">
+            <span class="text-xs font-medium text-slate-600 dark:text-emerald-100/80">${escapeHtml(topRole.organization)}</span>
+            ${topRole.period ? `<span class="text-[11px] px-2.5 py-0.5 rounded-full bg-[#F2F6F4] dark:bg-emerald-950 text-emerald-800 dark:text-emerald-300 font-bold">${escapeHtml(toFaDigits(topRole.period))}</span>` : ''}
+          </div>
+          ${topRole.description ? `<p class="text-xs text-slate-600 dark:text-slate-300 line-clamp-2 leading-6 mt-2.5">${escapeHtml(toFaDigits(topRole.description))}</p>` : ''}
+        </div>
+      </div>
+    `);
+  }
+
+  if (topBook || topPoem) {
+    if (topBook) {
+      const bCover = safeUrl(topBook.cover_url);
+      blocks.push(`
+        <div class="lg:col-span-5 bento-card bg-white dark:bg-[#0E2421] border border-[#DCE7E2] dark:border-emerald-900/60 rounded-[26px] p-5 shadow-soft flex flex-col justify-between gap-3">
+          <div class="flex items-center justify-between gap-2">
+            <span class="inline-flex items-center gap-1.5 text-xs font-extrabold text-emerald-700 dark:text-emerald-400">${icon('book', 'w-4 h-4')}<span>کتاب و ترجمه</span></span>
+            <button onclick="switchTab('book')" class="text-xs font-bold text-slate-500 hover:text-[#0D2B27] dark:text-emerald-200/70 dark:hover:text-emerald-300">مشاهده ←</button>
+          </div>
+          <div class="flex items-center gap-4">
+            ${bCover
+              ? `<img src="${escapeHtml(bCover)}" alt="${escapeHtml(topBook.title)}" class="book-cover-3d w-16 h-24 object-cover rounded-r-sm rounded-l-lg shrink-0">`
+              : `<div class="w-16 h-24 rounded-xl bg-emerald-50 dark:bg-emerald-950 flex items-center justify-center text-emerald-700 shrink-0">${icon('book', 'w-7 h-7')}</div>`}
+            <div class="min-w-0">
+              <h3 class="font-extrabold text-sm text-[#0D2B27] dark:text-white leading-6 line-clamp-2">${escapeHtml(topBook.title)}</h3>
+              <p class="text-[11px] text-emerald-700 dark:text-emerald-400 font-bold mt-1">${escapeHtml(topBook.publisher || '')} ${topBook.year ? `• ${escapeHtml(toFaDigits(topBook.year))}` : ''}</p>
+            </div>
+          </div>
+        </div>
+      `);
+    } else if (topPoem) {
+      blocks.push(`
+        <div class="lg:col-span-5 bento-card bg-white dark:bg-[#0E2421] border border-[#DCE7E2] dark:border-emerald-900/60 rounded-[26px] p-5 shadow-soft flex flex-col justify-between gap-3">
+          <div class="flex items-center justify-between gap-2">
+            <span class="inline-flex items-center gap-1.5 text-xs font-extrabold text-emerald-700 dark:text-emerald-400">${icon('feather', 'w-4 h-4')}<span>برگزیده شعر</span></span>
+            <button onclick="switchTab('art'); switchArtSubTab('poems')" class="text-xs font-bold text-slate-500 hover:text-[#0D2B27] dark:text-emerald-200/70 dark:hover:text-emerald-300">همه اشعار ←</button>
+          </div>
+          <div>
+            <h3 class="font-extrabold text-sm text-[#0D2B27] dark:text-white mb-1">${escapeHtml(topPoem.title)}</h3>
+            <p class="text-xs text-slate-600 dark:text-slate-300 line-clamp-3 leading-7 whitespace-pre-line">${escapeHtml(topPoem.content)}</p>
+          </div>
+        </div>
+      `);
+    }
+  }
+
+  showcaseEl.innerHTML = blocks.join('');
+  syncAudioUI();
 }
 
 function renderArtFiltered() {
@@ -950,15 +1116,17 @@ function renderProfile() {
     if (bImg) bImg.src = avatar;
   }
   const pdfBtn = document.getElementById('hero_resume_pdf');
+  const pdfAlt = document.getElementById('resume_pdf_btn_alt');
   const pdfUrl = safeUrl(p.resume_pdf_url);
-  if (pdfBtn) {
+  [pdfBtn, pdfAlt].forEach(el => {
+    if (!el) return;
     if (pdfUrl) {
-      pdfBtn.href = pdfUrl;
-      pdfBtn.classList.remove('hidden');
+      el.href = pdfUrl;
+      el.classList.remove('hidden');
     } else {
-      pdfBtn.classList.add('hidden');
+      el.classList.add('hidden');
     }
-  }
+  });
   if (p.tags) {
     const list = String(p.tags).split('\n').map(t => t.trim()).filter(Boolean);
     document.getElementById('hero_tags').innerHTML = list
@@ -1134,22 +1302,13 @@ async function deleteItem(section, id) {
   }
 }
 
-function filterResume(type) {
-  CURRENT_RESUME_FILTER = type;
-  document.querySelectorAll('.rfilter-btn').forEach(btn => {
-    const active = btn.dataset.rfilter === type;
-    btn.className = active
-      ? 'rfilter-btn inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#0D2B27] text-white dark:bg-emerald-400 dark:text-[#071917] transition'
-      : 'rfilter-btn inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#F2F6F4] dark:bg-emerald-950/70 text-slate-600 dark:text-emerald-100 hover:bg-emerald-100/70 transition';
-  });
-  renderResume();
-}
-
-function renderResume() {
-  const el = document.getElementById('resumeList');
-  let items = SITE_DATA.resume || [];
-  if (CURRENT_RESUME_FILTER !== 'all') items = items.filter(i => (i.type || 'work') === CURRENT_RESUME_FILTER);
-  if (!items.length) { el.innerHTML = '<p class="text-slate-400 text-sm">موردی در این دسته‌بندی ثبت نشده است.</p>'; return; }
+function renderResumeGroup(containerId, items, type) {
+  const el = document.getElementById(containerId);
+  if (!el) return;
+  if (!items.length) {
+    el.innerHTML = '<div class="bg-white dark:bg-[#0E2421] border border-[#DCE7E2] dark:border-emerald-900/60 rounded-[24px] p-6 text-center text-slate-400 text-sm">موردی در این بخش ثبت نشده است.</div>';
+    return;
+  }
 
   const styles = {
     work: { icon: 'briefcase', dot: 'bg-[#0D2B27] dark:bg-emerald-400', border: 'border-r-4 border-r-[#0D2B27] dark:border-r-emerald-400', badge: 'bg-emerald-50 dark:bg-emerald-950 text-emerald-800 dark:text-emerald-300', iconBox: 'bg-[#0D2B27]/10 dark:bg-emerald-400/15 text-[#0D2B27] dark:text-emerald-300' },
@@ -1158,7 +1317,7 @@ function renderResume() {
   };
 
   el.innerHTML = items.map(item => {
-    const st = styles[item.type] || styles.work;
+    const st = styles[item.type || type] || styles.work;
     const archCls = isArchived(item) ? 'opacity-60 border-dashed' : '';
     return `
       <div class="bento-card relative bg-white dark:bg-[#0E2421] border border-[#DCE7E2] dark:border-emerald-900/60 ${st.border} ${archCls} rounded-[24px] p-5 shadow-soft hover:shadow-md">
@@ -1180,6 +1339,24 @@ function renderResume() {
       </div>
     `;
   }).join('');
+}
+
+function renderResume() {
+  const all = SITE_DATA.resume || [];
+  const workItems = all.filter(i => (i.type || 'work') === 'work');
+  const eduItems = all.filter(i => i.type === 'edu');
+  const projectItems = all.filter(i => i.type === 'project');
+
+  const cWork = document.getElementById('resCnt-work');
+  const cEdu = document.getElementById('resCnt-edu');
+  const cProj = document.getElementById('resCnt-project');
+  if (cWork) cWork.textContent = toFaNum(workItems.length);
+  if (cEdu) cEdu.textContent = toFaNum(eduItems.length);
+  if (cProj) cProj.textContent = toFaNum(projectItems.length);
+
+  renderResumeGroup('resumeList-work', workItems, 'work');
+  renderResumeGroup('resumeList-edu', eduItems, 'edu');
+  renderResumeGroup('resumeList-project', projectItems, 'project');
 }
 
 function renderCommentsBox(targetType, targetId) {
@@ -1694,7 +1871,7 @@ function adminLogout() {
   if (token) apiPost({ action: 'admin_logout', admin_token: token }).catch(() => {});
   closeModal('adminModal');
   const dashTab = document.getElementById('tab-dashboard');
-  if (dashTab && dashTab.classList.contains('active')) switchTab('resume');
+  if (dashTab && dashTab.classList.contains('active')) switchTab('home');
   loadSiteData();
 }
 
@@ -1878,5 +2055,6 @@ async function submitAdminItem(e) {
 
 const initialTab = window.location.hash.replace('#', '');
 if (initialTab && !window.location.search.includes('type=')) switchTab(initialTab, false);
+else if (!window.location.search.includes('type=')) switchTab('home', false);
 hydrateInitialData();
 loadSiteData();
