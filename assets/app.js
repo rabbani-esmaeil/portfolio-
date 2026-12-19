@@ -60,6 +60,7 @@ const SVG_ICONS = {
   linkedin: '<path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"/><rect width="4" height="12" x="2" y="9"/><circle cx="4" cy="4" r="2"/>',
   link: '<path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>',
   external: '<path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>',
+  download: '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/>',
   quote: '<path d="M3 21c3 0 7-1 7-8V5c0-1.25-.756-2.017-2-2H4c-1.25 0-2 .75-2 1.972V11c0 1.25.75 2 2 2 1 0 1 0 1 1v1c0 1-1 2-2 2s-1 .008-1 1.031V20c0 1 0 1 1 1z"/><path d="M15 21c3 0 7-1 7-8V5c0-1.25-.757-2.017-2-2h-4c-1.25 0-2 .75-2 1.972V11c0 1.25.75 2 2 2h.75c0 2.25.25 4-2.75 4v3c0 1 0 1 1 1z"/>'
 };
 
@@ -575,9 +576,12 @@ function renderHome() {
             <p class="text-xs text-slate-500 dark:text-slate-300 line-clamp-2 mt-1 leading-6">${escapeHtml(String(topTrack.description || '').replace(/\r?\n/g, ' • '))}</p>
           </div>
           ${getTrackSrc(topTrack) ? `
-            <button type="button" onclick="toggleTrackPlay('${tid}')" data-card-play="${tid}" class="w-11 h-11 rounded-full bg-[#0D2B27] hover:bg-[#16443d] dark:bg-emerald-400 dark:hover:bg-emerald-300 text-white dark:text-[#071917] flex items-center justify-center shrink-0 shadow-md transition hover:scale-105" aria-label="پخش">
-              ${icon('play', 'w-4 h-4')}
-            </button>
+            <div class="flex items-center gap-1.5 shrink-0">
+              ${musicDownloadBtnHtml(topTrack, true)}
+              <button type="button" onclick="toggleTrackPlay('${tid}')" data-card-play="${tid}" class="w-11 h-11 rounded-full bg-[#0D2B27] hover:bg-[#16443d] dark:bg-emerald-400 dark:hover:bg-emerald-300 text-white dark:text-[#071917] flex items-center justify-center shrink-0 shadow-md transition hover:scale-105" aria-label="پخش">
+                ${icon('play', 'w-4 h-4')}
+              </button>
+            </div>
           ` : ''}
         </div>
       </div>
@@ -673,6 +677,30 @@ function getTrackSrc(m) {
   const url = safeUrl(m.audio_url);
   if (!url) return '';
   return url.startsWith('uploads/') ? '/' + url : url;
+}
+
+function getTrackDownloadUrl(m) {
+  const src = getTrackSrc(m);
+  if (!src) return '';
+  const driveMatch = src.match(/(?:id=|\/d\/)([a-zA-Z0-9_-]{20,})/);
+  if (src.includes('drive.google.com') && driveMatch) {
+    return `https://drive.google.com/uc?export=download&id=${driveMatch[1]}`;
+  }
+  return src;
+}
+
+function musicDownloadBtnHtml(m, compact = false) {
+  const dlUrl = getTrackDownloadUrl(m);
+  if (!dlUrl) return '';
+  const fileName = `${String(m.title || 'music').trim().replace(/[\\/:*?"<>|]+/g, '-')}.mp3`;
+  const isLocal = dlUrl.startsWith('/');
+  const attrs = isLocal
+    ? `download="${escapeHtml(fileName)}"`
+    : 'target="_blank" rel="noopener noreferrer"';
+  if (compact) {
+    return `<a href="${escapeHtml(dlUrl)}" ${attrs} title="دانلود ${escapeHtml(m.title || 'موزیک')}" class="w-9 h-9 rounded-full bg-[#F2F6F4] dark:bg-emerald-950 hover:bg-emerald-100 dark:hover:bg-emerald-900 text-slate-700 dark:text-emerald-200 flex items-center justify-center shrink-0 transition" aria-label="دانلود">${icon('download', 'w-4 h-4')}</a>`;
+  }
+  return `<a href="${escapeHtml(dlUrl)}" ${attrs} title="دانلود فایل MP3" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#F2F6F4] dark:bg-emerald-950 hover:bg-emerald-100 dark:hover:bg-emerald-900 text-slate-700 dark:text-emerald-200 text-xs font-bold transition">${icon('download', 'w-3.5 h-3.5')}<span>دانلود</span></a>`;
 }
 
 function toggleTrackPlay(id) {
@@ -1500,6 +1528,7 @@ function renderMusic() {
                 <span class="inline-flex items-center gap-1">${icon('eye', 'w-3.5 h-3.5')}<span id="views-music-${escapeHtml(m.id)}">${toFaNum(m.views || 0)}</span></span>
               </div>
               <div class="flex items-center gap-1.5">
+                ${musicDownloadBtnHtml(m)}
                 ${shareBtnHtml('music', m)}
                 <button onclick="handleLike('music', '${escapeHtml(m.id)}', this)" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-rose-50 dark:bg-rose-950/50 text-rose-600 hover:bg-rose-100 font-bold transition">${icon('heart', 'w-3.5 h-3.5')}<span>${toFaNum(m.likes || 0)}</span></button>
               </div>
