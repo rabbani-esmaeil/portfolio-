@@ -17,10 +17,11 @@ let CHART_ENGAGE = null;
 const VIEWED_ITEMS = new Set();
 const PLAY_COUNTED_TRACKS = new Set();
 
-// موتور پخش صوتی سراسری (با جابه‌جایی تب یا رندر مجدد قطع نمی‌شود)
-const AUDIO_ENGINE = new Audio();
-AUDIO_ENGINE.preload = 'metadata';
+// موتور پخش صوتی سراسری (متصل به تگ audio با پشتیبانی کامل موبایل و بافرینگ)
+const AUDIO_ENGINE = document.getElementById('globalAudioEngine') || new Audio();
+AUDIO_ENGINE.preload = 'none';
 let ACTIVE_TRACK = null;
+let AUDIO_STATUS = 'idle'; // 'idle' | 'loading' | 'playing' | 'paused' | 'error'
 
 sessionStorage.removeItem('adm_user');
 sessionStorage.removeItem('adm_key');
@@ -61,6 +62,7 @@ const SVG_ICONS = {
   link: '<path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>',
   external: '<path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>',
   download: '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/>',
+  spinner: '<path d="M21 12a9 9 0 1 1-6.219-8.56"/>',
   quote: '<path d="M3 21c3 0 7-1 7-8V5c0-1.25-.756-2.017-2-2H4c-1.25 0-2 .75-2 1.972V11c0 1.25.75 2 2 2 1 0 1 0 1 1v1c0 1-1 2-2 2s-1 .008-1 1.031V20c0 1 0 1 1 1z"/><path d="M15 21c3 0 7-1 7-8V5c0-1.25-.757-2.017-2-2h-4c-1.25 0-2 .75-2 1.972V11c0 1.25.75 2 2 2h.75c0 2.25.25 4-2.75 4v3c0 1 0 1 1 1z"/>'
 };
 
@@ -703,6 +705,26 @@ function musicDownloadBtnHtml(m, compact = false) {
   return `<a href="${escapeHtml(dlUrl)}" ${attrs} title="دانلود فایل MP3" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#F2F6F4] dark:bg-emerald-950 hover:bg-emerald-100 dark:hover:bg-emerald-900 text-slate-700 dark:text-emerald-200 text-xs font-bold transition">${icon('download', 'w-3.5 h-3.5')}<span>دانلود</span></a>`;
 }
 
+function startTrackPlayback(track, src) {
+  AUDIO_ENGINE.pause();
+  ACTIVE_TRACK = track;
+  AUDIO_STATUS = 'loading';
+  AUDIO_ENGINE.src = src;
+  AUDIO_ENGINE.load();
+  updateMiniPlayerMeta();
+  syncAudioUI();
+
+  const playPromise = AUDIO_ENGINE.play();
+  if (playPromise && typeof playPromise.catch === 'function') {
+    playPromise.catch(err => {
+      if (err && err.name === 'AbortError') return;
+      AUDIO_STATUS = 'error';
+      syncAudioUI();
+      showToast('امکان پخش آنلاین این قطعه در این لحظه نبود؛ می‌توانید از دکمه دانلود استفاده کنید.', 'error');
+    });
+  }
+}
+
 function toggleTrackPlay(id) {
   const track = (SITE_DATA.music || []).find(x => String(x.id) === String(id));
   if (!track) return;
@@ -710,40 +732,34 @@ function toggleTrackPlay(id) {
   if (!src) return;
 
   if (ACTIVE_TRACK && String(ACTIVE_TRACK.id) === String(id)) {
+    if (AUDIO_STATUS === 'error') {
+      startTrackPlayback(track, src);
+      return;
+    }
     if (AUDIO_ENGINE.paused) {
-      AUDIO_ENGINE.play().catch(() => {});
+      AUDIO_STATUS = 'loading';
+      syncAudioUI();
+      const p = AUDIO_ENGINE.play();
+      if (p && typeof p.catch === 'function') {
+        p.catch(err => {
+          if (err && err.name === 'AbortError') return;
+          AUDIO_STATUS = 'error';
+          syncAudioUI();
+          showToast('خطا در ادامه پخش صوتی', 'error');
+        });
+      }
     } else {
       AUDIO_ENGINE.pause();
     }
     return;
   }
 
-  ACTIVE_TRACK = track;
-  AUDIO_ENGINE.src = src;
-  AUDIO_ENGINE.currentTime = 0;
-  AUDIO_ENGINE.play().then(() => {
-    if (!PLAY_COUNTED_TRACKS.has(String(id))) {
-      PLAY_COUNTED_TRACKS.add(String(id));
-      apiPost({ action: 'increment_music', id, field: 'plays' }).then(res => {
-        if (res.ok) {
-          track.plays = res.count;
-          const el = document.getElementById('plays-' + id);
-          if (el) el.textContent = toFaNum(res.count);
-        }
-      }).catch(() => {});
-    }
-  }).catch(() => {});
-  updateMiniPlayerMeta();
-  syncAudioUI();
+  startTrackPlayback(track, src);
 }
 
 function toggleMiniPlay() {
   if (!ACTIVE_TRACK) return;
-  if (AUDIO_ENGINE.paused) {
-    AUDIO_ENGINE.play().catch(() => {});
-  } else {
-    AUDIO_ENGINE.pause();
-  }
+  toggleTrackPlay(ACTIVE_TRACK.id);
 }
 
 function seekTrackAudio(id, pct) {
@@ -764,8 +780,10 @@ function jumpToActiveTrack() {
 
 function closeMiniPlayer() {
   AUDIO_ENGINE.pause();
-  AUDIO_ENGINE.src = '';
+  AUDIO_ENGINE.removeAttribute('src');
+  AUDIO_ENGINE.load();
   ACTIVE_TRACK = null;
+  AUDIO_STATUS = 'idle';
   const mini = document.getElementById('miniPlayer');
   if (mini) mini.classList.add('hidden');
   syncAudioUI();
@@ -791,17 +809,24 @@ function updateMiniPlayerMeta() {
 
 function syncAudioUI() {
   const activeId = ACTIVE_TRACK ? String(ACTIVE_TRACK.id) : null;
-  const isPlaying = activeId && !AUDIO_ENGINE.paused;
+  const isLoading = activeId && AUDIO_STATUS === 'loading';
+  const isPlaying = activeId && AUDIO_STATUS === 'playing' && !AUDIO_ENGINE.paused;
+  const isError = activeId && AUDIO_STATUS === 'error';
   const dur = AUDIO_ENGINE.duration || 0;
   const cur = AUDIO_ENGINE.currentTime || 0;
   const pct = dur > 0 ? Math.min(100, (cur / dur) * 100) : 0;
-  const timeStr = `${formatAudioTime(cur)} / ${dur > 0 ? formatAudioTime(dur) : '--:--'}`;
+  const timeStr = isLoading
+    ? 'در حال بارگذاری...'
+    : (isError ? 'خطا در اتصال' : `${formatAudioTime(cur)} / ${dur > 0 ? formatAudioTime(dur) : '--:--'}`);
 
-  // به‌روزرسانی دکمه و اسلایدر کارت فعال و غیرفعال‌ها
+  const activeBtnIcon = isLoading
+    ? icon('spinner', 'w-4 h-4 animate-spin')
+    : icon(isPlaying ? 'pause' : 'play', 'w-4 h-4');
+
   document.querySelectorAll('[data-card-play]').forEach(btn => {
     const tid = btn.dataset.cardPlay;
     const active = tid === activeId;
-    btn.innerHTML = icon(active && isPlaying ? 'pause' : 'play', 'w-4 h-4');
+    btn.innerHTML = active ? activeBtnIcon : icon('play', 'w-4 h-4');
     const seek = document.getElementById(`card-seek-${tid}`);
     const tEl = document.getElementById(`card-time-${tid}`);
     if (seek) {
@@ -809,14 +834,15 @@ function syncAudioUI() {
       seek.value = val;
       seek.style.background = `linear-gradient(to right, #10b981 ${val}%, rgba(16,185,129,0.2) ${val}%)`;
     }
-    if (tEl && active) tEl.textContent = timeStr;
+    if (tEl) {
+      tEl.textContent = active ? timeStr : '00:00 / --:--';
+    }
   });
 
-  // به‌روزرسانی مینی‌پلیر
   const miniBtn = document.getElementById('miniPlayBtn');
   const miniSeek = document.getElementById('miniSeek');
   const miniTime = document.getElementById('miniTime');
-  if (miniBtn) miniBtn.innerHTML = icon(isPlaying ? 'pause' : 'play', 'w-4 h-4');
+  if (miniBtn) miniBtn.innerHTML = activeId ? activeBtnIcon : icon('play', 'w-4 h-4');
   if (miniSeek) {
     miniSeek.value = pct;
     miniSeek.style.background = `linear-gradient(to right, #34d399 ${pct}%, rgba(255,255,255,0.18) ${pct}%)`;
@@ -824,12 +850,57 @@ function syncAudioUI() {
   if (miniTime) miniTime.textContent = timeStr;
 }
 
-AUDIO_ENGINE.addEventListener('play', syncAudioUI);
-AUDIO_ENGINE.addEventListener('pause', syncAudioUI);
+AUDIO_ENGINE.addEventListener('loadstart', () => {
+  if (ACTIVE_TRACK && AUDIO_STATUS !== 'error') {
+    AUDIO_STATUS = 'loading';
+    syncAudioUI();
+  }
+});
+AUDIO_ENGINE.addEventListener('waiting', () => {
+  if (ACTIVE_TRACK && !AUDIO_ENGINE.paused) {
+    AUDIO_STATUS = 'loading';
+    syncAudioUI();
+  }
+});
+AUDIO_ENGINE.addEventListener('playing', () => {
+  AUDIO_STATUS = 'playing';
+  if (ACTIVE_TRACK) {
+    const tid = String(ACTIVE_TRACK.id);
+    if (!PLAY_COUNTED_TRACKS.has(tid)) {
+      PLAY_COUNTED_TRACKS.add(tid);
+      apiPost({ action: 'increment_music', id: ACTIVE_TRACK.id, field: 'plays' }).then(res => {
+        if (res.ok) {
+          ACTIVE_TRACK.plays = res.count;
+          const el = document.getElementById('plays-' + tid);
+          if (el) el.textContent = toFaNum(res.count);
+        }
+      }).catch(() => {});
+    }
+  }
+  syncAudioUI();
+});
+AUDIO_ENGINE.addEventListener('canplay', () => {
+  if (ACTIVE_TRACK && !AUDIO_ENGINE.paused) {
+    AUDIO_STATUS = 'playing';
+    syncAudioUI();
+  }
+});
+AUDIO_ENGINE.addEventListener('pause', () => {
+  if (ACTIVE_TRACK && !AUDIO_ENGINE.ended && AUDIO_STATUS !== 'error') {
+    AUDIO_STATUS = 'paused';
+    syncAudioUI();
+  }
+});
 AUDIO_ENGINE.addEventListener('timeupdate', syncAudioUI);
 AUDIO_ENGINE.addEventListener('loadedmetadata', syncAudioUI);
+AUDIO_ENGINE.addEventListener('error', () => {
+  if (!ACTIVE_TRACK) return;
+  AUDIO_STATUS = 'error';
+  syncAudioUI();
+  showToast('فایل صوتی بارگذاری نشد؛ اتصال اینترنت را بررسی یا فایل را دانلود کنید.', 'error');
+});
 AUDIO_ENGINE.addEventListener('ended', () => {
-  AUDIO_ENGINE.currentTime = 0;
+  AUDIO_STATUS = 'paused';
   syncAudioUI();
 });
 
