@@ -46,7 +46,7 @@
         <!-- برند و پروفایل کوچک -->
         <div class="flex items-center justify-between gap-3">
           <div class="flex items-center gap-3 cursor-pointer group" onclick="switchTab('home')">
-            <img id="header_avatar" src="/profile.jpg" onerror="this.src='/avatar.png'" alt="{{ siteName }}" class="w-10 h-10 lg:w-11 lg:h-11 rounded-2xl object-cover ring-2 ring-emerald-400/60 group-hover:ring-emerald-300 shadow-md transition">
+            <img id="header_avatar" src="/profile.jpg" onerror="this.src='/avatar.png'" alt="{{ siteName }}" class="w-10 h-10 lg:w-11 lg:h-11 rounded-2xl object-cover object-top ring-2 ring-emerald-400/60 group-hover:ring-emerald-300 shadow-md transition">
             <div>
               <h1 class="font-extrabold text-sm lg:text-base leading-tight text-white">اسماعیل ربانی</h1>
               <p class="text-[11px] text-emerald-200/75 mt-0.5">وب‌سایت شخصی</p>
@@ -162,7 +162,7 @@
             <div class="relative z-10 flex flex-col md:flex-row items-center gap-6 md:gap-7">
               <div class="relative shrink-0">
                 <div class="absolute -inset-1.5 rounded-[26px] bg-gradient-to-tr from-emerald-400/40 to-teal-300/10 blur-sm"></div>
-                <img id="hero_avatar" src="/profile.jpg" onerror="this.src='/avatar.png'" alt="{{ siteName }}" class="relative w-24 h-24 md:w-32 md:h-32 rounded-[22px] object-cover ring-2 ring-emerald-300/50 shadow-xl">
+                <img id="hero_avatar" src="/profile.jpg" onerror="this.src='/avatar.png'" alt="{{ siteName }}" class="relative w-24 h-24 md:w-32 md:h-32 rounded-[22px] object-cover object-top ring-2 ring-emerald-300/50 shadow-xl">
               </div>
 
               <div class="text-center md:text-right flex-1">
@@ -546,6 +546,17 @@
         <button id="confirmCancelBtn" class="px-4 py-2 rounded-xl bg-[#F2F6F4] dark:bg-emerald-950 text-slate-700 dark:text-emerald-200 text-xs font-bold">انصراف</button>
         <button id="confirmOkBtn" class="px-4 py-2 rounded-xl bg-[#0D2B27] dark:bg-emerald-400 text-white dark:text-[#071917] text-xs font-extrabold">تایید</button>
       </div>
+    </div>
+  </div>
+
+  <!-- مودال نمایش تمام‌اندازه تصویر -->
+  <div id="imageLightboxModal" onclick="if (event.target === this) closeModal('imageLightboxModal')" class="fixed inset-0 z-50 hidden bg-black/85 backdrop-blur-sm flex items-center justify-center p-4">
+    <button onclick="closeModal('imageLightboxModal')" aria-label="بستن" class="fixed top-4 left-4 w-10 h-10 rounded-full bg-white/15 hover:bg-white/25 text-white flex items-center justify-center transition">
+      <svg width="20" height="20" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+    </button>
+    <div class="max-w-4xl w-full flex flex-col items-center gap-3 pointer-events-none">
+      <img id="lightboxImg" src="" alt="" class="max-w-full max-h-[82vh] object-contain rounded-2xl shadow-2xl pointer-events-auto">
+      <p id="lightboxCaption" class="text-white/90 text-xs sm:text-sm font-bold text-center"></p>
     </div>
   </div>
 

@@ -571,7 +571,10 @@ function renderHome() {
         </div>
         <div class="flex items-center gap-4">
           ${cover
-            ? `<img src="${escapeHtml(cover)}" alt="${escapeHtml(topTrack.title)}" class="w-20 h-20 rounded-2xl object-cover shadow-md shrink-0">`
+            ? `<div class="relative w-20 h-20 rounded-2xl bg-[#E9F0ED] dark:bg-[#071614] overflow-hidden shrink-0 shadow-md flex items-center justify-center p-1">
+                 <img src="${escapeHtml(cover)}" aria-hidden="true" class="absolute inset-0 w-full h-full object-cover blur-md scale-125 opacity-45">
+                 <img src="${escapeHtml(cover)}" alt="${escapeHtml(topTrack.title)}" class="relative z-10 max-w-full max-h-full object-contain rounded-xl">
+               </div>`
             : `<div class="w-20 h-20 rounded-2xl bg-emerald-50 dark:bg-emerald-950 flex items-center justify-center text-emerald-700 dark:text-emerald-300 shrink-0">${icon('music', 'w-7 h-7')}</div>`}
           <div class="min-w-0 flex-1">
             <h3 class="font-extrabold text-base text-[#0D2B27] dark:text-white truncate">${escapeHtml(topTrack.title)}</h3>
@@ -639,7 +642,7 @@ function renderHome() {
           </div>
           <div class="flex items-center gap-4">
             ${bCover
-              ? `<img src="${escapeHtml(bCover)}" alt="${escapeHtml(topBook.title)}" class="book-cover-3d w-16 h-24 object-cover rounded-r-sm rounded-l-lg shrink-0">`
+              ? `<img src="${escapeHtml(bCover)}" alt="${escapeHtml(topBook.title)}" class="book-cover-3d w-16 h-24 object-contain bg-[#F2F6F4] dark:bg-[#071614] rounded-r-sm rounded-l-lg shrink-0">`
               : `<div class="w-16 h-24 rounded-xl bg-emerald-50 dark:bg-emerald-950 flex items-center justify-center text-emerald-700 shrink-0">${icon('book', 'w-7 h-7')}</div>`}
             <div class="min-w-0">
               <h3 class="font-extrabold text-sm text-[#0D2B27] dark:text-white leading-6 line-clamp-2">${escapeHtml(topBook.title)}</h3>
@@ -1438,8 +1441,9 @@ function renderResumeGroup(containerId, items, type) {
           </div>
         </div>
         ${imgUrl ? `
-          <div class="mt-3 overflow-hidden rounded-2xl border border-[#DCE7E2] dark:border-emerald-900/60 bg-[#F2F6F4] dark:bg-[#071614]">
-            <img src="${escapeHtml(imgUrl)}" alt="${escapeHtml(item.role)}" loading="lazy" class="w-full max-h-72 object-cover">
+          <div onclick="openImageLightbox('${escapeHtml(imgUrl)}', '${escapeHtml(item.role || '')}')" title="برای مشاهده تمام‌اندازه کلیک کنید" class="relative mt-3 w-full aspect-[16/9] max-h-80 overflow-hidden rounded-2xl border border-[#DCE7E2] dark:border-emerald-900/60 bg-[#E9F0ED] dark:bg-[#071614] flex items-center justify-center p-3 cursor-zoom-in group">
+            <img src="${escapeHtml(imgUrl)}" aria-hidden="true" loading="lazy" class="absolute inset-0 w-full h-full object-cover blur-2xl scale-125 opacity-40">
+            <img src="${escapeHtml(imgUrl)}" alt="${escapeHtml(item.role)}" loading="lazy" class="relative z-10 max-w-full max-h-full object-contain rounded-xl shadow-md transition-transform duration-300 group-hover:scale-[1.02]">
           </div>
         ` : ''}
         ${item.description ? `<p class="text-sm text-slate-600 dark:text-slate-300 leading-7 whitespace-pre-line mt-3 pt-3 border-t border-[#EDF3F0] dark:border-emerald-900/50">${escapeHtml(toFaDigits(item.description))}</p>` : ''}
@@ -1590,7 +1594,7 @@ function renderMusic() {
           <div class="relative w-full aspect-square max-h-80 bg-[#E9F0ED] dark:bg-[#071614] overflow-hidden flex items-center justify-center p-4">
             ${coverUrl
               ? `<img src="${escapeHtml(coverUrl)}" aria-hidden="true" loading="lazy" class="absolute inset-0 w-full h-full object-cover blur-2xl scale-125 opacity-45">
-                 <img src="${escapeHtml(coverUrl)}" alt="${escapeHtml(m.title)}" loading="lazy" class="relative z-10 max-w-full max-h-full object-contain rounded-2xl shadow-lg">`
+                 <img src="${escapeHtml(coverUrl)}" alt="${escapeHtml(m.title)}" loading="lazy" onclick="openImageLightbox('${escapeHtml(coverUrl)}', '${escapeHtml(m.title || '')}')" class="relative z-10 max-w-full max-h-full object-contain rounded-2xl shadow-lg cursor-zoom-in">`
               : `<div class="w-full h-full bg-gradient-to-br from-emerald-900/15 to-teal-500/15 flex items-center justify-center text-emerald-700 dark:text-emerald-300">${icon('music', 'w-16 h-16 opacity-60')}</div>`}
             ${isAdmin() ? `<div class="absolute top-3 left-3 z-20 bg-white/90 dark:bg-[#0E2421]/90 backdrop-blur p-1.5 rounded-2xl shadow">${adminControlsHtml('music', m)}</div>` : ''}
           </div>
@@ -1773,7 +1777,7 @@ function renderBook() {
       <div id="post-book-${escapeHtml(b.id)}" class="bento-card bg-white dark:bg-[#0E2421] border border-[#DCE7E2] dark:border-emerald-900/60 ${isArchived(b) ? 'opacity-60 border-dashed' : ''} rounded-[26px] p-6 md:p-7 shadow-soft flex flex-col md:flex-row gap-7 items-center md:items-start">
         <div class="shrink-0 py-1">
           ${coverUrl
-            ? `<img src="${escapeHtml(coverUrl)}" alt="${escapeHtml(b.title)}" loading="lazy" class="book-cover-3d w-40 h-56 object-cover bg-[#F2F6F4] dark:bg-[#071614] rounded-r-md rounded-l-xl">`
+            ? `<img src="${escapeHtml(coverUrl)}" alt="${escapeHtml(b.title)}" loading="lazy" onclick="openImageLightbox('${escapeHtml(coverUrl)}', '${escapeHtml(b.title || '')}')" class="book-cover-3d w-40 h-56 object-contain bg-[#F2F6F4] dark:bg-[#071614] rounded-r-md rounded-l-xl cursor-zoom-in">`
             : `<div class="book-cover-3d w-40 h-56 bg-[#F2F6F4] dark:bg-[#071614] rounded-2xl flex items-center justify-center text-emerald-700 dark:text-emerald-300">${icon('book', 'w-12 h-12')}</div>`}
         </div>
         <div class="flex-1 space-y-3 w-full">
@@ -1850,8 +1854,29 @@ function openNoteModal(id) {
   document.getElementById('noteModal').classList.remove('hidden');
 }
 
+function openImageLightbox(rawUrl, caption = '') {
+  const url = safeUrl(rawUrl);
+  if (!url) return;
+  const modal = document.getElementById('imageLightboxModal');
+  const img = document.getElementById('lightboxImg');
+  const cap = document.getElementById('lightboxCaption');
+  if (!modal || !img) return;
+  img.src = url;
+  img.alt = caption || '';
+  if (cap) cap.textContent = caption || '';
+  modal.classList.remove('hidden');
+}
+
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') {
+    closeModal('imageLightboxModal');
+    closeModal('noteModal');
+  }
+});
+
 function closeModal(id) {
-  document.getElementById(id).classList.add('hidden');
+  const el = document.getElementById(id);
+  if (el) el.classList.add('hidden');
 }
 
 function handleLike(type, id, btn) {
