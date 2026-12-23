@@ -1416,8 +1416,11 @@ function renderResumeGroup(containerId, items, type) {
   };
 
   el.innerHTML = items.map(item => {
-    const st = styles[item.type || type] || styles.work;
+    const itemType = item.type || type;
+    const st = styles[itemType] || styles.work;
     const archCls = isArchived(item) ? 'opacity-60 border-dashed' : '';
+    const imgUrl = safeUrl(item.image_url);
+    const orgPrefix = itemType === 'project' && item.organization ? 'سفارش‌دهنده: ' : '';
     return `
       <div class="bento-card relative bg-white dark:bg-[#0E2421] border border-[#DCE7E2] dark:border-emerald-900/60 ${st.border} ${archCls} rounded-[24px] p-5 shadow-soft hover:shadow-md">
         <span class="absolute -right-[33px] top-6 w-4 h-4 rounded-full ${st.dot} ring-4 ring-[#F2F6F4] dark:ring-[#071614]"></span>
@@ -1426,7 +1429,7 @@ function renderResumeGroup(containerId, items, type) {
             <span class="w-9 h-9 rounded-xl ${st.iconBox} flex items-center justify-center shrink-0 mt-0.5">${icon(st.icon, 'w-4 h-4')}</span>
             <div>
               <h4 class="font-extrabold text-base md:text-lg text-[#0D2B27] dark:text-white leading-snug">${escapeHtml(item.role)}</h4>
-              <div class="text-sm text-slate-600 dark:text-emerald-100/80 font-medium mt-0.5">${escapeHtml(item.organization)}</div>
+              ${item.organization ? `<div class="text-sm text-slate-600 dark:text-emerald-100/80 font-medium mt-0.5">${orgPrefix}${escapeHtml(item.organization)}</div>` : ''}
             </div>
           </div>
           <div class="flex flex-wrap items-center gap-2">
@@ -1434,6 +1437,11 @@ function renderResumeGroup(containerId, items, type) {
             ${adminControlsHtml('resume', item)}
           </div>
         </div>
+        ${imgUrl ? `
+          <div class="mt-3 overflow-hidden rounded-2xl border border-[#DCE7E2] dark:border-emerald-900/60 bg-[#F2F6F4] dark:bg-[#071614]">
+            <img src="${escapeHtml(imgUrl)}" alt="${escapeHtml(item.role)}" loading="lazy" class="w-full max-h-72 object-cover">
+          </div>
+        ` : ''}
         ${item.description ? `<p class="text-sm text-slate-600 dark:text-slate-300 leading-7 whitespace-pre-line mt-3 pt-3 border-t border-[#EDF3F0] dark:border-emerald-900/50">${escapeHtml(toFaDigits(item.description))}</p>` : ''}
       </div>
     `;
@@ -2000,6 +2008,48 @@ function fileToBase64(file) {
   });
 }
 
+function updateResumeFormLabels(type) {
+  const roleLbl = document.getElementById('res_role_lbl');
+  const roleInp = document.getElementById('res_role_inp');
+  const orgLbl = document.getElementById('res_org_lbl');
+  const orgInp = document.getElementById('res_org_inp');
+  const descLbl = document.getElementById('res_desc_lbl');
+  const imgWrap = document.getElementById('res_image_wrap');
+  if (!roleLbl || !orgLbl) return;
+
+  if (type === 'project') {
+    roleLbl.textContent = 'عنوان پروژه';
+    if (roleInp) roleInp.placeholder = 'مثلاً: طراحی سامانه پایش مصوبات';
+    orgLbl.textContent = 'سفارش‌دهنده';
+    if (orgInp) {
+      orgInp.placeholder = 'مثلاً: معاونت علمی یا نام کارفرما (اختیاری)';
+      orgInp.required = false;
+    }
+    if (descLbl) descLbl.textContent = 'شرح پروژه و دستاوردها';
+    if (imgWrap) imgWrap.classList.remove('hidden');
+  } else if (type === 'edu') {
+    roleLbl.textContent = 'مقطع و رشته تحصیلی';
+    if (roleInp) roleInp.placeholder = 'مثلاً: کارشناسی ارشد مهندسی هوافضا';
+    orgLbl.textContent = 'نام دانشگاه / موسسه';
+    if (orgInp) {
+      orgInp.placeholder = 'مثلاً: دانشگاه تهران';
+      orgInp.required = true;
+    }
+    if (descLbl) descLbl.textContent = 'توضیحات و دستاوردها';
+    if (imgWrap) imgWrap.classList.add('hidden');
+  } else {
+    roleLbl.textContent = 'سمت / عنوان شغلی';
+    if (roleInp) roleInp.placeholder = 'مثلاً: کارشناس ارشد حوزه ریاست';
+    orgLbl.textContent = 'نام سازمان / شرکت';
+    if (orgInp) {
+      orgInp.placeholder = 'مثلاً: معاونت علمی، فناوری و اقتصاد دانش‌بنیان';
+      orgInp.required = true;
+    }
+    if (descLbl) descLbl.textContent = 'شرح وظایف و دستاوردها';
+    if (imgWrap) imgWrap.classList.add('hidden');
+  }
+}
+
 function renderAdminFields(sec, item = null) {
   const c = document.getElementById('adm_fields');
   const isEdit = !!item;
@@ -2035,11 +2085,16 @@ function renderAdminFields(sec, item = null) {
   } else if (sec === 'resume') {
     const curType = (item && item.type) ? item.type : 'work';
     c.innerHTML =
-      lbl('سمت / عنوان شغلی یا تحصیلی', inp('role', 'مثلاً: کارشناس ارشد حوزه ریاست')) +
-      lbl('نام سازمان / دانشگاه', inp('organization', 'مثلاً: معاونت علمی، فناوری و اقتصاد دانش‌بنیان')) +
+      lbl('نوع سابقه', `<select name="type" onchange="updateResumeFormLabels(this.value)" class="w-full px-3.5 py-2.5 rounded-2xl bg-[#F2F6F4] dark:bg-[#071614] border border-[#DCE7E2] dark:border-emerald-900"><option value="work" ${curType==='work'?'selected':''}>سابقه اجرایی</option><option value="edu" ${curType==='edu'?'selected':''}>تحصیلات</option><option value="project" ${curType==='project'?'selected':''}>پروژه</option></select>`) +
+      `<div><label id="res_role_lbl" class="block text-xs font-bold mb-1 text-slate-600 dark:text-emerald-200/80">سمت / عنوان شغلی</label><input id="res_role_inp" name="role" value="${val('role')}" required placeholder="مثلاً: کارشناس ارشد حوزه ریاست" class="w-full px-3.5 py-2.5 rounded-2xl bg-[#F2F6F4] dark:bg-[#071614] border border-[#DCE7E2] dark:border-emerald-900"></div>` +
+      `<div><label id="res_org_lbl" class="block text-xs font-bold mb-1 text-slate-600 dark:text-emerald-200/80">نام سازمان / شرکت</label><input id="res_org_inp" name="organization" value="${val('organization')}" required placeholder="مثلاً: معاونت علمی، فناوری و اقتصاد دانش‌بنیان" class="w-full px-3.5 py-2.5 rounded-2xl bg-[#F2F6F4] dark:bg-[#071614] border border-[#DCE7E2] dark:border-emerald-900"></div>` +
       lbl('بازه زمانی', inp('period', 'مثلاً: ۱۴۰۲ تاکنون', false)) +
-      lbl('نوع سابقه', `<select name="type" class="w-full px-3.5 py-2.5 rounded-2xl bg-[#F2F6F4] dark:bg-[#071614] border border-[#DCE7E2] dark:border-emerald-900"><option value="work" ${curType==='work'?'selected':''}>سابقه اجرایی</option><option value="edu" ${curType==='edu'?'selected':''}>تحصیلات</option><option value="project" ${curType==='project'?'selected':''}>پروژه</option></select>`) +
-      lbl('شرح وظایف و دستاوردها', txt('description', 'توضیحات...', 4, false));
+      `<div id="res_image_wrap" class="space-y-3 ${curType==='project'?'':'hidden'}">` +
+        lbl(isEdit ? 'آپلود تصویر جدید پروژه (اختیاری)' : 'آپلود تصویر پروژه (اختیاری)', fileInp('image_file', 'image/*', false)) +
+        lbl('یا لینک تصویر پروژه (اختیاری)', inp('image_url', 'https://... یا /uploads/...', false)) +
+      `</div>` +
+      `<div><label id="res_desc_lbl" class="block text-xs font-bold mb-1 text-slate-600 dark:text-emerald-200/80">شرح وظایف و دستاوردها</label><textarea id="res_desc_inp" name="description" rows="4" placeholder="توضیحات..." class="w-full px-3.5 py-2.5 rounded-2xl bg-[#F2F6F4] dark:bg-[#071614] border border-[#DCE7E2] dark:border-emerald-900">${val('description')}</textarea></div>`;
+    updateResumeFormLabels(curType);
   } else if (sec === 'book') {
     c.innerHTML =
       lbl('نام کتاب', inp('title', 'عنوان کتاب...')) +
