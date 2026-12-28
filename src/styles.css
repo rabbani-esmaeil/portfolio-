@@ -135,3 +135,130 @@ input[type="range"].audio-range::-moz-range-thumb {
   -ms-overflow-style: none;
   scrollbar-width: none;
 }
+
+/* ===== جهت هنری: هنری و شاعرانه (کاغذ، سبز جنگلی، طلایی ملایم) ===== */
+:root {
+  --gold: #c9a227;
+  --gold-soft: rgba(201, 162, 39, 0.45);
+  --paper: #f7f1e3;
+}
+
+.paper-bg {
+  background:
+    radial-gradient(circle at 88% -6%, rgba(201, 162, 39, 0.16), transparent 42%),
+    radial-gradient(circle at -8% 30%, rgba(20, 68, 61, 0.10), transparent 45%),
+    linear-gradient(165deg, #f8f2e4 0%, #f3ecd9 55%, #ede2c8 100%);
+  background-attachment: fixed;
+}
+
+.dark .paper-bg,
+html.dark body.paper-bg {
+  background:
+    radial-gradient(circle at 88% -6%, rgba(201, 162, 39, 0.10), transparent 42%),
+    linear-gradient(165deg, #071614 0%, #0a1f1b 60%, #071917 100%);
+  background-attachment: fixed;
+}
+
+/* قاب طلایی ظریف دور هیرو، مثل جلد کتاب */
+.hero-frame::after {
+  content: "";
+  position: absolute;
+  inset: 10px;
+  border: 1px solid var(--gold-soft);
+  border-radius: 20px;
+  pointer-events: none;
+  z-index: 5;
+}
+
+#hero_avatar {
+  border: 2px solid var(--gold-soft);
+  box-shadow: 0 18px 38px -14px rgba(0, 0, 0, 0.55);
+}
+
+#hero_name {
+  font-size: clamp(1.9rem, 4.5vw, 2.6rem);
+  line-height: 1.5;
+}
+
+.sidebar-frame {
+  box-shadow: inset 0 0 0 1px rgba(216, 183, 90, 0.22), 0 20px 45px -16px rgba(13, 43, 39, 0.35);
+}
+
+#header_avatar {
+  border: 1.5px solid var(--gold-soft);
+}
+
+/* کارت‌ها: کاغذ گرم و سایه نرم */
+.bento-card {
+  background-image: linear-gradient(160deg, rgba(255, 253, 246, 0.9), rgba(250, 244, 228, 0.65));
+}
+
+.dark .bento-card {
+  background-image: linear-gradient(160deg, rgba(201, 162, 39, 0.05), rgba(255, 255, 255, 0.01));
+}
+
+.bento-card:hover {
+  border-color: var(--gold-soft);
+  box-shadow: 0 18px 38px -18px rgba(122, 94, 20, 0.35);
+}
+
+/* کارت شعر: کاغذ و حاشیه طلایی */
+.poem-paper {
+  background-image:
+    radial-gradient(circle at top left, rgba(201, 162, 39, 0.10), transparent 55%),
+    linear-gradient(165deg, rgba(255, 252, 242, 0.95), rgba(247, 240, 222, 0.8));
+  border-right: 3px solid var(--gold);
+}
+
+.dark .poem-paper {
+  background-image: radial-gradient(circle at top left, rgba(201, 162, 39, 0.08), transparent 55%);
+}
+
+.poem-text {
+  font-size: 1.02rem;
+}
+
+/* پخش‌کننده: طلایی */
+#miniPlayer {
+  border-color: var(--gold-soft);
+  box-shadow: 0 22px 44px -16px rgba(13, 43, 39, 0.55);
+}
+
+#miniPlayBtn {
+  background: linear-gradient(145deg, #e3c566, var(--gold));
+  color: #0d2b27;
+}
+
+#miniPlayBtn:hover {
+  background: linear-gradient(145deg, #ecd084, #d8b75a);
+}
+
+#miniCover {
+  border: 1.5px solid var(--gold-soft);
+}
+
+input[type="range"].audio-range::-webkit-slider-thumb {
+  background: var(--gold);
+}
+
+input[type="range"].audio-range::-moz-range-thumb {
+  background: var(--gold);
+}
+
+/* ظاهرشدن نرم کارت‌ها */
+@keyframes cardRise {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.tab-section.active .bento-card {
+  animation: cardRise 0.55s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.tab-section.active .bento-card:nth-child(2) { animation-delay: 0.05s; }
+.tab-section.active .bento-card:nth-child(3) { animation-delay: 0.10s; }
+.tab-section.active .bento-card:nth-child(4) { animation-delay: 0.15s; }
+
+@media (prefers-reduced-motion: reduce) {
+  .tab-section.active .bento-card { animation: none; }
+}
