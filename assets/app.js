@@ -1,5 +1,10 @@
 const API_URL = "https://script.google.com/macros/s/AKfycbymm-pXFjkeSM4dLrL9VOTdf8ii4b2J7py4qZY_A9RA1AG1usrYVms5v6rlyMGmxL9OZQ/exec";
-const CACHE_KEY = "esi_site_cache_v1";
+const CACHE_KEY = "esi_site_cache_v2";
+const LEGACY_CACHE_KEY = "esi_site_cache_v1";
+const PUBLIC_CACHE_VERSION = 2;
+const PUBLIC_CACHE_TTL_MS = 6 * 60 * 60 * 1000;
+const CHART_JS_URL = "https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js";
+let chartJsPromise = null;
 
 let SITE_DATA = {
   resume: [], music: [], poems: [], videos: [], notes: [], book: [], contacts: [],
@@ -313,12 +318,23 @@ function formatMusicDescription(desc) {
   }).join('')}</div>`;
 }
 
+async function fetchWithTimeout(url, options = {}, timeoutMs = 10000) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    return await fetch(url, { ...options, signal: controller.signal });
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 async function apiPost(payload) {
-  const res = await fetch(API_URL, {
+  const isUpload = payload && (payload.action === 'admin_add_item' || payload.action === 'admin_edit_item');
+  const res = await fetchWithTimeout(API_URL, {
     method: 'POST',
     headers: { 'Content-Type': 'text/plain;charset=utf-8' },
     body: JSON.stringify(payload)
-  });
+  }, isUpload ? 120000 : 20000);
   return res.json();
 }
 
@@ -421,36 +437,62 @@ function handleDeepLink() {
   }, 250);
 }
 
+function pickPublicData(data) {
+  const source = data && typeof data === 'object' ? data : {};
+  return {
+    resume: Array.isArray(source.resume) ? source.resume : [],
+    music: Array.isArray(source.music) ? source.music : [],
+    poems: Array.isArray(source.poems) ? source.poems : [],
+    notes: Array.isArray(source.notes) ? source.notes : [],
+    book: Array.isArray(source.book) ? source.book : [],
+    videos: Array.isArray(source.videos) ? source.videos : [],
+    contacts: Array.isArray(source.contacts) ? source.contacts : [],
+    comments: Array.isArray(source.comments) ? source.comments : [],
+    stats: Array.isArray(source.stats) ? source.stats : [],
+    profile: source.profile && typeof source.profile === 'object' && !Array.isArray(source.profile)
+      ? source.profile
+      : {}
+  };
+}
+
+function hasPublicContent(data) {
+  return !!(data && (data.resume?.length || data.music?.length || data.profile?.name));
+}
+
 function savePublicCache(data) {
   try {
-    const publicSnapshot = {
-      resume: data.resume || [],
-      music: data.music || [],
-      poems: data.poems || [],
-      notes: data.notes || [],
-      book: data.book || [],
-      videos: data.videos || [],
-      contacts: data.contacts || [],
-      comments: data.comments || [],
-      stats: data.stats || [],
-      profile: data.profile || {}
-    };
-    localStorage.setItem(CACHE_KEY, JSON.stringify(publicSnapshot));
+    localStorage.removeItem(LEGACY_CACHE_KEY);
+    localStorage.setItem(CACHE_KEY, JSON.stringify({
+      version: PUBLIC_CACHE_VERSION,
+      savedAt: Date.now(),
+      data: pickPublicData(data)
+    }));
   } catch (e) { /* ignore quota */ }
 }
 
-function hydrateInitialData() {
-  let initial = null;
+function readPublicCache() {
   try {
+    localStorage.removeItem(LEGACY_CACHE_KEY);
     const cached = localStorage.getItem(CACHE_KEY);
-    if (cached) initial = JSON.parse(cached);
-  } catch (e) { /* ignore */ }
-
-  if (!initial && window.__INITIAL_SITE_DATA__) {
-    initial = window.__INITIAL_SITE_DATA__;
+    if (!cached) return null;
+    const parsed = JSON.parse(cached);
+    const age = Date.now() - Number(parsed?.savedAt || 0);
+    if (parsed?.version !== PUBLIC_CACHE_VERSION || age < 0 || age > PUBLIC_CACHE_TTL_MS) {
+      localStorage.removeItem(CACHE_KEY);
+      return null;
+    }
+    return pickPublicData(parsed.data);
+  } catch (e) {
+    try { localStorage.removeItem(CACHE_KEY); } catch (_) { /* ignore */ }
+    return null;
   }
+}
 
-  if (initial && (initial.resume?.length || initial.music?.length || initial.profile?.name)) {
+function hydrateInitialData() {
+  const buildSnapshot = pickPublicData(window.__INITIAL_SITE_DATA__);
+  const initial = hasPublicContent(buildSnapshot) ? buildSnapshot : readPublicCache();
+
+  if (hasPublicContent(initial)) {
     SITE_DATA = { ...SITE_DATA, ...initial };
     renderAll();
     handleDeepLink();
@@ -473,16 +515,16 @@ async function loadSiteData() {
     if (isAdmin()) {
       json = await adminPost({ action: 'admin_get_data' });
       if (json && json.unauthorized) {
-        const res = await fetch(API_URL);
+        const res = await fetchWithTimeout(API_URL, {}, 10000);
         json = await res.json();
       }
     } else {
-      const res = await fetch(API_URL);
+      const res = await fetchWithTimeout(API_URL, {}, 10000);
       json = await res.json();
     }
 
     if (json && json.ok && json.data) {
-      SITE_DATA = json.data;
+      SITE_DATA = isAdmin() ? json.data : { ...SITE_DATA, ...pickPublicData(json.data) };
       if (!isAdmin()) savePublicCache(json.data);
       renderAll();
       handleDeepLink();
@@ -992,8 +1034,23 @@ function renderDashboard() {
   renderDashboardComments();
 }
 
-function renderDashboardCharts() {
-  if (typeof Chart === 'undefined') return;
+function loadChartJs() {
+  if (typeof Chart !== 'undefined') return Promise.resolve(true);
+  if (!chartJsPromise) {
+    chartJsPromise = new Promise(resolve => {
+      const script = document.createElement('script');
+      script.src = CHART_JS_URL;
+      script.async = true;
+      script.onload = () => resolve(typeof Chart !== 'undefined');
+      script.onerror = () => { chartJsPromise = null; resolve(false); };
+      document.head.appendChild(script);
+    });
+  }
+  return chartJsPromise;
+}
+
+async function renderDashboardCharts() {
+  if (!(await loadChartJs())) return;
   const isDark = document.documentElement.classList.contains('dark');
   const textColor = isDark ? '#a7f3d0' : '#475569';
   const gridColor = isDark ? 'rgba(52,211,153,0.1)' : 'rgba(13,43,39,0.08)';

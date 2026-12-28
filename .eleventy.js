@@ -5,6 +5,8 @@ module.exports = function (eleventyConfig) {
   eleventyConfig.addPassthroughCopy("profile.jpg");
   eleventyConfig.addPassthroughCopy("avatar.png");
   eleventyConfig.addPassthroughCopy("CNAME");
+  eleventyConfig.addPassthroughCopy("robots.txt");
+  eleventyConfig.addPassthroughCopy("sitemap.xml");
 
   eleventyConfig.addFilter("safeJson", function (value) {
     return JSON.stringify(value || {}).replace(/</g, "\\u003c").replace(/>/g, "\\u003e");
