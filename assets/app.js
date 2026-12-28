@@ -701,7 +701,7 @@ function renderHome() {
             <span class="text-xs font-medium text-slate-600 dark:text-emerald-100/80">${escapeHtml(topRole.organization)}</span>
             ${topRole.period ? `<span class="text-[11px] px-2.5 py-0.5 rounded-full bg-[#F2F6F4] dark:bg-emerald-950 text-emerald-800 dark:text-emerald-300 font-bold">${escapeHtml(toFaDigits(topRole.period))}</span>` : ''}
           </div>
-          ${topRole.description ? `<p class="text-xs text-slate-600 dark:text-slate-300 line-clamp-2 leading-6 mt-2.5">${escapeHtml(toFaDigits(topRole.description))}</p>` : ''}
+          ${topRole.description ? `<p class="text-xs text-slate-600 dark:text-slate-300 line-clamp-2 leading-6 mt-2.5">${escapeHtml(toFaDigits(topRole.description)).replace(/^\*\s?/gm, '• ')}</p>` : ''}
         </div>
       </div>
     `);
@@ -896,7 +896,7 @@ function syncAudioUI() {
   const pct = dur > 0 ? Math.min(100, (cur / dur) * 100) : 0;
   const timeStr = isLoading
     ? 'در حال بارگذاری...'
-    : (isError ? 'خطا در اتصال' : `${formatAudioTime(cur)} / ${dur > 0 ? formatAudioTime(dur) : '--:--'}`);
+    : (isError ? 'خطا در اتصال' : `${formatAudioTime(cur)} / ${dur > 0 ? formatAudioTime(dur) : '00:00'}`);
 
   const activeBtnIcon = isLoading
     ? icon('spinner', 'w-4 h-4 animate-spin')
@@ -914,7 +914,7 @@ function syncAudioUI() {
       seek.style.background = `linear-gradient(to right, #10b981 ${val}%, rgba(16,185,129,0.2) ${val}%)`;
     }
     if (tEl) {
-      tEl.textContent = active ? timeStr : '00:00 / --:--';
+      tEl.textContent = active ? timeStr : '00:00';
     }
   });
 
@@ -1537,7 +1537,7 @@ function renderResumeGroup(containerId, items, type) {
             <img src="${escapeHtml(imgUrl)}" alt="${escapeHtml(item.role)}" loading="lazy" class="relative z-10 max-w-full max-h-full object-contain rounded-xl shadow-md transition-transform duration-300 group-hover:scale-[1.02]">
           </div>
         ` : ''}
-        ${item.description ? `<p class="text-sm text-slate-600 dark:text-slate-300 leading-7 whitespace-pre-line mt-3 pt-3 border-t border-[#EDF3F0] dark:border-emerald-900/50">${escapeHtml(toFaDigits(item.description))}</p>` : ''}
+        ${item.description ? `<p class="text-sm text-slate-600 dark:text-slate-300 leading-7 whitespace-pre-line mt-3 pt-3 border-t border-[#EDF3F0] dark:border-emerald-900/50">${escapeHtml(toFaDigits(item.description)).replace(/^\*\s?/gm, '• ')}</p>` : ''}
       </div>
     `;
   }).join('');
@@ -1615,7 +1615,7 @@ function getAudioPlayerHtml(m) {
         <input id="card-seek-${escId}" type="range" min="0" max="100" value="0" step="0.1" dir="ltr" oninput="seekTrackAudio('${escId}', this.value)" class="audio-range w-full bg-emerald-500/20 rounded-full h-1.5">
         <div class="flex items-center justify-between text-[11px] text-slate-500 dark:text-emerald-200/70 mt-1 tabular-nums">
           <span>فایل صوتی MP3</span>
-          <span id="card-time-${escId}" dir="ltr">00:00 / --:--</span>
+          <span id="card-time-${escId}" dir="ltr">00:00</span>
         </div>
       </div>
     </div>

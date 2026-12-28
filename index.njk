@@ -433,43 +433,10 @@
 
       </main>
 
-      <!-- محتوای قابل ایندکس برای موتورهای جستجو -->
-      <section class="sr-only" aria-label="خلاصه محتوای سایت برای موتورهای جستجو">
-        <h2>سوابق و تحصیلات {{ siteName }}</h2>
-        <ul>
-          {% for r in siteData.resume %}
-            <li>{{ r.role }} - {{ r.organization }} ({{ r.period }})</li>
-          {% endfor %}
-        </ul>
-        <h2>قطعات موسیقی</h2>
-        <ul>
-          {% for m in siteData.music %}
-            <li>{{ m.title }} - {{ m.description }}</li>
-          {% endfor %}
-        </ul>
-        <h2>اشعار</h2>
-        <ul>
-          {% for p in siteData.poems %}
-            <li>{{ p.title }}</li>
-          {% endfor %}
-        </ul>
-        <h2>یادداشت‌ها</h2>
-        <ul>
-          {% for n in siteData.notes %}
-            <li>{{ n.title }}: {{ n.summary }}</li>
-          {% endfor %}
-        </ul>
-        <h2>کتاب و ترجمه</h2>
-        <ul>
-          {% for b in siteData.book %}
-            <li>{{ b.title }} - {{ b.publisher }}</li>
-          {% endfor %}
-        </ul>
-      </section>
 
       <!-- فوتر -->
       <footer class="mt-8 py-4 text-center text-xs text-slate-500 dark:text-emerald-200/50">
-        © اسماعیل ربانی — تمامی حقوق محفوظ است | <span id="viewsCount">...</span> بازدید
+        © اسماعیل ربانی — تمامی حقوق محفوظ است
       </footer>
     </div>
   </div>
