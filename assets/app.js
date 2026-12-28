@@ -647,9 +647,9 @@ function renderHome() {
         </div>
         <div class="flex items-center gap-4">
           ${cover
-            ? `<div class="relative w-20 h-20 rounded-2xl bg-[#E9F0ED] dark:bg-[#071614] overflow-hidden shrink-0 shadow-md flex items-center justify-center p-1">
+            ? `<div class="relative w-24 h-24 md:w-28 md:h-28 rounded-2xl bg-[#E9F0ED] dark:bg-[#071614] overflow-hidden shrink-0 shadow-md flex items-center justify-center p-1">
                  <img src="${escapeHtml(cover)}" aria-hidden="true" class="absolute inset-0 w-full h-full object-cover blur-md scale-125 opacity-45">
-                 <img src="${escapeHtml(cover)}" alt="${escapeHtml(topTrack.title)}" class="relative z-10 max-w-full max-h-full object-contain rounded-xl">
+                 <img src="${escapeHtml(cover)}" alt="${escapeHtml(topTrack.title)}" data-cover-for="${tid}" class="cover-spin relative z-10 w-full h-full object-cover rounded-xl">
                </div>`
             : `<div class="w-20 h-20 rounded-2xl bg-emerald-50 dark:bg-emerald-950 flex items-center justify-center text-emerald-700 dark:text-emerald-300 shrink-0">${icon('music', 'w-7 h-7')}</div>`}
           <div class="min-w-0 flex-1">
@@ -741,6 +741,19 @@ function renderHome() {
         </div>
       `);
     }
+  }
+
+  if (topBook && topPoem) {
+    blocks.push(`
+      <div class="lg:col-span-12 bento-card poem-paper bg-white dark:bg-[#0E2421] border border-[#DCE7E2] dark:border-emerald-900/60 rounded-[26px] p-6 md:p-8 shadow-soft">
+        <div class="flex items-center justify-between gap-2 mb-3">
+          <span class="inline-flex items-center gap-1.5 text-xs font-extrabold text-emerald-700 dark:text-emerald-400">${icon('feather', 'w-4 h-4')}<span>برگزیده شعر</span></span>
+          <button onclick="switchTab('art'); switchArtSubTab('poems')" class="text-xs font-bold text-slate-500 hover:text-[#0D2B27] dark:text-emerald-200/70 dark:hover:text-emerald-300">همه اشعار ←</button>
+        </div>
+        <h3 class="font-extrabold text-lg text-[#0D2B27] dark:text-white text-center mb-2">${escapeHtml(topPoem.title)}</h3>
+        <p class="poem-text text-sm md:text-[15px] text-slate-700 dark:text-slate-200 text-center line-clamp-4 max-w-2xl mx-auto">${escapeHtml(topPoem.content)}</p>
+      </div>
+    `);
   }
 
   showcaseEl.innerHTML = blocks.join('');
@@ -911,7 +924,7 @@ function syncAudioUI() {
     if (seek) {
       const val = active ? pct : 0;
       seek.value = val;
-      seek.style.background = `linear-gradient(to right, #10b981 ${val}%, rgba(16,185,129,0.2) ${val}%)`;
+      seek.style.background = `linear-gradient(to right, #c9a227 ${val}%, rgba(201,162,39,0.22) ${val}%)`;
     }
     if (tEl) {
       tEl.textContent = active ? timeStr : '00:00';
@@ -924,9 +937,15 @@ function syncAudioUI() {
   if (miniBtn) miniBtn.innerHTML = activeId ? activeBtnIcon : icon('play', 'w-4 h-4');
   if (miniSeek) {
     miniSeek.value = pct;
-    miniSeek.style.background = `linear-gradient(to right, #34d399 ${pct}%, rgba(255,255,255,0.18) ${pct}%)`;
+    miniSeek.style.background = `linear-gradient(to right, #d8b75a ${pct}%, rgba(255,255,255,0.18) ${pct}%)`;
   }
   if (miniTime) miniTime.textContent = timeStr;
+
+  document.querySelectorAll('[data-cover-for]').forEach(img => {
+    img.classList.toggle('is-playing-cover', !!isPlaying && img.dataset.coverFor === activeId);
+  });
+  const miniCover = document.getElementById('miniCover');
+  if (miniCover) miniCover.classList.toggle('is-playing-cover', !!isPlaying);
 }
 
 AUDIO_ENGINE.addEventListener('loadstart', () => {
@@ -1682,10 +1701,10 @@ function renderMusic() {
     return `
       <div id="post-music-${escapeHtml(m.id)}" class="bento-card bg-white dark:bg-[#0E2421] border border-[#DCE7E2] dark:border-emerald-900/60 ${archCls} rounded-[26px] overflow-hidden shadow-soft hover:shadow-md flex flex-col justify-between">
         <div>
-          <div class="relative w-full aspect-square max-h-80 bg-[#E9F0ED] dark:bg-[#071614] overflow-hidden flex items-center justify-center p-4">
+          <div class="relative w-full aspect-square max-h-96 bg-[#E9F0ED] dark:bg-[#071614] overflow-hidden flex items-center justify-center">
             ${coverUrl
               ? `<img src="${escapeHtml(coverUrl)}" aria-hidden="true" loading="lazy" class="absolute inset-0 w-full h-full object-cover blur-2xl scale-125 opacity-45">
-                 <img src="${escapeHtml(coverUrl)}" alt="${escapeHtml(m.title)}" loading="lazy" onclick="openImageLightbox('${escapeHtml(coverUrl)}', '${escapeHtml(m.title || '')}')" class="relative z-10 max-w-full max-h-full object-contain rounded-2xl shadow-lg cursor-zoom-in">`
+                 <img src="${escapeHtml(coverUrl)}" alt="${escapeHtml(m.title)}" loading="lazy" onclick="openImageLightbox('${escapeHtml(coverUrl)}', '${escapeHtml(m.title || '')}')" data-cover-for="${escapeHtml(m.id)}" class="cover-spin relative z-10 w-full h-full object-cover cursor-zoom-in">`
               : `<div class="w-full h-full bg-gradient-to-br from-emerald-900/15 to-teal-500/15 flex items-center justify-center text-emerald-700 dark:text-emerald-300">${icon('music', 'w-16 h-16 opacity-60')}</div>`}
             ${isAdmin() ? `<div class="absolute top-3 left-3 z-20 bg-white/90 dark:bg-[#0E2421]/90 backdrop-blur p-1.5 rounded-2xl shadow">${adminControlsHtml('music', m)}</div>` : ''}
           </div>
