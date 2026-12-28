@@ -649,7 +649,7 @@ function renderHome() {
           ${cover
             ? `<div class="relative w-24 h-24 md:w-28 md:h-28 rounded-2xl bg-[#E9F0ED] dark:bg-[#071614] overflow-hidden shrink-0 shadow-md flex items-center justify-center p-1">
                  <img src="${escapeHtml(cover)}" aria-hidden="true" class="absolute inset-0 w-full h-full object-cover blur-md scale-125 opacity-45">
-                 <img src="${escapeHtml(cover)}" alt="${escapeHtml(topTrack.title)}" data-cover-for="${tid}" class="cover-spin relative z-10 w-full h-full object-cover rounded-xl">
+                 <img src="${escapeHtml(cover)}" alt="${escapeHtml(topTrack.title)}" data-cover-for="${tid}" class="cover-spin relative z-10 w-full h-full object-contain rounded-xl">
                </div>`
             : `<div class="w-20 h-20 rounded-2xl bg-emerald-50 dark:bg-emerald-950 flex items-center justify-center text-emerald-700 dark:text-emerald-300 shrink-0">${icon('music', 'w-7 h-7')}</div>`}
           <div class="min-w-0 flex-1">
@@ -1704,7 +1704,7 @@ function renderMusic() {
           <div class="relative w-full aspect-square max-h-96 bg-[#E9F0ED] dark:bg-[#071614] overflow-hidden flex items-center justify-center">
             ${coverUrl
               ? `<img src="${escapeHtml(coverUrl)}" aria-hidden="true" loading="lazy" class="absolute inset-0 w-full h-full object-cover blur-2xl scale-125 opacity-45">
-                 <img src="${escapeHtml(coverUrl)}" alt="${escapeHtml(m.title)}" loading="lazy" onclick="openImageLightbox('${escapeHtml(coverUrl)}', '${escapeHtml(m.title || '')}')" data-cover-for="${escapeHtml(m.id)}" class="cover-spin relative z-10 w-full h-full object-cover cursor-zoom-in">`
+                 <img src="${escapeHtml(coverUrl)}" alt="${escapeHtml(m.title)}" loading="lazy" onclick="openImageLightbox('${escapeHtml(coverUrl)}', '${escapeHtml(m.title || '')}')" data-cover-for="${escapeHtml(m.id)}" class="cover-spin relative z-10 w-full h-full object-contain cursor-zoom-in">`
               : `<div class="w-full h-full bg-gradient-to-br from-emerald-900/15 to-teal-500/15 flex items-center justify-center text-emerald-700 dark:text-emerald-300">${icon('music', 'w-16 h-16 opacity-60')}</div>`}
             ${isAdmin() ? `<div class="absolute top-3 left-3 z-20 bg-white/90 dark:bg-[#0E2421]/90 backdrop-blur p-1.5 rounded-2xl shadow">${adminControlsHtml('music', m)}</div>` : ''}
           </div>
