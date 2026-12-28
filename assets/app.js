@@ -437,9 +437,43 @@ function handleDeepLink() {
   }, 250);
 }
 
+// Images mirrored at build time (see _data/siteData.js) so the homepage
+// does not depend on Google image hosting, which is slow or unreachable on
+// some networks. Only the listed Drive file ids are rewritten; new uploads
+// keep their Drive URL until their id is added here and the site rebuilds.
+const LOCAL_IMAGE_IDS = new Set([
+  '19ClMDymTPxqgfqs6mqCyjYlEW8meqoo6',
+  '1MQd18lm_-1V89Rf895wkgHPS1kakHn3o',
+  '1Ul9SVWpLFZwcVycJ7SYe8BQb8zZljkb_',
+  '1cLi5KV8V0HuoRJTxFCg_0MS0WvmPrnc4',
+  '1pbOmHCqfF862PlUrUmCXYGzN_F8LKGY4',
+  '1rtXYFMrKpsR1DLODrecaC7jfNI_q0ITX',
+  '1ryG29eLD_kR0w7-WZosDw2_U8mVtGzSO',
+  '1tFdOF-VGr6qW9J0nM9UhjAej7tUr5Akv',
+  '1vGLzR2LOyZmNYWxcxrYbmzw5lGfpzmKH',
+  '1vqth7KzxFS-DUrAPqRI9jZv14WQtKg06',
+  '1xgMsyhDGs5nBDhbH5V07uQ07KBD-_J7w'
+]);
+
+function localizeImageUrls(value) {
+  if (typeof value === 'string') {
+    const match = value.match(/^https:\/\/lh3\.googleusercontent\.com\/d\/([\w-]+)/);
+    return match && LOCAL_IMAGE_IDS.has(match[1])
+      ? `assets/images/${match[1]}.jpg`
+      : value;
+  }
+  if (Array.isArray(value)) return value.map(localizeImageUrls);
+  if (value && typeof value === 'object') {
+    const out = {};
+    for (const [key, item] of Object.entries(value)) out[key] = localizeImageUrls(item);
+    return out;
+  }
+  return value;
+}
+
 function pickPublicData(data) {
   const source = data && typeof data === 'object' ? data : {};
-  return {
+  return localizeImageUrls({
     resume: Array.isArray(source.resume) ? source.resume : [],
     music: Array.isArray(source.music) ? source.music : [],
     poems: Array.isArray(source.poems) ? source.poems : [],
@@ -452,7 +486,7 @@ function pickPublicData(data) {
     profile: source.profile && typeof source.profile === 'object' && !Array.isArray(source.profile)
       ? source.profile
       : {}
-  };
+  });
 }
 
 function hasPublicContent(data) {
