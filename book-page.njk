@@ -1,0 +1,20 @@
+---
+pagination:
+  data: siteData.book
+  size: 1
+  alias: book
+permalink: "book/{{ book.id }}/index.html"
+eleventyComputed:
+  itemTitle: "{{ book.title }}"
+  itemDescription: "{{ book.summary or book.title }}"
+  sectionTitle: "کتاب"
+  sectionUrl: "/#book"
+---
+{% include "item-head.njk" %}
+  <h1>{{ book.title }}</h1>
+  <p class="meta">{{ book.publisher }}{% if book.year %} | {{ book.year }}{% endif %}</p>
+  {% if book.cover_url %}<img class="cover" src="{{ book.cover_url | localImage }}" alt="{{ book.title }}" />{% endif %}
+  {% for line in book.summary | splitLines %}<p>{{ line }}</p>{% endfor %}
+</main>
+</body>
+</html>

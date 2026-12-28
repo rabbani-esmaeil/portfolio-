@@ -1,0 +1,21 @@
+---
+pagination:
+  data: siteData.music
+  size: 1
+  alias: track
+permalink: "music/{{ track.id }}/index.html"
+eleventyComputed:
+  itemTitle: "{{ track.title }}"
+  itemDescription: "{{ track.description or track.title }}"
+  sectionTitle: "موسیقی"
+  sectionUrl: "/#art"
+---
+{% include "item-head.njk" %}
+  <h1>{{ track.title }}</h1>
+  <p class="meta">{{ track.date }}</p>
+  {% if track.cover_url %}<img class="cover" src="{{ track.cover_url | localImage }}" alt="{{ track.title }}" />{% endif %}
+  {% if track.audio_url %}<audio controls preload="none" src="{{ track.audio_url }}"></audio>{% endif %}
+  {% for line in track.description | splitLines %}<p>{{ line }}</p>{% endfor %}
+</main>
+</body>
+</html>

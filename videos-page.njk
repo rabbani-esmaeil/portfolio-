@@ -1,0 +1,20 @@
+---
+pagination:
+  data: siteData.videos
+  size: 1
+  alias: video
+permalink: "videos/{{ video.id }}/index.html"
+eleventyComputed:
+  itemTitle: "{{ video.title }}"
+  itemDescription: "{{ video.description or video.title }}"
+  sectionTitle: "ویدیوها"
+  sectionUrl: "/#art"
+---
+{% include "item-head.njk" %}
+  <h1>{{ video.title }}</h1>
+  <p class="meta">{{ video.date }}</p>
+  {% for line in video.description | splitLines %}<p>{{ line }}</p>{% endfor %}
+  {% if video.video_url %}<p><a href="{{ video.video_url }}">تماشای ویدیو</a></p>{% endif %}
+</main>
+</body>
+</html>

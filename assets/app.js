@@ -121,7 +121,7 @@ function safeUrl(raw) {
   let u = String(raw || '').trim();
   if (!u) return '';
   if (/^www\./i.test(u)) u = 'https://' + u;
-  if (/^(https?:\/\/|mailto:|tel:|sms:|\/|uploads\/)/i.test(u)) return u;
+  if (/^(https?:\/\/|mailto:|tel:|sms:|\/|uploads\/|assets\/)/i.test(u)) return u;
   return '';
 }
 
