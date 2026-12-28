@@ -318,12 +318,23 @@ function formatMusicDescription(desc) {
   }).join('')}</div>`;
 }
 
+async function fetchWithTimeout(url, options = {}, timeoutMs = 10000) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    return await fetch(url, { ...options, signal: controller.signal });
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 async function apiPost(payload) {
-  const res = await fetch(API_URL, {
+  const isUpload = payload && (payload.action === 'admin_add_item' || payload.action === 'admin_edit_item');
+  const res = await fetchWithTimeout(API_URL, {
     method: 'POST',
     headers: { 'Content-Type': 'text/plain;charset=utf-8' },
     body: JSON.stringify(payload)
-  });
+  }, isUpload ? 120000 : 20000);
   return res.json();
 }
 
@@ -504,11 +515,11 @@ async function loadSiteData() {
     if (isAdmin()) {
       json = await adminPost({ action: 'admin_get_data' });
       if (json && json.unauthorized) {
-        const res = await fetch(API_URL);
+        const res = await fetchWithTimeout(API_URL, {}, 10000);
         json = await res.json();
       }
     } else {
-      const res = await fetch(API_URL);
+      const res = await fetchWithTimeout(API_URL, {}, 10000);
       json = await res.json();
     }
 
