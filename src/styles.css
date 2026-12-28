@@ -262,3 +262,23 @@ input[type="range"].audio-range::-moz-range-thumb {
 @media (prefers-reduced-motion: reduce) {
   .tab-section.active .bento-card { animation: none; }
 }
+
+/* کاور چرخان هنگام پخش، مثل صفحه گرامافون */
+.cover-spin {
+  transition: border-radius 0.6s cubic-bezier(0.16, 1, 0.3, 1), transform 0.5s ease;
+}
+
+@keyframes spinCover {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+.is-playing-cover {
+  border-radius: 50% !important;
+  animation: spinCover 16s linear infinite;
+  box-shadow: 0 0 0 3px rgba(201, 162, 39, 0.55), 0 18px 34px -14px rgba(13, 43, 39, 0.5);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .is-playing-cover { animation: none; }
+}
