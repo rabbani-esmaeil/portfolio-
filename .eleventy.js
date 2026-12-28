@@ -6,10 +6,14 @@ module.exports = function (eleventyConfig) {
   eleventyConfig.addPassthroughCopy("avatar.png");
   eleventyConfig.addPassthroughCopy("CNAME");
   eleventyConfig.addPassthroughCopy("robots.txt");
-  eleventyConfig.addPassthroughCopy("sitemap.xml");
 
   eleventyConfig.addFilter("safeJson", function (value) {
     return JSON.stringify(value || {}).replace(/</g, "\\u003c").replace(/>/g, "\\u003e");
+  });
+
+  eleventyConfig.addFilter("localImage", function (value) {
+    const match = String(value || "").match(/^https:\/\/lh3\.googleusercontent\.com\/d\/([\w-]+)/);
+    return match ? "/assets/images/" + match[1] + ".jpg" : value;
   });
 
   eleventyConfig.addFilter("splitLines", function (value) {

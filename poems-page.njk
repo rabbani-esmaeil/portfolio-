@@ -1,0 +1,19 @@
+---
+pagination:
+  data: siteData.poems
+  size: 1
+  alias: poem
+permalink: "poems/{{ poem.id }}/index.html"
+eleventyComputed:
+  itemTitle: "{{ poem.title }}"
+  itemDescription: "شعر «{{ poem.title }}» از اسماعیل ربانی"
+  sectionTitle: "اشعار"
+  sectionUrl: "/#art"
+---
+{% include "item-head.njk" %}
+  <h1>{{ poem.title }}</h1>
+  <p class="meta">{{ poem.date }}</p>
+  {% for line in poem.content | splitLines %}<p>{{ line }}</p>{% endfor %}
+</main>
+</body>
+</html>

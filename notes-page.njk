@@ -1,0 +1,20 @@
+---
+pagination:
+  data: siteData.notes
+  size: 1
+  alias: note
+permalink: "notes/{{ note.id }}/index.html"
+eleventyComputed:
+  itemTitle: "{{ note.title }}"
+  itemDescription: "{{ note.summary or note.title }}"
+  sectionTitle: "یادداشت‌ها"
+  sectionUrl: "/#notes"
+---
+{% include "item-head.njk" %}
+  <h1>{{ note.title }}</h1>
+  <p class="meta">{{ note.date }}{% if note.tag %} | {{ note.tag }}{% endif %}</p>
+  {% if note.summary %}<p><strong>{{ note.summary }}</strong></p>{% endif %}
+  {% for line in note.content | splitLines %}<p>{{ line }}</p>{% endfor %}
+</main>
+</body>
+</html>
