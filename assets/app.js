@@ -459,7 +459,7 @@ function localizeImageUrls(value) {
   if (typeof value === 'string') {
     const match = value.match(/^https:\/\/lh3\.googleusercontent\.com\/d\/([\w-]+)/);
     return match && LOCAL_IMAGE_IDS.has(match[1])
-      ? `assets/images/${match[1]}.jpg`
+      ? `assets/images/${match[1]}.webp`
       : value;
   }
   if (Array.isArray(value)) return value.map(localizeImageUrls);

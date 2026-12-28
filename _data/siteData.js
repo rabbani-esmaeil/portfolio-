@@ -18,9 +18,8 @@ const PUBLIC_PROFILE_FIELDS = ["name", "bio", "tags", "avatar_url", "resume_pdf_
 // Drive-hosted images mirrored into assets/images at build time so visitors
 // load them from this site's own domain instead of Google image hosting,
 // which is slow or unreachable on some networks. Keep this list in sync
-// with LOCAL_IMAGE_IDS in assets/app.js. The mirrored bytes are unchanged;
-// the .jpg suffix is only a stable local name and browsers decode the
-// actual JPEG/PNG content.
+// with LOCAL_IMAGE_IDS in assets/app.js. Images are resized to at most
+// 800px and converted to WebP at build time to keep the page light.
 const LOCAL_IMAGE_IDS = [
   "19ClMDymTPxqgfqs6mqCyjYlEW8meqoo6",
   "1MQd18lm_-1V89Rf895wkgHPS1kakHn3o",
@@ -43,8 +42,9 @@ async function mirrorLocalImages() {
   // copied too late. Eleventy does not clean _site, so these survive.
   const dir = path.join(__dirname, "..", "_site", "assets", "images");
   fs.mkdirSync(dir, { recursive: true });
+  const sharp = require("sharp");
   await Promise.all(LOCAL_IMAGE_IDS.map(async (id) => {
-    const dest = path.join(dir, id + ".jpg");
+    const dest = path.join(dir, id + ".webp");
     if (fs.existsSync(dest) && fs.statSync(dest).size > 0) return;
     try {
       const res = await fetch("https://lh3.googleusercontent.com/d/" + id, {
@@ -53,7 +53,12 @@ async function mirrorLocalImages() {
       if (!res.ok) throw new Error("HTTP " + res.status);
       const buf = Buffer.from(await res.arrayBuffer());
       if (buf.length === 0) throw new Error("empty response");
-      fs.writeFileSync(dest, buf);
+      const optimized = await sharp(buf)
+        .rotate()
+        .resize({ width: 800, height: 800, fit: "inside", withoutEnlargement: true })
+        .webp({ quality: 78 })
+        .toBuffer();
+      fs.writeFileSync(dest, optimized);
     } catch (err) {
       // A missing mirror must not fail the whole build; that one image
       // may be broken until the next successful build mirrors it.

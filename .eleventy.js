@@ -13,7 +13,7 @@ module.exports = function (eleventyConfig) {
 
   eleventyConfig.addFilter("localImage", function (value) {
     const match = String(value || "").match(/^https:\/\/lh3\.googleusercontent\.com\/d\/([\w-]+)/);
-    return match ? "/assets/images/" + match[1] + ".jpg" : value;
+    return match ? "/assets/images/" + match[1] + ".webp" : value;
   });
 
   eleventyConfig.addFilter("splitLines", function (value) {
