@@ -195,6 +195,17 @@
 
           <!-- ویترین برگزیده‌های سایت (Bento Showcase) -->
           <div id="homeShowcase" class="grid grid-cols-1 lg:grid-cols-12 gap-5"></div>
+
+          <!-- نوار واژه‌ها: مکثی آرام در پایان خانه -->
+          <div class="word-marquee" dir="ltr" aria-hidden="true">
+            <div class="word-marquee-track">
+              {% for copy in [1, 2] %}
+              <div class="word-marquee-group">
+                <span>موسیقی</span><i>◆</i><span>شعر</span><i>◆</i><span>یادداشت</span><i>◆</i><span>کتاب</span><i>◆</i><span>ترجمه</span><i>◆</i><span>داده</span><i>◆</i><span>مدیریت</span><i>◆</i><span>موسیقی</span><i>◆</i><span>شعر</span><i>◆</i><span>یادداشت</span><i>◆</i><span>کتاب</span><i>◆</i><span>ترجمه</span><i>◆</i><span>داده</span><i>◆</i><span>مدیریت</span><i>◆</i>
+              </div>
+              {% endfor %}
+            </div>
+          </div>
         </section>
 
         <!-- ۱. بخش رزومه با زیرتب‌های مجزا -->

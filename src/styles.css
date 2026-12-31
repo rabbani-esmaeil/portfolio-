@@ -622,3 +622,325 @@ input[type="range"].audio-range::-moz-range-thumb {
 }
 
 .mob-nav-btn.hidden { display: none; }
+
+/* ===== ارتقای طراحی: کتاب سه‌بعدی، ظاهرشدن محو، نور کارت، برق دکمه، نوار واژه‌ها =====
+   ایده‌ها از Spell UI / SmoothUI / Magic UI گرفته و با CSS خالص بازسازی شده‌اند. */
+
+/* --- کتاب سه‌بعدی: عطف در سمت راست (فارسی)، لبه‌ی صفحات در چپ --- */
+.book-3d {
+  --book-depth: 14px;
+  position: relative;
+  flex: none;
+  margin-inline: 9px;
+  perspective: 900px;
+}
+
+.book-3d--sm { width: 64px; height: 96px; --book-depth: 9px; margin-inline: 6px; }
+.book-3d--md { width: 64px; height: 80px; --book-depth: 10px; margin-inline: auto; }
+.book-3d--lg { width: 160px; height: 224px; --book-depth: 16px; margin-inline: 10px; }
+
+/* سایه‌ی نرم زیر کتاب */
+.book-3d::after {
+  content: "";
+  position: absolute;
+  inset-inline: 4% -4%;
+  bottom: -13px;
+  height: 16px;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at center, rgba(13, 43, 39, 0.38), transparent 68%);
+  filter: blur(4px);
+  z-index: -1;
+  transition: opacity 0.4s ease, transform 0.4s ease;
+}
+
+.book-3d__inner {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  transform: rotateY(-17deg) rotateX(2deg);
+  transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .book-3d:hover .book-3d__inner,
+  .book-3d:focus-within .book-3d__inner {
+    transform: rotateY(-5deg) rotateX(0deg) translateY(-5px);
+  }
+  .book-3d:hover::after {
+    opacity: 0.72;
+    transform: scaleX(0.94);
+  }
+}
+
+.book-3d__cover {
+  position: absolute;
+  inset: 0;
+  display: block;
+  padding: 0;
+  border: 0;
+  overflow: hidden;
+  border-radius: 3px 7px 7px 3px;
+  background: linear-gradient(160deg, #16443d, #0d2b27);
+  box-shadow: inset 0 0 0 1px rgba(201, 162, 39, 0.35);
+  transform: translateZ(calc(var(--book-depth) / 2));
+  backface-visibility: hidden;
+}
+
+/* برق ملایم روی جلد و سایه‌ی کنار عطف */
+.book-3d__cover::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(to left, rgba(7, 25, 23, 0.34), transparent 14%),
+    linear-gradient(115deg, rgba(255, 252, 242, 0.16), transparent 42%);
+  pointer-events: none;
+}
+
+.book-3d__cover--btn {
+  cursor: zoom-in;
+  font: inherit;
+}
+
+.book-3d__cover--btn:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 3px;
+}
+
+.book-3d__img {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: cover;
+}
+
+.book-3d__placeholder {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #e3c566;
+  background:
+    radial-gradient(circle at 80% 12%, rgba(201, 162, 39, 0.28), transparent 55%),
+    linear-gradient(160deg, #16443d, #0d2b27);
+}
+
+/* عطف: صفحه‌ی باریک سمت راست کتاب */
+.book-3d__spine {
+  position: absolute;
+  top: 2px;
+  bottom: 2px;
+  right: calc(var(--book-depth) / -2);
+  width: var(--book-depth);
+  border-radius: 2px;
+  background: linear-gradient(90deg, #071917, #16443d 55%, #0d2b27);
+  box-shadow: inset 0 0 0 1px rgba(201, 162, 39, 0.22);
+  transform: rotateY(90deg);
+  backface-visibility: hidden;
+}
+
+/* لبه‌ی صفحات: خط‌های ریز کاغذ در سمت چپ */
+.book-3d__pages {
+  position: absolute;
+  top: 3px;
+  bottom: 3px;
+  left: calc(var(--book-depth) / -2);
+  width: var(--book-depth);
+  border-radius: 2px;
+  background: repeating-linear-gradient(90deg, #f7f1e3 0 1px, #ddd0ae 1px 2px);
+  transform: rotateY(-90deg);
+  backface-visibility: hidden;
+}
+
+.dark .book-3d__pages {
+  background: repeating-linear-gradient(90deg, #e8dfc8 0 1px, #b8a97f 1px 2px);
+}
+
+/* --- ظاهرشدن محو هنگام اسکرول (blur-fade) --- */
+.reveal-init {
+  opacity: 0;
+  transform: translateY(18px);
+  filter: blur(8px);
+  transition:
+    opacity 0.72s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.72s cubic-bezier(0.22, 1, 0.36, 1),
+    filter 0.72s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.26s ease,
+    border-color 0.26s ease;
+  transition-delay: var(--reveal-delay, 0ms), var(--reveal-delay, 0ms), var(--reveal-delay, 0ms), 0ms, 0ms;
+  will-change: opacity, transform, filter;
+}
+
+/* انیمیشن قدیمی کارت‌ها با ظاهرشدن جدید تداخل نداشته باشد */
+.tab-section.active .bento-card.reveal-init {
+  animation: none;
+}
+
+.reveal-init.is-revealed {
+  opacity: 1;
+  transform: translateY(0);
+  filter: blur(0);
+}
+
+.reveal-init.is-revealed:hover {
+  transform: translateY(-2px);
+}
+
+.reveal-init.reveal-done {
+  filter: none;
+  will-change: auto;
+}
+
+/* --- نور طلایی دنبال‌کننده روی کارت‌ها (magic-card) --- */
+.spotlight-card {
+  --mx: -999px;
+  --my: -999px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .spotlight-card {
+    background-image:
+      radial-gradient(260px circle at var(--mx) var(--my), rgba(201, 162, 39, 0.17), transparent 65%),
+      linear-gradient(160deg, rgba(255, 253, 246, 0.9), rgba(250, 244, 228, 0.65));
+  }
+  .dark .spotlight-card {
+    background-image:
+      radial-gradient(260px circle at var(--mx) var(--my), rgba(201, 162, 39, 0.15), transparent 65%),
+      linear-gradient(160deg, rgba(201, 162, 39, 0.05), rgba(255, 255, 255, 0.01));
+  }
+  .spotlight-card.poem-paper {
+    background-image:
+      radial-gradient(260px circle at var(--mx) var(--my), rgba(201, 162, 39, 0.17), transparent 65%),
+      radial-gradient(circle at top left, rgba(201, 162, 39, 0.10), transparent 55%),
+      linear-gradient(165deg, rgba(255, 252, 242, 0.95), rgba(247, 240, 222, 0.8));
+  }
+  .dark .spotlight-card.poem-paper {
+    background-image:
+      radial-gradient(260px circle at var(--mx) var(--my), rgba(201, 162, 39, 0.15), transparent 65%),
+      radial-gradient(circle at top left, rgba(201, 162, 39, 0.08), transparent 55%),
+      linear-gradient(160deg, rgba(201, 162, 39, 0.05), rgba(255, 255, 255, 0.01));
+  }
+}
+
+/* شمارنده‌ی آمار: ارقام هم‌عرض تا هنگام شمارش نلرزند */
+.stat-ticker {
+  font-variant-numeric: tabular-nums;
+}
+
+/* --- برق آرام روی دکمه‌ی طلایی هیرو --- */
+.hero-cta {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.hero-cta > * {
+  position: relative;
+  z-index: 1;
+}
+
+.hero-cta::after {
+  content: "";
+  position: absolute;
+  top: -20%;
+  bottom: -20%;
+  left: -35%;
+  width: 32%;
+  z-index: 0;
+  background: linear-gradient(100deg, transparent, rgba(255, 252, 242, 0.55), transparent);
+  transform: translateX(0) skewX(-18deg);
+  animation: heroCtaShine 6.5s ease-in-out infinite;
+  pointer-events: none;
+}
+
+@keyframes heroCtaShine {
+  0%, 72% { transform: translateX(0) skewX(-18deg); }
+  88%, 100% { transform: translateX(520%) skewX(-18deg); }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .hero-cta:hover::after {
+    animation: none;
+    transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+    transform: translateX(520%) skewX(-18deg);
+  }
+}
+
+/* --- نوار واژه‌های آرام در پایان خانه (marquee) --- */
+.word-marquee {
+  overflow: hidden;
+  padding: 14px 0 4px;
+  border-top: 1px solid rgba(201, 162, 39, 0.28);
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent);
+  color: rgba(91, 107, 100, 0.72);
+  user-select: none;
+}
+
+.dark .word-marquee {
+  color: rgba(209, 250, 229, 0.48);
+}
+
+.word-marquee-track {
+  display: flex;
+  width: max-content;
+  animation: wordMarquee 38s linear infinite;
+  will-change: transform;
+}
+
+.word-marquee:hover .word-marquee-track {
+  animation-play-state: paused;
+}
+
+.word-marquee-group {
+  display: flex;
+  align-items: center;
+  gap: 26px;
+  padding-inline-end: 26px;
+  white-space: nowrap;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.word-marquee-group i {
+  font-style: normal;
+  font-size: 8px;
+  color: rgba(201, 162, 39, 0.75);
+}
+
+@keyframes wordMarquee {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .book-3d__inner,
+  .book-3d::after {
+    transition: none;
+  }
+  .reveal-init {
+    opacity: 1;
+    transform: none;
+    filter: none;
+    transition: none;
+  }
+  .hero-cta::after {
+    animation: none;
+    display: none;
+  }
+  .word-marquee-track {
+    animation: none;
+    transform: none;
+  }
+}
+
+/* کارت تیره‌ی داشبورد با نور دنبال‌کننده هم تیره می‌ماند */
+@media (hover: hover) and (pointer: fine) {
+  .spotlight-card.bg-\[\#0D2B27\] {
+    background-image:
+      radial-gradient(260px circle at var(--mx) var(--my), rgba(201, 162, 39, 0.22), transparent 65%),
+      linear-gradient(160deg, #16443d, #0d2b27);
+  }
+}

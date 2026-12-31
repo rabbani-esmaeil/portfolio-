@@ -146,6 +146,20 @@ function detailLinkHtml(section, item, label) {
   return `<a href="${url}" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-50 dark:bg-emerald-950 hover:bg-emerald-100 dark:hover:bg-emerald-900 text-emerald-800 dark:text-emerald-200 text-xs font-bold transition">${icon('external', 'w-3.5 h-3.5')}<span>${label}</span></a>`;
 }
 
+// جلد کتاب به‌صورت یک کتاب سه‌بعدی واقعی: عطف، لبه‌ی صفحات و سایه‌ی نرم.
+// ایده از Perspective Book در Spell UI / Book در SmoothUI، بازسازی‌شده با CSS خالص.
+function bookCover3dHtml(book, size = 'lg', clickable = false) {
+  const coverUrl = safeUrl(book && book.cover_url);
+  const title = escapeHtml((book && book.title) || 'کتاب');
+  const coverInner = coverUrl
+    ? `<img src="${escapeHtml(coverUrl)}" alt="${title}" loading="lazy" class="book-3d__img">`
+    : `<span class="book-3d__placeholder">${icon('book', size === 'lg' ? 'w-12 h-12' : 'w-7 h-7')}</span>`;
+  const coverFace = clickable && coverUrl
+    ? `<button type="button" onclick="openImageLightbox('${escapeHtml(coverUrl)}', '${escapeHtml((book && book.title) || '')}')" aria-label="مشاهده جلد ${title}" class="book-3d__cover book-3d__cover--btn">${coverInner}</button>`
+    : `<div class="book-3d__cover">${coverInner}</div>`;
+  return `<div class="book-3d book-3d--${size}"><div class="book-3d__inner"><span class="book-3d__pages" aria-hidden="true"></span><span class="book-3d__spine" aria-hidden="true"></span>${coverFace}</div></div>`;
+}
+
 // ================= Toast و Confirm اختصاصی =================
 function showToast(msg, variant = 'success') {
   const toast = document.getElementById('shareToast');
@@ -758,7 +772,7 @@ function renderHome() {
     <button onclick="${c.action}" class="bento-card text-right bg-white dark:bg-[#0E2421] border border-[#DCE7E2] dark:border-emerald-900/60 hover:border-emerald-500 rounded-[22px] p-4 shadow-soft flex items-center justify-between gap-3 transition group">
       <div>
         <div class="text-xs text-slate-500 dark:text-emerald-200/70 font-medium">${c.title}</div>
-        <div class="text-xl font-extrabold text-[#0D2B27] dark:text-white mt-1">${toFaNum(c.val)} <span class="text-xs font-bold text-emerald-700 dark:text-emerald-400">${c.unit}</span></div>
+        <div class="text-xl font-extrabold text-[#0D2B27] dark:text-white mt-1"><span class="stat-ticker" data-count="${c.val}">${toFaNum(c.val)}</span> <span class="text-xs font-bold text-emerald-700 dark:text-emerald-400">${c.unit}</span></div>
       </div>
       <span class="w-10 h-10 rounded-2xl bg-[#F2F6F4] dark:bg-emerald-950 text-[#0D2B27] dark:text-emerald-300 group-hover:bg-emerald-400 group-hover:text-[#071917] flex items-center justify-center shrink-0 transition">${icon(c.icon, 'w-5 h-5')}</span>
     </button>
@@ -814,7 +828,6 @@ function renderHome() {
 
   if (topBook || topPoem) {
     if (topBook) {
-      const bCover = safeUrl(topBook.cover_url);
       blocks.push(`
         <div class="${topPoem ? 'lg:col-span-5' : 'lg:col-span-12'} bento-card bg-white dark:bg-[#0E2421] border border-[#DCE7E2] dark:border-emerald-900/60 rounded-[26px] p-5 shadow-soft flex flex-col justify-between gap-3">
           <div class="flex items-center justify-between gap-2">
@@ -822,9 +835,7 @@ function renderHome() {
             <button onclick="switchTab('book')" class="text-xs font-bold text-slate-500 hover:text-[#0D2B27] dark:text-emerald-200/70 dark:hover:text-emerald-300">مشاهده ←</button>
           </div>
           <div class="flex items-center gap-4">
-            ${bCover
-              ? `<img src="${escapeHtml(bCover)}" alt="${escapeHtml(topBook.title)}" class="book-cover-3d w-16 h-24 object-contain bg-[#F2F6F4] dark:bg-[#071614] rounded-r-sm rounded-l-lg shrink-0">`
-              : `<div class="w-16 h-24 rounded-xl bg-emerald-50 dark:bg-emerald-950 flex items-center justify-center text-emerald-700 shrink-0">${icon('book', 'w-7 h-7')}</div>`}
+            ${bookCover3dHtml(topBook, 'sm')}
             <div class="min-w-0">
               <h3 class="font-extrabold text-sm text-[#0D2B27] dark:text-white leading-6 line-clamp-2"><a href="${itemUrl('book', topBook.id)}" class="hover:underline">${escapeHtml(topBook.title)}</a></h3>
               <p class="text-[11px] text-emerald-700 dark:text-emerald-400 font-bold mt-1">${escapeHtml(topBook.publisher || '')} ${topBook.year ? `• ${escapeHtml(toFaDigits(topBook.year))}` : ''}</p>
@@ -1992,22 +2003,19 @@ function renderBook() {
   if (!items.length) {
     el.innerHTML = `
       <div class="bento-card bg-white dark:bg-[#0E2421] border border-dashed border-[#D8C98A] dark:border-emerald-900/60 rounded-[26px] p-8 shadow-soft text-center space-y-3">
-        <div class="mx-auto w-16 h-20 rounded-r-md rounded-l-xl bg-emerald-50 dark:bg-emerald-950 flex items-center justify-center text-emerald-700 dark:text-emerald-300 book-cover-3d">${icon('book', 'w-8 h-8')}</div>
+        ${bookCover3dHtml({}, 'md')}
         <h3 class="font-extrabold text-[#0D2B27] dark:text-white">کتابی در راه است</h3>
         <p class="text-sm text-slate-500 dark:text-emerald-100/70 leading-7">هنوز کتابی اینجا ثبت نشده؛ به‌زودی اطلاعات کتاب و ترجمه در همین بخش منتشر می‌شود.</p>
       </div>`;
     return;
   }
   el.innerHTML = items.map(b => {
-    const coverUrl = safeUrl(b.cover_url);
     const buyUrl = safeUrl(b.buy_url);
     const summaryText = b.summary || (b.status && !['published', 'archived', 'draft'].includes(b.status) ? b.status : '');
     return `
       <div id="post-book-${escapeHtml(b.id)}" class="bento-card bg-white dark:bg-[#0E2421] border border-[#DCE7E2] dark:border-emerald-900/60 ${isArchived(b) ? 'opacity-60 border-dashed' : ''} rounded-[26px] p-6 md:p-7 shadow-soft flex flex-col md:flex-row gap-7 items-center md:items-start">
         <div class="shrink-0 py-1">
-          ${coverUrl
-            ? `<img src="${escapeHtml(coverUrl)}" alt="${escapeHtml(b.title)}" loading="lazy" onclick="openImageLightbox('${escapeHtml(coverUrl)}', '${escapeHtml(b.title || '')}')" class="book-cover-3d w-40 h-56 object-contain bg-[#F2F6F4] dark:bg-[#071614] rounded-r-md rounded-l-xl cursor-zoom-in">`
-            : `<div class="book-cover-3d w-40 h-56 bg-[#F2F6F4] dark:bg-[#071614] rounded-2xl flex items-center justify-center text-emerald-700 dark:text-emerald-300">${icon('book', 'w-12 h-12')}</div>`}
+          ${bookCover3dHtml(b, 'lg', true)}
         </div>
         <div class="flex-1 space-y-3 w-full">
           <div class="flex flex-wrap items-start justify-between gap-2">
@@ -2439,6 +2447,155 @@ async function submitAdminItem(e) {
   btn.textContent = isEdit ? 'ذخیره تغییرات' : 'ذخیره و انتشار در سایت';
 }
 
+// ================= افکت‌های طراحی: ظاهرشدن محو، نور دنبال‌کننده، شمارنده =================
+// ایده‌ها از Magic UI (blur-fade، magic-card، number-ticker) با CSS/JS خالص بازسازی شده‌اند.
+const REDUCED_MOTION = window.matchMedia('(prefers-reduced-motion: reduce)');
+const FINE_POINTER = window.matchMedia('(hover: hover) and (pointer: fine)');
+let designEffectsReady = false;
+let revealObserver = null;
+let tickerObserver = null;
+let designScanQueued = false;
+const revealedKeys = new Set();
+
+function revealKey(el, indexInParent) {
+  if (el.id) return 'id:' + el.id;
+  const parentId = el.parentElement && el.parentElement.id ? el.parentElement.id : '';
+  const heading = el.querySelector('h3, h2');
+  return parentId + ':' + indexInParent + ':' + (heading ? heading.textContent.trim().slice(0, 48) : '');
+}
+
+function markRevealed(el) {
+  el.classList.add('is-revealed');
+  const delay = Number(el.dataset.revealDelay || 0);
+  window.setTimeout(() => {
+    el.classList.add('reveal-done');
+    el.style.removeProperty('--reveal-delay');
+  }, 780 + delay);
+}
+
+function animateTicker(el) {
+  if (el.dataset.tickerDone || el.dataset.tickerRunning) return;
+  const target = Number(el.dataset.count);
+  if (!Number.isFinite(target)) return;
+  if (REDUCED_MOTION.matches || target === 0) {
+    el.textContent = toFaNum(target);
+    el.dataset.tickerDone = '1';
+    return;
+  }
+  el.dataset.tickerRunning = '1';
+  const duration = 850;
+  let start = null;
+  const step = (now) => {
+    if (!el.isConnected) return;
+    if (start === null) start = now;
+    const progress = Math.min(1, (now - start) / duration);
+    const eased = 1 - Math.pow(1 - progress, 3);
+    el.textContent = toFaNum(Math.round(target * eased));
+    if (progress < 1) {
+      requestAnimationFrame(step);
+    } else {
+      el.textContent = toFaNum(target);
+      delete el.dataset.tickerRunning;
+      el.dataset.tickerDone = '1';
+    }
+  };
+  requestAnimationFrame(step);
+}
+
+function scanDesignEffects() {
+  designScanQueued = false;
+  const cards = document.querySelectorAll('.bento-card, .word-marquee');
+  const perParent = new Map();
+  cards.forEach((el) => {
+    if (!el.classList.contains('music-shelf') && !el.classList.contains('word-marquee')) el.classList.add('spotlight-card');
+    if (el.dataset.revealBound) return;
+    el.dataset.revealBound = '1';
+    const parent = el.parentElement;
+    const indexInParent = perParent.get(parent) || 0;
+    perParent.set(parent, indexInParent + 1);
+    const key = revealKey(el, indexInParent);
+    el.dataset.revealKey = key;
+    if (REDUCED_MOTION.matches || !revealObserver || revealedKeys.has(key)) {
+      el.classList.add('reveal-init', 'is-revealed', 'reveal-done');
+      revealedKeys.add(key);
+      return;
+    }
+    const delay = Math.min(indexInParent * 70, 350);
+    el.dataset.revealDelay = String(delay);
+    el.style.setProperty('--reveal-delay', delay + 'ms');
+    el.classList.add('reveal-init');
+    revealObserver.observe(el);
+  });
+
+  document.querySelectorAll('.stat-ticker').forEach((el) => {
+    if (el.dataset.tickerBound) return;
+    el.dataset.tickerBound = '1';
+    if (REDUCED_MOTION.matches || !tickerObserver) animateTicker(el);
+    else tickerObserver.observe(el);
+  });
+}
+
+function queueDesignScan() {
+  if (designScanQueued) return;
+  designScanQueued = true;
+  requestAnimationFrame(scanDesignEffects);
+}
+
+function initDesignEffects() {
+  if (designEffectsReady) return;
+  designEffectsReady = true;
+
+  if ('IntersectionObserver' in window && !REDUCED_MOTION.matches) {
+    revealObserver = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (!entry.isIntersecting) return;
+        revealObserver.unobserve(entry.target);
+        if (entry.target.dataset.revealKey) revealedKeys.add(entry.target.dataset.revealKey);
+        markRevealed(entry.target);
+      });
+    }, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
+
+    tickerObserver = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (!entry.isIntersecting) return;
+        tickerObserver.unobserve(entry.target);
+        animateTicker(entry.target);
+      });
+    }, { threshold: 0.4 });
+  }
+
+  // نور طلایی دنبال‌کننده روی کارت‌ها، فقط با موس/قلم دقیق
+  if (FINE_POINTER.matches && !REDUCED_MOTION.matches) {
+    let spotlightFrame = null;
+    let lastEvent = null;
+    document.addEventListener('pointermove', (event) => {
+      lastEvent = event;
+      if (spotlightFrame) return;
+      spotlightFrame = requestAnimationFrame(() => {
+        spotlightFrame = null;
+        const card = lastEvent.target.closest && lastEvent.target.closest('.spotlight-card');
+        if (!card) return;
+        const rect = card.getBoundingClientRect();
+        card.style.setProperty('--mx', (lastEvent.clientX - rect.left) + 'px');
+        card.style.setProperty('--my', (lastEvent.clientY - rect.top) + 'px');
+      });
+    }, { passive: true });
+    document.addEventListener('pointerout', (event) => {
+      const card = event.target.closest && event.target.closest('.spotlight-card');
+      if (card && !card.contains(event.relatedTarget)) {
+        card.style.setProperty('--mx', '-999px');
+        card.style.setProperty('--my', '-999px');
+      }
+    }, { passive: true });
+  }
+
+  // کارت‌ها با هر رندر دوباره ساخته می‌شوند؛ ناظر تغییرات آن‌ها را دوباره می‌بندد
+  if ('MutationObserver' in window && document.body) {
+    new MutationObserver(queueDesignScan).observe(document.body, { childList: true, subtree: true });
+  }
+  scanDesignEffects();
+}
+
 const initialHash = window.location.hash.replace('#', '');
 const [initialTab, initialSub] = initialHash.split('/');
 if (initialTab && !window.location.search.includes('type=')) {
@@ -2446,5 +2603,6 @@ if (initialTab && !window.location.search.includes('type=')) {
   switchTab(initialTab, false);
   if (initialTab === 'art' && initialSub) switchArtSubTab(initialSub);
 } else if (!window.location.search.includes('type=')) switchTab('home', false);
+initDesignEffects();
 hydrateInitialData();
 loadSiteData();
