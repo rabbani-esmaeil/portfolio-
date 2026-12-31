@@ -260,7 +260,7 @@ function switchTab(tabName, updateHash = true) {
     const isActive = btn.dataset.tab === tabName;
     const hiddenCls = (btn.id === 'adminDashboardBtn' && !isAdmin()) ? 'hidden ' : '';
     btn.className = hiddenCls + (isActive
-      ? 'nav-btn relative flex items-center gap-3 px-3.5 py-2.5 rounded-2xl bg-emerald-400 text-[#071917] font-extrabold shadow-sm transition'
+      ? 'nav-btn is-active relative flex items-center gap-3 px-3.5 py-2.5 rounded-2xl bg-emerald-400 text-[#071917] font-extrabold shadow-sm transition'
       : 'nav-btn relative flex items-center gap-3 px-3.5 py-2.5 rounded-2xl text-emerald-50/80 hover:bg-white/10 hover:text-white transition');
   });
 
@@ -273,6 +273,7 @@ function switchTab(tabName, updateHash = true) {
   });
 
   if (tabName === 'dashboard') renderDashboard();
+  requestAnimationFrame(updateSegmentedIndicators);
   if (updateHash) history.replaceState(null, '', window.location.pathname + '#' + tabName + (tabName === 'art' ? '/' + CURRENT_ART_SUB : ''));
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }
@@ -289,7 +290,7 @@ function switchResumeSubTab(subName) {
   document.querySelectorAll('.resume-sub-btn').forEach(btn => {
     const active = btn.dataset.ressub === subName;
     btn.className = active
-      ? 'resume-sub-btn inline-flex items-center gap-2 px-4 py-2 rounded-full bg-[#0D2B27] text-white dark:bg-emerald-400 dark:text-[#071917] shadow-sm transition'
+      ? 'resume-sub-btn is-active inline-flex items-center gap-2 px-4 py-2 rounded-full bg-[#0D2B27] text-white dark:bg-emerald-400 dark:text-[#071917] shadow-sm transition'
       : 'resume-sub-btn inline-flex items-center gap-2 px-4 py-2 rounded-full bg-[#F2F6F4] dark:bg-emerald-950/70 text-slate-700 dark:text-emerald-100 hover:bg-emerald-100/70 dark:hover:bg-emerald-900/60 transition';
     const badge = btn.querySelector('span[id^="resCnt-"]');
     if (badge) {
@@ -298,6 +299,7 @@ function switchResumeSubTab(subName) {
         : 'px-2 py-0.5 rounded-full text-[11px] bg-black/5 dark:bg-white/10';
     }
   });
+  requestAnimationFrame(updateSegmentedIndicators);
 }
 
 function switchArtSubTab(subName) {
@@ -316,7 +318,7 @@ function switchArtSubTab(subName) {
   document.querySelectorAll('.art-sub-btn').forEach(btn => {
     const active = btn.dataset.artsub === subName;
     btn.className = active
-      ? 'art-sub-btn inline-flex items-center gap-2 px-4 py-2 rounded-full bg-[#0D2B27] text-white dark:bg-emerald-400 dark:text-[#071917] shadow-sm transition'
+      ? 'art-sub-btn is-active inline-flex items-center gap-2 px-4 py-2 rounded-full bg-[#0D2B27] text-white dark:bg-emerald-400 dark:text-[#071917] shadow-sm transition'
       : 'art-sub-btn inline-flex items-center gap-2 px-4 py-2 rounded-full bg-[#F2F6F4] dark:bg-emerald-950/70 text-slate-700 dark:text-emerald-100 hover:bg-emerald-100/70 dark:hover:bg-emerald-900/60 transition';
     const badge = btn.querySelector('span[id^="artCnt-"]');
     if (badge) {
@@ -325,6 +327,7 @@ function switchArtSubTab(subName) {
         : 'px-2 py-0.5 rounded-full text-[11px] bg-black/5 dark:bg-white/10';
     }
   });
+  requestAnimationFrame(updateSegmentedIndicators);
 }
 
 function escapeHtml(str) {
@@ -1296,9 +1299,10 @@ function setDashCommentFilter(filter) {
   document.querySelectorAll('.cfilter-btn').forEach(btn => {
     const active = btn.dataset.cfilter === filter;
     btn.className = active
-      ? 'cfilter-btn px-3.5 py-1.5 rounded-full bg-[#0D2B27] text-white dark:bg-emerald-400 dark:text-[#071917]'
+      ? 'cfilter-btn is-active px-3.5 py-1.5 rounded-full bg-[#0D2B27] text-white dark:bg-emerald-400 dark:text-[#071917]'
       : 'cfilter-btn px-3.5 py-1.5 rounded-full bg-[#F2F6F4] dark:bg-emerald-950/70';
   });
+  requestAnimationFrame(updateSegmentedIndicators);
   renderDashboardComments();
 }
 
@@ -2228,7 +2232,7 @@ function selectAdminTab(tab) {
   document.querySelectorAll('.adm-tab').forEach(btn => {
     const active = btn.dataset.admtab === tab;
     btn.className = active
-      ? 'adm-tab px-3 py-2 rounded-xl bg-[#0D2B27] text-white dark:bg-emerald-400 dark:text-[#071917]'
+      ? 'adm-tab is-active px-3 py-2 rounded-xl bg-[#0D2B27] text-white dark:bg-emerald-400 dark:text-[#071917]'
       : 'adm-tab px-3 py-2 rounded-xl bg-[#F2F6F4] dark:bg-emerald-950/70';
   });
   renderAdminFields(tab, null);
@@ -2541,6 +2545,33 @@ function queueDesignScan() {
   requestAnimationFrame(scanDesignEffects);
 }
 
+
+/* نشانگر لغزان کنترل‌های سگمنتی شیشه‌ای (زیرتب‌ها و فیلتر نظرات) */
+function updateSegmentedIndicators() {
+  document.querySelectorAll('.segmented').forEach((wrap) => {
+    let ind = wrap.querySelector(':scope > .seg-indicator');
+    if (!ind) {
+      ind = document.createElement('span');
+      ind.className = 'seg-indicator';
+      ind.setAttribute('aria-hidden', 'true');
+      wrap.prepend(ind);
+    }
+    const active = wrap.querySelector('button.is-active');
+    if (!active || !active.offsetWidth || wrap.offsetParent === null) {
+      ind.style.opacity = '0';
+      return;
+    }
+    ind.style.width = active.offsetWidth + 'px';
+    ind.style.height = active.offsetHeight + 'px';
+    ind.style.transform = 'translate(' + active.offsetLeft + 'px,' + active.offsetTop + 'px)';
+    ind.style.left = '0';
+    ind.style.top = '0';
+    ind.style.opacity = '1';
+  });
+}
+window.addEventListener('resize', () => requestAnimationFrame(updateSegmentedIndicators));
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(updateSegmentedIndicators);
+
 function initDesignEffects() {
   if (designEffectsReady) return;
   designEffectsReady = true;
@@ -2594,6 +2625,7 @@ function initDesignEffects() {
     new MutationObserver(queueDesignScan).observe(document.body, { childList: true, subtree: true });
   }
   scanDesignEffects();
+  requestAnimationFrame(updateSegmentedIndicators);
 }
 
 const initialHash = window.location.hash.replace('#', '');

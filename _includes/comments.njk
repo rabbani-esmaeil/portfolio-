@@ -6,16 +6,16 @@
   .comments-count{color:#8a6d2f;font-size:15px;font-weight:700}
   .comments-list{display:flex;flex-direction:column;gap:12px;margin-bottom:26px}
   .comments-empty,.comments-loading,.comments-error{color:#64748b;font-size:14px;margin:0}
-  .comment{background:linear-gradient(160deg,rgba(255,253,246,.95),rgba(250,244,228,.7));border:1px solid #E3EDE8;border-radius:16px;padding:14px 16px;font-size:14px;line-height:1.9}
+  .comment{background-color:rgba(255,253,246,.5);background-image:linear-gradient(155deg,rgba(255,255,255,.34),rgba(255,255,255,.05) 46%,rgba(201,162,39,.07));-webkit-backdrop-filter:blur(12px) saturate(1.5);backdrop-filter:blur(12px) saturate(1.5);border:1px solid rgba(255,255,255,.65);box-shadow:0 14px 30px -18px rgba(13,43,39,.3),inset 0 1px 0 rgba(255,255,255,.8);border-radius:16px;padding:14px 16px;font-size:14px;line-height:1.9}
   .comment-name{font-weight:800;color:#0D2B27}
   .comment-text{white-space:pre-wrap;overflow-wrap:anywhere}
   .comment-reply{margin:10px 12px 2px 0;padding:8px 12px;border-right:3px solid #c9a227;background:rgba(201,162,39,.08);border-radius:10px 0 0 10px;font-size:13px}
   .comment-reply-label{font-weight:800;color:#8a6d2f}
   .comments-form{display:flex;flex-direction:column;gap:10px}
   .comments-form label{font-size:13px;font-weight:700;color:#0D2B27}
-  .comments-form input[type="text"],.comments-form textarea{font:inherit;font-size:14px;line-height:1.8;width:100%;box-sizing:border-box;padding:10px 14px;border:1px solid #DCE7E2;border-radius:14px;background:rgba(255,255,255,.78);color:#1e293b}
+  .comments-form input[type="text"],.comments-form textarea{font:inherit;font-size:14px;line-height:1.8;width:100%;box-sizing:border-box;padding:10px 14px;border:1px solid rgba(255,255,255,.65);border-radius:14px;background-color:rgba(255,255,255,.42);background-image:linear-gradient(155deg,rgba(255,255,255,.34),rgba(255,255,255,.05));-webkit-backdrop-filter:blur(10px) saturate(1.4);backdrop-filter:blur(10px) saturate(1.4);box-shadow:inset 0 1px 0 rgba(255,255,255,.8);color:#22312c}
   .comments-form textarea{min-height:96px;resize:vertical}
-  .comments-form input:focus,.comments-form textarea:focus{outline:2px solid rgba(201,162,39,.65);outline-offset:1px;border-color:#c9a227}
+  .comments-form input:focus,.comments-form textarea:focus{outline:none;border-color:rgba(201,162,39,.8);box-shadow:0 0 0 3px rgba(201,162,39,.28),inset 0 1px 0 rgba(255,255,255,.8)}
   .comments-submit{align-self:flex-start;font:inherit;font-size:14px;font-weight:800;padding:10px 28px;border:0;border-radius:999px;background:linear-gradient(160deg,#16443d,#0d2b27);color:#f7f1e3;cursor:pointer;box-shadow:inset 0 0 0 1px rgba(201,162,39,.55);transition:transform .15s ease,opacity .2s ease}
   .comments-submit:hover{transform:translateY(-1px)}
   .comments-submit:active{transform:scale(.97)}
@@ -24,6 +24,8 @@
   .comments-status.is-success{display:block;color:#166534}
   .comments-status.is-error{display:block;color:#b91c1c}
   .comments-honeypot{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
+  @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.comment{background-color:rgba(252,248,238,.96)}}
+  @media (prefers-reduced-transparency:reduce){.comment,.comments-form input[type="text"],.comments-form textarea{-webkit-backdrop-filter:none;backdrop-filter:none}.comment{background-color:rgba(252,248,238,.97)}}
   @media (prefers-reduced-motion:reduce){.comments-submit{transition:none}.comments-submit:hover,.comments-submit:active{transform:none}}
 </style>
 <section class="comments" id="comments" data-target-type="{{ commentTargetType }}" data-target-id="{{ commentTargetId }}" aria-label="نظرات">

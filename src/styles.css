@@ -944,3 +944,346 @@ input[type="range"].audio-range::-moz-range-thumb {
       linear-gradient(160deg, #16443d, #0d2b27);
   }
 }
+
+/* =====================================================================
+   مدل گلس مدرن (Liquid Glass) — سیستم متریال یکپارچه‌ی کل قالب
+   ایده‌ها از کتابخانه‌های امروز (Spell/Magic/Cult/Smooth UI و طرح‌های
+   شیشه‌ای LaunchSrc) گرفته و با CSS خالص، هماهنگ با پالت کاغذ/جنگل/طلایی
+   بازسازی شده‌اند. یک متریال، همه‌جا: کارت، پنل، داک، پلیر، مودال، ورودی.
+   ===================================================================== */
+:root {
+  --glass-bg: rgba(255, 253, 246, 0.52);
+  --glass-bg-strong: rgba(255, 253, 246, 0.72);
+  --glass-bg-soft: rgba(255, 255, 255, 0.38);
+  --glass-border: rgba(255, 255, 255, 0.65);
+  --glass-edge: rgba(13, 43, 39, 0.10);
+  --glass-highlight: rgba(255, 255, 255, 0.85);
+  --glass-shadow: 0 18px 40px -18px rgba(13, 43, 39, 0.30), 0 4px 14px -6px rgba(13, 43, 39, 0.14);
+  --glass-blur: blur(16px) saturate(1.55);
+  --glass-radius: 26px;
+  --ink: #22312c;
+  --ink-muted: #4c5d55;
+}
+.dark {
+  --glass-bg: rgba(16, 48, 43, 0.46);
+  --glass-bg-strong: rgba(13, 42, 38, 0.68);
+  --glass-bg-soft: rgba(255, 255, 255, 0.07);
+  --glass-border: rgba(255, 255, 255, 0.16);
+  --glass-edge: rgba(0, 0, 0, 0.35);
+  --glass-highlight: rgba(255, 255, 255, 0.20);
+  --glass-shadow: 0 20px 44px -18px rgba(0, 0, 0, 0.65), 0 4px 14px -6px rgba(0, 0, 0, 0.4);
+  --ink: #eef6f0;
+  --ink-muted: rgba(209, 250, 229, 0.72);
+}
+
+/* --- پس‌زمینه‌ی شفق قطبی: رنگ پشت شیشه تا شیشه خوانا شود --- */
+body.paper-bg {
+  background:
+    radial-gradient(58rem 34rem at 88% -8%, rgba(201, 162, 39, 0.34), transparent 62%),
+    radial-gradient(46rem 32rem at -10% 22%, rgba(20, 120, 100, 0.26), transparent 60%),
+    radial-gradient(40rem 30rem at 108% 68%, rgba(45, 160, 140, 0.20), transparent 62%),
+    radial-gradient(36rem 26rem at 30% 112%, rgba(227, 197, 102, 0.26), transparent 60%),
+    linear-gradient(165deg, #f8f2e4 0%, #f1e8d2 52%, #e7dcbf 100%);
+  background-attachment: fixed;
+  color: var(--ink);
+}
+html.dark body.paper-bg {
+  background:
+    radial-gradient(58rem 34rem at 88% -8%, rgba(201, 162, 39, 0.20), transparent 62%),
+    radial-gradient(46rem 32rem at -10% 22%, rgba(16, 110, 92, 0.34), transparent 60%),
+    radial-gradient(40rem 30rem at 108% 68%, rgba(20, 130, 115, 0.24), transparent 62%),
+    radial-gradient(36rem 26rem at 30% 112%, rgba(140, 110, 30, 0.18), transparent 60%),
+    linear-gradient(165deg, #06120f 0%, #0a201b 55%, #061713 100%);
+  background-attachment: fixed;
+  color: var(--ink);
+}
+/* حباب‌های نور شناور بسیار آرام */
+body.paper-bg::before {
+  content: "";
+  position: fixed;
+  inset: -18vmax;
+  z-index: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(34vmax 34vmax at 18% 24%, rgba(52, 180, 150, 0.20), transparent 65%),
+    radial-gradient(30vmax 30vmax at 84% 78%, rgba(227, 197, 102, 0.22), transparent 65%);
+  filter: blur(30px);
+  animation: auroraDrift 46s ease-in-out infinite alternate;
+}
+.dark body.paper-bg::before {
+  background:
+    radial-gradient(34vmax 34vmax at 18% 24%, rgba(20, 150, 125, 0.22), transparent 65%),
+    radial-gradient(30vmax 30vmax at 84% 78%, rgba(201, 162, 39, 0.16), transparent 65%);
+}
+@keyframes auroraDrift {
+  from { transform: translate3d(-2.5%, -1.5%, 0) scale(1); }
+  to { transform: translate3d(2.5%, 2%, 0) scale(1.07); }
+}
+.app-shell { position: relative; z-index: 1; }
+html, body { overflow-x: clip; }
+
+/* --- متریال شیشه: یک تعریف، همه‌جا --- */
+.glass, .glass-card, .glass-panel, body .bento-card {
+  background-color: var(--glass-bg);
+  background-image: linear-gradient(155deg, rgba(255,255,255,0.34), rgba(255,255,255,0.05) 46%, rgba(201,162,39,0.07));
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--glass-shadow), inset 0 1px 0 var(--glass-highlight), inset 0 -1px 0 var(--glass-edge);
+}
+.dark .glass, .dark .glass-card, .dark .glass-panel, .dark body .bento-card {
+  background-image: linear-gradient(155deg, rgba(255,255,255,0.10), rgba(255,255,255,0.02) 46%, rgba(201,162,39,0.05));
+}
+.glass-strong, .glass-player, .glass-toast {
+  background-color: var(--glass-bg-strong);
+  -webkit-backdrop-filter: blur(18px) saturate(1.6);
+  backdrop-filter: blur(18px) saturate(1.6);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--glass-shadow), inset 0 1px 0 var(--glass-highlight);
+}
+.glass-soft {
+  background-color: var(--glass-bg-soft);
+  -webkit-backdrop-filter: blur(10px) saturate(1.4);
+  backdrop-filter: blur(10px) saturate(1.4);
+  border: 1px solid var(--glass-border);
+  box-shadow: inset 0 1px 0 var(--glass-highlight);
+}
+body .bento-card { border-radius: var(--glass-radius); }
+body .bento-card:hover {
+  border-color: rgba(201, 162, 39, 0.55);
+  box-shadow: 0 24px 46px -20px rgba(122, 94, 20, 0.42), inset 0 1px 0 var(--glass-highlight);
+}
+/* کارت‌های رندرشده با پس‌زمینه‌ی سفید/تیره‌ی یوتیلیتی هم شیشه می‌شوند */
+body main div[class~="bg-white"], body main article[class~="bg-white"],
+body main div[class*="dark:bg-[#0E2421]"], body main article[class*="dark:bg-[#0E2421]"] {
+  background-color: var(--glass-bg);
+  background-image: linear-gradient(155deg, rgba(255,255,255,0.30), rgba(255,255,255,0.04) 46%, rgba(201,162,39,0.06));
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+  border-color: var(--glass-border);
+  box-shadow: var(--glass-shadow), inset 0 1px 0 var(--glass-highlight);
+}
+.dark body main div[class~="bg-white"], .dark body main article[class~="bg-white"],
+.dark body main div[class*="dark:bg-[#0E2421]"], .dark body main article[class*="dark:bg-[#0E2421]"] {
+  background-image: linear-gradient(155deg, rgba(255,255,255,0.09), rgba(255,255,255,0.02) 46%, rgba(201,162,39,0.05));
+}
+/* کارت شعر: شیشه‌ی گرم با لبه‌ی طلایی */
+body .poem-paper {
+  background-color: var(--glass-bg);
+  background-image:
+    radial-gradient(circle at top left, rgba(201,162,39,0.14), transparent 55%),
+    linear-gradient(160deg, rgba(255,252,242,0.42), rgba(247,240,222,0.16));
+  border-right: 3px solid var(--gold);
+}
+/* نور دنبال‌کننده روی شیشه */
+@media (hover: hover) and (pointer: fine) {
+  body .spotlight-card {
+    background-image:
+      radial-gradient(260px circle at var(--mx) var(--my), rgba(201,162,39,0.20), transparent 65%),
+      linear-gradient(155deg, rgba(255,255,255,0.34), rgba(255,255,255,0.05) 46%, rgba(201,162,39,0.07));
+  }
+  .dark body .spotlight-card {
+    background-image:
+      radial-gradient(260px circle at var(--mx) var(--my), rgba(201,162,39,0.18), transparent 65%),
+      linear-gradient(155deg, rgba(255,255,255,0.10), rgba(255,255,255,0.02) 46%, rgba(201,162,39,0.05));
+  }
+  body .spotlight-card.bg-\[\#0D2B27\] {
+    background-image:
+      radial-gradient(260px circle at var(--mx) var(--my), rgba(201,162,39,0.24), transparent 65%),
+      linear-gradient(155deg, rgba(22,68,61,0.88), rgba(13,43,39,0.82));
+  }
+}
+
+/* --- سایدبار و هیرو: شیشه‌ی جنگلی تیره روی شفق --- */
+body .glass-sidebar {
+  background: linear-gradient(165deg, rgba(18,59,53,0.82), rgba(10,34,31,0.78));
+  -webkit-backdrop-filter: blur(18px) saturate(1.5);
+  backdrop-filter: blur(18px) saturate(1.5);
+  border: 1px solid rgba(255,255,255,0.16);
+  box-shadow: 0 24px 48px -20px rgba(7,25,23,0.55), inset 0 1px 0 rgba(255,255,255,0.22);
+}
+body .glass-hero {
+  background: linear-gradient(120deg, rgba(13,43,39,0.86), rgba(18,70,60,0.72) 55%, rgba(10,34,31,0.84));
+  -webkit-backdrop-filter: blur(16px) saturate(1.5);
+  backdrop-filter: blur(16px) saturate(1.5);
+  border: 1px solid rgba(255,255,255,0.18);
+  box-shadow: 0 28px 56px -22px rgba(7,25,23,0.6), inset 0 1px 0 rgba(255,255,255,0.24);
+}
+#hero_name {
+  font-size: clamp(2.4rem, 5.6vw, 3.5rem);
+  background: linear-gradient(100deg, #fffdf6 20%, #f3e2ac 55%, #e3c566 80%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: transparent;
+}
+#hero_tags span {
+  background: rgba(255,255,255,0.12) !important;
+  border: 1px solid rgba(255,255,255,0.22) !important;
+  -webkit-backdrop-filter: blur(8px) saturate(1.4);
+  backdrop-filter: blur(8px) saturate(1.4);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.35);
+}
+
+/* --- کنترل سگمنتی شیشه‌ای با نشانگر لغزان --- */
+.segmented { position: relative; }
+.segmented .seg-indicator {
+  position: absolute;
+  z-index: 0;
+  border-radius: 999px;
+  background: linear-gradient(155deg, rgba(22,68,61,0.92), rgba(13,43,39,0.9));
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.35), inset 0 0 0 1px rgba(201,162,39,0.5), 0 10px 20px -10px rgba(13,43,39,0.6);
+  transition: transform 0.42s cubic-bezier(0.22,1,0.36,1), width 0.42s cubic-bezier(0.22,1,0.36,1), height 0.42s cubic-bezier(0.22,1,0.36,1), opacity 0.25s ease;
+  pointer-events: none;
+  opacity: 0;
+}
+.dark .segmented .seg-indicator {
+  background: linear-gradient(155deg, rgba(52,211,153,0.92), rgba(16,185,129,0.9));
+}
+.segmented > button { position: relative; z-index: 1; }
+body .art-sub-btn, body .resume-sub-btn, body .cfilter-btn, body .adm-tab {
+  background-color: var(--glass-bg-soft);
+  background-image: linear-gradient(155deg, rgba(255,255,255,0.30), rgba(255,255,255,0.04));
+  -webkit-backdrop-filter: blur(10px) saturate(1.4);
+  backdrop-filter: blur(10px) saturate(1.4);
+  border: 1px solid var(--glass-border);
+  box-shadow: inset 0 1px 0 var(--glass-highlight);
+  color: var(--ink);
+  transition: color 0.25s ease, background-color 0.25s ease, transform 0.15s ease;
+}
+.dark body .art-sub-btn, .dark body .resume-sub-btn, .dark body .cfilter-btn, .dark body .adm-tab {
+  background-image: linear-gradient(155deg, rgba(255,255,255,0.10), rgba(255,255,255,0.02));
+}
+body .art-sub-btn.is-active, body .resume-sub-btn.is-active, body .cfilter-btn.is-active, body .adm-tab.is-active {
+  background-color: transparent;
+  background-image: none;
+  border-color: transparent;
+  box-shadow: none;
+  color: #f7f1e3;
+}
+.dark body .art-sub-btn.is-active, .dark body .resume-sub-btn.is-active,
+.dark body .cfilter-btn.is-active, .dark body .adm-tab.is-active { color: #071917; }
+body .art-sub-btn:active, body .resume-sub-btn:active, body .cfilter-btn:active { transform: scale(0.97); }
+
+/* ناوبری سایدبار: قرص شیشه‌ای */
+body .nav-btn { border: 1px solid transparent; transition: background-color .25s ease, color .25s ease, border-color .25s ease, transform .15s ease; }
+body .nav-btn:hover { background: rgba(255,255,255,0.10); border-color: rgba(255,255,255,0.16); }
+body .nav-btn.is-active {
+  background: linear-gradient(155deg, rgba(227,197,102,0.95), rgba(201,162,39,0.92));
+  color: #0d2b27;
+  border-color: rgba(255,255,255,0.4);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.65), 0 12px 24px -12px rgba(201,162,39,0.7);
+}
+body .nav-btn:active { transform: scale(0.98); }
+
+/* --- دکمه‌ها: طلایی‌شیشه‌ای اصلی، شیشه‌ی شبح ثانویه --- */
+body .hero-cta, body #miniPlayBtn {
+  background: linear-gradient(145deg, rgba(236,208,132,0.95), rgba(201,162,39,0.92));
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.7), 0 14px 28px -12px rgba(201,162,39,0.75);
+  border: 1px solid rgba(255,255,255,0.45);
+}
+body main button, body aside button { -webkit-tap-highlight-color: transparent; }
+body main button:focus-visible, body aside button:focus-visible,
+body a:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+
+/* --- ورودی‌های شیشه‌ای با حلقه‌ی فوکوس طلایی --- */
+body input[type="text"], body input[type="email"], body input[type="search"],
+body input[type="password"], body input[type="url"], body input[type="number"],
+body textarea, body select {
+  background-color: var(--glass-bg-soft) !important;
+  background-image: linear-gradient(155deg, rgba(255,255,255,0.32), rgba(255,255,255,0.05)) !important;
+  -webkit-backdrop-filter: blur(10px) saturate(1.4);
+  backdrop-filter: blur(10px) saturate(1.4);
+  border: 1px solid var(--glass-border) !important;
+  box-shadow: inset 0 1px 0 var(--glass-highlight), inset 0 2px 6px rgba(13,43,39,0.06);
+  color: var(--ink);
+  transition: border-color .2s ease, box-shadow .2s ease, background-color .2s ease;
+}
+.dark body input[type="text"], .dark body input[type="email"], .dark body input[type="search"],
+.dark body input[type="password"], .dark body input[type="url"], .dark body input[type="number"],
+.dark body textarea, .dark body select {
+  background-image: linear-gradient(155deg, rgba(255,255,255,0.09), rgba(255,255,255,0.02)) !important;
+}
+body input::placeholder, body textarea::placeholder { color: var(--ink-muted); opacity: 0.85; }
+body input[type="text"]:focus, body input[type="email"]:focus, body input[type="search"]:focus,
+body input[type="password"]:focus, body input[type="url"]:focus, body input[type="number"]:focus,
+body textarea:focus, body select:focus {
+  outline: none;
+  border-color: rgba(201,162,39,0.75) !important;
+  box-shadow: 0 0 0 3px rgba(201,162,39,0.28), inset 0 1px 0 var(--glass-highlight);
+}
+
+/* --- داک، پلیر، تست، مودال، لایت‌باکس --- */
+body .mob-dock {
+  background: var(--glass-bg-strong);
+  background-image: linear-gradient(155deg, rgba(255,255,255,0.35), rgba(255,255,255,0.05));
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--glass-shadow), inset 0 1px 0 var(--glass-highlight);
+}
+.dark body .mob-dock { background-image: linear-gradient(155deg, rgba(255,255,255,0.10), rgba(255,255,255,0.02)); }
+body .mob-nav-btn.is-active {
+  background: linear-gradient(155deg, rgba(22,68,61,0.95), rgba(13,43,39,0.92));
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.35), inset 0 0 0 1px rgba(201,162,39,0.55), 0 10px 20px -10px rgba(13,43,39,0.65);
+}
+body #miniPlayer {
+  background: linear-gradient(140deg, rgba(18,59,53,0.82), rgba(10,34,31,0.80));
+  border: 1px solid rgba(255,255,255,0.20);
+  box-shadow: 0 24px 48px -18px rgba(7,25,23,0.65), inset 0 1px 0 rgba(255,255,255,0.28);
+}
+body #shareToast {
+  background: linear-gradient(140deg, rgba(18,59,53,0.88), rgba(10,34,31,0.86));
+  color: #f7f1e3;
+  border: 1px solid rgba(255,255,255,0.22);
+  box-shadow: 0 20px 40px -16px rgba(7,25,23,0.6), inset 0 1px 0 rgba(255,255,255,0.3);
+}
+body #confirmModal, body #adminModal { background: rgba(7,22,19,0.45); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
+body #imageLightboxModal { background: rgba(4,12,10,0.78); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
+#lightboxImg { border: 1px solid rgba(255,255,255,0.25); box-shadow: 0 30px 60px -20px rgba(0,0,0,0.7); }
+
+/* قفسه‌ی موسیقی روی شیشه: تخته روشن‌تر و کپشن شیشه‌ای */
+body .shelf-board {
+  background: linear-gradient(180deg, rgba(227,197,102,0.85), rgba(160,125,45,0.9) 55%, rgba(110,84,25,0.95));
+  box-shadow: 0 16px 26px -12px rgba(84,64,15,0.55), inset 0 1px 0 rgba(255,252,242,0.7);
+}
+body .word-marquee { border-top-color: rgba(201,162,39,0.35); }
+
+/* اسکلتون لودینگ هم‌خانواده‌ی شیشه */
+#loadingBar .animate-pulse > div { background-color: rgba(13,43,39,0.10); }
+.dark #loadingBar .animate-pulse > div { background-color: rgba(255,255,255,0.10); }
+
+/* جدول‌ها و ردیف‌های داشبورد/ادمین */
+body table { border-collapse: separate; border-spacing: 0; }
+body thead th { background: var(--glass-bg-soft); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
+body tbody tr { transition: background-color .2s ease; }
+body tbody tr:hover { background: rgba(201,162,39,0.08); }
+
+/* --- دسترس‌پذیری و کارایی --- */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  :root { --glass-bg: rgba(252,248,238,0.94); --glass-bg-strong: rgba(252,248,238,0.97); --glass-bg-soft: rgba(255,255,255,0.9); }
+  .dark { --glass-bg: rgba(13,42,38,0.94); --glass-bg-strong: rgba(11,34,31,0.97); --glass-bg-soft: rgba(255,255,255,0.12); }
+}
+@media (prefers-reduced-transparency: reduce) {
+  :root { --glass-bg: rgba(252,248,238,0.96); --glass-bg-strong: rgba(252,248,238,0.98); --glass-bg-soft: rgba(255,255,255,0.94); --glass-blur: none; }
+  .dark { --glass-bg: rgba(13,42,38,0.96); --glass-bg-strong: rgba(11,34,31,0.98); --glass-bg-soft: rgba(20,55,50,0.94); }
+  body.paper-bg::before { display: none; }
+  .glass, .glass-card, .glass-panel, body .bento-card, .glass-strong, .glass-player,
+  body .glass-sidebar, body .glass-hero, body .mob-dock, body #miniPlayer {
+    -webkit-backdrop-filter: none; backdrop-filter: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  body.paper-bg::before { animation: none; }
+  .segmented .seg-indicator { transition: none; }
+  body .nav-btn, body .art-sub-btn, body .resume-sub-btn, body .cfilter-btn { transition: none; }
+  body .nav-btn:active, body .art-sub-btn:active, body .resume-sub-btn:active { transform: none; }
+}
+/* موبایل: بلور سبک‌تر برای کارایی، بدون سرریز افقی */
+@media (max-width: 640px) {
+  :root { --glass-blur: blur(13px) saturate(1.5); --glass-radius: 22px; }
+  body .glass-sidebar, body .glass-hero { -webkit-backdrop-filter: blur(14px) saturate(1.45); backdrop-filter: blur(14px) saturate(1.45); }
+}
+
+/* خوانایی متن کم‌رنگ روی شیشه */
+body .text-slate-500 { color: #46584f; }
+body .text-slate-400 { color: #5a6d63; }
+.dark body .text-slate-500, .dark body .text-slate-400 { color: rgba(209,250,229,0.75); }
