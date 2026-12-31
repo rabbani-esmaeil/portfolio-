@@ -1974,7 +1974,15 @@ function renderNotes() {
 function renderBook() {
   const el = document.getElementById('bookList');
   const items = SITE_DATA.book || [];
-  if (!items.length) { el.innerHTML = '<p class="text-slate-400 text-sm">اطلاعات کتاب در تب Book وارد نشده است.</p>'; return; }
+  if (!items.length) {
+    el.innerHTML = `
+      <div class="bento-card bg-white dark:bg-[#0E2421] border border-dashed border-[#D8C98A] dark:border-emerald-900/60 rounded-[26px] p-8 shadow-soft text-center space-y-3">
+        <div class="mx-auto w-16 h-20 rounded-r-md rounded-l-xl bg-emerald-50 dark:bg-emerald-950 flex items-center justify-center text-emerald-700 dark:text-emerald-300 book-cover-3d">${icon('book', 'w-8 h-8')}</div>
+        <h3 class="font-extrabold text-[#0D2B27] dark:text-white">کتابی در راه است</h3>
+        <p class="text-sm text-slate-500 dark:text-emerald-100/70 leading-7">هنوز کتابی اینجا ثبت نشده؛ به‌زودی اطلاعات کتاب و ترجمه در همین بخش منتشر می‌شود.</p>
+      </div>`;
+    return;
+  }
   el.innerHTML = items.map(b => {
     const coverUrl = safeUrl(b.cover_url);
     const buyUrl = safeUrl(b.buy_url);
