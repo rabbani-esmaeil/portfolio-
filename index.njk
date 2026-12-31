@@ -160,7 +160,7 @@
                   <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
                   <span>پروفایل حرفه‌ای و هنری</span>
                 </div>
-                <h2 id="hero_name" class="text-2xl md:text-3xl font-extrabold mb-2 tracking-tight">{{ siteName }}</h2>
+                <h2 id="hero_name" class="font-extrabold mb-2">{{ siteName }}</h2>
                 <p id="hero_bio" class="text-emerald-50/85 text-sm md:text-[15px] leading-relaxed mb-4 max-w-2xl">{{ siteBio }}</p>
                 <div id="hero_tags" class="flex flex-wrap justify-center md:justify-start gap-2 text-xs">
                   {% set tagLines = siteData.profile.tags | splitLines %}
@@ -176,7 +176,7 @@
                 </div>
 
                 <div class="mt-5 flex flex-wrap items-center justify-center md:justify-start gap-2.5">
-                  <button onclick="switchTab('resume')" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-2xl bg-emerald-400 hover:bg-emerald-300 text-[#071917] text-xs font-extrabold shadow-md transition">
+                  <button onclick="switchTab('resume')" class="hero-cta inline-flex items-center gap-2 px-5 py-2.5 rounded-full text-xs font-extrabold shadow-md transition hover:scale-[1.03]">
                     <svg width="16" height="16" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="14" x="2" y="7" rx="2" ry="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>
                     <span>مشاهده رزومه کامل</span>
                   </button>

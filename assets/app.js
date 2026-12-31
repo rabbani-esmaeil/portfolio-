@@ -607,6 +607,115 @@ function renderAll() {
   if (views) updateViewsDisplay(Number(views.count || 0));
 }
 
+// ================= قفسه‌ی موسیقی صفحه اصلی =================
+let SHELF_ACTIVE_ID = null;
+
+function shelfCaptionHtml(track, idx, total) {
+  const tid = escapeHtml(track.id);
+  const desc = String(track.description || '').replace(/\r?\n/g, ' • ').trim();
+  const plays = Number(track.plays) || 0;
+  return `
+    <div class="shelf-caption-in flex flex-wrap items-center gap-x-4 gap-y-3">
+      <div class="min-w-0 flex-1 basis-56">
+        <h3 class="font-extrabold text-lg md:text-xl text-[#0D2B27] dark:text-white truncate">
+          <a href="${itemUrl('music', track.id)}" class="hover:underline">${escapeHtml(track.title)}</a>
+        </h3>
+        ${desc ? `<p class="text-xs sm:text-sm text-slate-500 dark:text-slate-300 line-clamp-2 mt-1 leading-6">${escapeHtml(desc)}</p>` : ''}
+        <p class="shelf-index text-[11px] font-bold text-emerald-700 dark:text-emerald-400 mt-1.5">${toFaNum(idx + 1)} از ${toFaNum(total)}${plays ? ` • ${toFaNum(plays)} پخش` : ''}</p>
+      </div>
+      <div class="flex items-center gap-2 shrink-0">
+        <button type="button" onclick="stepShelfTrack(-1)" class="w-10 h-10 rounded-full border border-[#DCE7E2] dark:border-emerald-900 text-slate-600 dark:text-emerald-200 hover:border-[#c9a227] hover:text-[#0D2B27] dark:hover:text-white flex items-center justify-center transition" aria-label="قطعه قبلی">
+          <svg width="16" height="16" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
+        </button>
+        ${getTrackSrc(track) ? `
+          ${musicDownloadBtnHtml(track, true)}
+          <button type="button" onclick="toggleTrackPlay('${tid}')" data-card-play="${tid}" class="w-12 h-12 rounded-full bg-[#0D2B27] hover:bg-[#16443d] dark:bg-emerald-400 dark:hover:bg-emerald-300 text-white dark:text-[#071917] flex items-center justify-center shrink-0 shadow-md transition hover:scale-105" aria-label="پخش یا توقف ${escapeHtml(track.title)}">
+            ${icon('play', 'w-5 h-5')}
+          </button>
+        ` : ''}
+        <button type="button" onclick="stepShelfTrack(1)" class="w-10 h-10 rounded-full border border-[#DCE7E2] dark:border-emerald-900 text-slate-600 dark:text-emerald-200 hover:border-[#c9a227] hover:text-[#0D2B27] dark:hover:text-white flex items-center justify-center transition" aria-label="قطعه بعدی">
+          <svg width="16" height="16" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg>
+        </button>
+        <a href="${itemUrl('music', track.id)}" class="text-xs font-extrabold text-emerald-700 dark:text-emerald-400 hover:underline whitespace-nowrap">صفحه‌ی اثر ←</a>
+      </div>
+    </div>
+  `;
+}
+
+function shelfItems() {
+  return (SITE_DATA.music || []).filter(x => !isArchived(x));
+}
+
+function selectShelfTrack(id, focusItem = false) {
+  const items = shelfItems();
+  const idx = items.findIndex(x => String(x.id) === String(id));
+  if (idx < 0) return;
+  SHELF_ACTIVE_ID = items[idx].id;
+  document.querySelectorAll('[data-shelf-item]').forEach(btn => {
+    const active = btn.dataset.shelfItem === String(id);
+    btn.classList.toggle('is-active', active);
+    btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+    if (active) {
+      const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      btn.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'nearest', inline: 'nearest' });
+      if (focusItem) btn.focus({ preventScroll: true });
+    }
+  });
+  const caption = document.getElementById('shelfCaption');
+  if (caption) caption.innerHTML = shelfCaptionHtml(items[idx], idx, items.length);
+  syncAudioUI();
+}
+
+function stepShelfTrack(dir) {
+  const items = shelfItems();
+  if (!items.length) return;
+  const cur = Math.max(0, items.findIndex(x => String(x.id) === String(SHELF_ACTIVE_ID)));
+  const next = (cur + dir + items.length) % items.length;
+  selectShelfTrack(items[next].id);
+}
+
+function shelfKeyNav(event) {
+  // چیدمان راست‌به‌چپ است: کلید چپ یعنی قطعه بعدی روی قفسه
+  if (event.key === 'ArrowLeft') { event.preventDefault(); stepShelfTrack(1); }
+  else if (event.key === 'ArrowRight') { event.preventDefault(); stepShelfTrack(-1); }
+}
+
+function musicShelfBlock(musicItems) {
+  const active = musicItems.find(x => String(x.id) === String(SHELF_ACTIVE_ID)) || musicItems[0];
+  SHELF_ACTIVE_ID = active.id;
+  const activeIdx = musicItems.indexOf(active);
+  const itemsHtml = musicItems.map(track => {
+    const cover = safeUrl(track.cover_url);
+    const isActive = String(track.id) === String(active.id);
+    return `
+      <button type="button" data-shelf-item="${escapeHtml(track.id)}" onclick="selectShelfTrack('${escapeHtml(track.id)}')"
+        class="shelf-item${isActive ? ' is-active' : ''}" aria-pressed="${isActive ? 'true' : 'false'}"
+        aria-label="انتخاب قطعه ${escapeHtml(track.title)}">
+        ${cover
+          ? `<img src="${escapeHtml(cover)}" alt="" loading="lazy">`
+          : `<span class="absolute inset-0 flex items-center justify-center text-emerald-200/80">${icon('music', 'w-7 h-7')}</span>`}
+        <span class="shelf-spine-title" aria-hidden="true">${escapeHtml(track.title)}</span>
+        <span class="shelf-playing-dot" aria-hidden="true"></span>
+      </button>
+    `;
+  }).join('');
+  return `
+    <div class="lg:col-span-12 bento-card music-shelf bg-white dark:bg-[#0E2421] border border-[#DCE7E2] dark:border-emerald-900/60 rounded-[26px] px-5 pt-5 pb-5 md:px-7 shadow-soft">
+      <div class="flex items-center justify-between gap-2">
+        <span class="inline-flex items-center gap-1.5 text-xs font-extrabold text-emerald-700 dark:text-emerald-400">${icon('music', 'w-4 h-4')}<span>قفسه‌ی موسیقی</span></span>
+        <button onclick="switchTab('art'); switchArtSubTab('music')" class="text-xs font-bold text-slate-500 hover:text-[#0D2B27] dark:text-emerald-200/70 dark:hover:text-emerald-300">همه آثار ←</button>
+      </div>
+      <div class="shelf-stage no-scrollbar" role="group" aria-label="قطعات موسیقی روی قفسه" onkeydown="shelfKeyNav(event)">
+        ${itemsHtml}
+      </div>
+      <div class="shelf-board" aria-hidden="true"></div>
+      <div class="shelf-caption-mask mt-4" aria-live="polite">
+        <div id="shelfCaption">${shelfCaptionHtml(active, activeIdx, musicItems.length)}</div>
+      </div>
+    </div>
+  `;
+}
+
 function renderHome() {
   const quickEl = document.getElementById('homeQuickStats');
   const showcaseEl = document.getElementById('homeShowcase');
@@ -636,7 +745,6 @@ function renderHome() {
     </button>
   `).join('');
 
-  const topTrack = musicItems[0];
   const topNote = noteItems[0];
   const topRole = resumeItems[0];
   const topBook = bookItems[0];
@@ -644,39 +752,9 @@ function renderHome() {
 
   const blocks = [];
 
-  if (topTrack) {
-    const cover = safeUrl(topTrack.cover_url);
-    const tid = escapeHtml(topTrack.id);
-    blocks.push(`
-      <div class="lg:col-span-6 bento-card bg-white dark:bg-[#0E2421] border border-[#DCE7E2] dark:border-emerald-900/60 rounded-[26px] p-5 shadow-soft flex flex-col justify-between gap-4">
-        <div class="flex items-center justify-between gap-2">
-          <span class="inline-flex items-center gap-1.5 text-xs font-extrabold text-emerald-700 dark:text-emerald-400">${icon('music', 'w-4 h-4')}<span>برگزیده موسیقی</span></span>
-          <button onclick="switchTab('art'); switchArtSubTab('music')" class="text-xs font-bold text-slate-500 hover:text-[#0D2B27] dark:text-emerald-200/70 dark:hover:text-emerald-300">همه آثار ←</button>
-        </div>
-        <div class="flex items-center gap-4">
-          ${cover
-            ? `<div class="relative w-24 h-24 md:w-28 md:h-28 rounded-2xl bg-[#E9F0ED] dark:bg-[#071614] overflow-hidden shrink-0 shadow-md flex items-center justify-center p-1">
-                 <img src="${escapeHtml(cover)}" aria-hidden="true" class="absolute inset-0 w-full h-full object-cover blur-md scale-125 opacity-45">
-                 <img src="${escapeHtml(cover)}" alt="${escapeHtml(topTrack.title)}" data-cover-for="${tid}" class="cover-spin relative z-10 w-full h-full object-contain rounded-xl">
-               </div>`
-            : `<div class="w-20 h-20 rounded-2xl bg-emerald-50 dark:bg-emerald-950 flex items-center justify-center text-emerald-700 dark:text-emerald-300 shrink-0">${icon('music', 'w-7 h-7')}</div>`}
-          <div class="min-w-0 flex-1">
-            <h3 class="font-extrabold text-base text-[#0D2B27] dark:text-white truncate"><a href="${itemUrl('music', topTrack.id)}" class="hover:underline">${escapeHtml(topTrack.title)}</a></h3>
-            <p class="text-xs text-slate-500 dark:text-slate-300 line-clamp-2 mt-1 leading-6">${escapeHtml(String(topTrack.description || '').replace(/\r?\n/g, ' • '))}</p>
-          </div>
-          ${getTrackSrc(topTrack) ? `
-            <div class="flex items-center gap-1.5 shrink-0">
-              ${musicDownloadBtnHtml(topTrack, true)}
-              <button type="button" onclick="toggleTrackPlay('${tid}')" data-card-play="${tid}" class="w-11 h-11 rounded-full bg-[#0D2B27] hover:bg-[#16443d] dark:bg-emerald-400 dark:hover:bg-emerald-300 text-white dark:text-[#071917] flex items-center justify-center shrink-0 shadow-md transition hover:scale-105" aria-label="پخش">
-                ${icon('play', 'w-4 h-4')}
-              </button>
-            </div>
-          ` : ''}
-        </div>
-      </div>
-    `);
+  if (musicItems.length) {
+    blocks.push(musicShelfBlock(musicItems));
   }
-
   if (topNote) {
     blocks.push(`
       <div class="lg:col-span-6 bento-card bg-white dark:bg-[#0E2421] border border-[#DCE7E2] dark:border-emerald-900/60 rounded-[26px] p-5 shadow-soft flex flex-col justify-between gap-3">
@@ -698,7 +776,7 @@ function renderHome() {
 
   if (topRole) {
     blocks.push(`
-      <div class="lg:col-span-7 bento-card bg-white dark:bg-[#0E2421] border border-[#DCE7E2] dark:border-emerald-900/60 rounded-[26px] p-5 shadow-soft flex flex-col justify-between gap-3">
+      <div class="lg:col-span-6 bento-card bg-white dark:bg-[#0E2421] border border-[#DCE7E2] dark:border-emerald-900/60 rounded-[26px] p-5 shadow-soft flex flex-col justify-between gap-3">
         <div class="flex items-center justify-between gap-2">
           <span class="inline-flex items-center gap-1.5 text-xs font-extrabold text-emerald-700 dark:text-emerald-400">${icon('briefcase', 'w-4 h-4')}<span>جایگاه فعلی</span></span>
           <button onclick="switchTab('resume')" class="text-xs font-bold text-slate-500 hover:text-[#0D2B27] dark:text-emerald-200/70 dark:hover:text-emerald-300">رزومه کامل ←</button>
@@ -719,7 +797,7 @@ function renderHome() {
     if (topBook) {
       const bCover = safeUrl(topBook.cover_url);
       blocks.push(`
-        <div class="lg:col-span-5 bento-card bg-white dark:bg-[#0E2421] border border-[#DCE7E2] dark:border-emerald-900/60 rounded-[26px] p-5 shadow-soft flex flex-col justify-between gap-3">
+        <div class="${topPoem ? 'lg:col-span-5' : 'lg:col-span-12'} bento-card bg-white dark:bg-[#0E2421] border border-[#DCE7E2] dark:border-emerald-900/60 rounded-[26px] p-5 shadow-soft flex flex-col justify-between gap-3">
           <div class="flex items-center justify-between gap-2">
             <span class="inline-flex items-center gap-1.5 text-xs font-extrabold text-emerald-700 dark:text-emerald-400">${icon('book', 'w-4 h-4')}<span>کتاب و ترجمه</span></span>
             <button onclick="switchTab('book')" class="text-xs font-bold text-slate-500 hover:text-[#0D2B27] dark:text-emerald-200/70 dark:hover:text-emerald-300">مشاهده ←</button>
@@ -737,14 +815,14 @@ function renderHome() {
       `);
     } else if (topPoem) {
       blocks.push(`
-        <div class="lg:col-span-5 bento-card bg-white dark:bg-[#0E2421] border border-[#DCE7E2] dark:border-emerald-900/60 rounded-[26px] p-5 shadow-soft flex flex-col justify-between gap-3">
+        <div class="lg:col-span-7 bento-card poem-paper bg-white dark:bg-[#0E2421] border border-[#DCE7E2] dark:border-emerald-900/60 rounded-[26px] p-6 md:p-8 shadow-soft flex flex-col justify-between gap-3">
           <div class="flex items-center justify-between gap-2">
             <span class="inline-flex items-center gap-1.5 text-xs font-extrabold text-emerald-700 dark:text-emerald-400">${icon('feather', 'w-4 h-4')}<span>برگزیده شعر</span></span>
             <button onclick="switchTab('art'); switchArtSubTab('poems')" class="text-xs font-bold text-slate-500 hover:text-[#0D2B27] dark:text-emerald-200/70 dark:hover:text-emerald-300">همه اشعار ←</button>
           </div>
           <div>
-            <h3 class="font-extrabold text-sm text-[#0D2B27] dark:text-white mb-1"><a href="${itemUrl('poems', topPoem.id)}" class="hover:underline">${escapeHtml(topPoem.title)}</a></h3>
-            <p class="text-xs text-slate-600 dark:text-slate-300 line-clamp-3 leading-7 whitespace-pre-line">${escapeHtml(topPoem.content)}</p>
+            <h3 class="font-extrabold text-lg text-[#0D2B27] dark:text-white text-center mb-2"><a href="${itemUrl('poems', topPoem.id)}" class="hover:underline">${escapeHtml(topPoem.title)}</a></h3>
+            <p class="poem-text text-sm md:text-[15px] text-slate-700 dark:text-slate-200 text-center line-clamp-4 max-w-2xl mx-auto">${escapeHtml(topPoem.content)}</p>
           </div>
         </div>
       `);
@@ -949,6 +1027,9 @@ function syncAudioUI() {
   }
   if (miniTime) miniTime.textContent = timeStr;
 
+  document.querySelectorAll('[data-shelf-item]').forEach(btn => {
+    btn.classList.toggle('is-playing', !!isPlaying && btn.dataset.shelfItem === activeId);
+  });
   document.querySelectorAll('[data-cover-for]').forEach(img => {
     img.classList.toggle('is-playing-cover', !!isPlaying && img.dataset.coverFor === activeId);
   });
