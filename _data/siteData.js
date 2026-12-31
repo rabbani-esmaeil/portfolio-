@@ -33,6 +33,22 @@ const VIDEO_DESCRIPTION_FALLBACKS = {
   ].join("\n\n")
 };
 
+
+// The translated book, restored from its Digikala listing after it dropped
+// out of the API data. Used only while the API book list is empty; a book
+// entered in the admin panel takes precedence.
+const BOOK_FALLBACK = [{
+  id: "book_inertial_navigation",
+  title: "اصول ناوبری اینرسی، مکان‌یابی ماهواره‌ای و تلفیق آن‌ها",
+  publisher: "سازمان جهاد دانشگاهی تهران",
+  year: "",
+  summary: "ترجمه‌ی محمدعلی امیری آتشگاه و سید اسماعیل ربانی از اثر جمعی از نویسندگان. کتاب دانشگاهی در ۲۸۲ صفحه، با جلد شومیز و قطع وزیری، به اصول ناوبری اینرسی، مکان‌یابی ماهواره‌ای و تلفیق این دو سامانه می‌پردازد. شابک: 9786001332395",
+  cover_url: "https://dkstatics-public.digikala.com/digikala-products/8ee73a5396a0d2c3c700b4bc611b78654594cdeb_1732090345.jpg?x-oss-process=image/resize,m_lfit,h_800,w_800/quality,q_90",
+  buy_url: "https://www.digikala.com/product/dkp-17461470/",
+  status: "published",
+  views: 0
+}];
+
 // Drive-hosted images mirrored into assets/images at build time so visitors
 // load them from this site's own domain instead of Google image hosting,
 // which is slow or unreachable on some networks. Keep this list in sync
@@ -142,6 +158,8 @@ module.exports = async function () {
       video.description = fallback;
     }
   }
+
+  if (!data.book.length) data.book = BOOK_FALLBACK;
 
   const contentCount = PUBLIC_ARRAY_FIELDS.reduce((sum, field) => sum + data[field].length, 0);
   if (contentCount === 0 && !data.profile.name) {
