@@ -11,11 +11,26 @@ eleventyComputed:
   sectionUrl: "/#art"
 ---
 {% include "item-head.njk" %}
-  <h1>{{ track.title }}</h1>
-  <p class="meta">{{ track.date }}</p>
-  {% if track.cover_url %}<img class="cover" src="{{ track.cover_url | localImage }}" alt="{{ track.title }}" />{% endif %}
-  {% if track.audio_url %}<audio controls preload="none" src="{{ track.audio_url }}"></audio>{% endif %}
-  {% for line in track.description | splitLines %}<p>{{ line }}</p>{% endfor %}
+    <header class="item-header">
+      <p class="eyebrow">{{ sectionTitle }}</p>
+      <h1 class="item-title">{{ track.title }}</h1>
+      {% if track.date %}<p class="meta"><time>{{ track.date | faDate }}</time></p>{% endif %}
+      <div class="ornament" aria-hidden="true"><span></span></div>
+    </header>
+    {% if track.cover_url or track.audio_url %}
+    <figure class="media">
+      {% if track.cover_url %}<img class="cover" src="{{ track.cover_url | localImage }}" alt="{{ track.title }}" />{% endif %}
+      {% if track.audio_url %}<audio controls preload="none" src="{{ track.audio_url }}"></audio>{% endif %}
+    </figure>
+    {% endif %}
+    <div class="prose">
+      {% for line in track.description | splitLines %}<p>{{ line }}</p>{% endfor %}
+    </div>
+    <footer class="item-footer">
+      <a class="back-btn" href="{{ sectionUrl }}"><span aria-hidden="true">→</span> بازگشت به {{ sectionTitle }}</a>
+      <span class="footer-name">اسماعیل ربانی</span>
+    </footer>
+  </article>
 </main>
 </body>
 </html>

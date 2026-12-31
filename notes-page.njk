@@ -11,12 +11,23 @@ eleventyComputed:
   sectionUrl: "/#notes"
 ---
 {% include "item-head.njk" %}
-  <h1>{{ note.title }}</h1>
-  <p class="meta">{{ note.date }}{% if note.tag %} | {{ note.tag }}{% endif %}</p>
-  {% if note.summary %}<p><strong>{{ note.summary }}</strong></p>{% endif %}
-  {% for line in note.content | splitLines %}<p>{{ line }}</p>{% endfor %}
+    <header class="item-header">
+      <p class="eyebrow">{{ sectionTitle }}</p>
+      <h1 class="item-title">{{ note.title }}</h1>
+      <p class="meta">{% if note.date %}<time>{{ note.date | faDate }}</time>{% endif %}{% if note.tag %}<span class="tag-chip">{{ note.tag }}</span>{% endif %}</p>
+      <div class="ornament" aria-hidden="true"><span></span></div>
+    </header>
+    {% if note.summary %}<p class="lede">{{ note.summary }}</p>{% endif %}
+    <div class="prose">
+      {% for line in note.content | splitLines %}<p>{{ line }}</p>{% endfor %}
+    </div>
 {% set commentTargetType = "note" %}{% set commentTargetId = note.id %}
 {% include "comments.njk" %}
+    <footer class="item-footer">
+      <a class="back-btn" href="{{ sectionUrl }}"><span aria-hidden="true">→</span> بازگشت به {{ sectionTitle }}</a>
+      <span class="footer-name">اسماعیل ربانی</span>
+    </footer>
+  </article>
 </main>
 </body>
 </html>

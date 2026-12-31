@@ -1,7 +1,7 @@
 {# بخش نظرات صفحه‌های مستقل یادداشت و شعر — نیازمند commentTargetType و commentTargetId #}
 <style>
   @font-face{font-family:"Vazirmatn";src:url("/assets/fonts/Vazirmatn-Variable.woff2") format("woff2");font-weight:100 900;font-style:normal;font-display:swap}
-  .comments{font-family:"Vazirmatn",Tahoma,Arial,sans-serif;margin-top:48px;padding-top:28px;border-top:1px solid rgba(201,162,39,.45)}
+  .comments{font-family:"Vazirmatn",Tahoma,Arial,sans-serif;width:100%;max-width:680px;margin:48px auto 0;padding-top:28px;border-top:1px solid rgba(201,162,39,.45)}
   .comments h2{font-size:20px;color:#0D2B27;margin:0 0 18px;line-height:1.6}
   .comments-count{color:#8a6d2f;font-size:15px;font-weight:700}
   .comments-list{display:flex;flex-direction:column;gap:12px;margin-bottom:26px}
@@ -13,7 +13,7 @@
   .comment-reply-label{font-weight:800;color:#8a6d2f}
   .comments-form{display:flex;flex-direction:column;gap:10px}
   .comments-form label{font-size:13px;font-weight:700;color:#0D2B27}
-  .comments-form input[type="text"],.comments-form textarea{font:inherit;font-size:14px;line-height:1.8;width:100%;box-sizing:border-box;padding:10px 14px;border:1px solid #DCE7E2;border-radius:14px;background:#fff;color:#1e293b}
+  .comments-form input[type="text"],.comments-form textarea{font:inherit;font-size:14px;line-height:1.8;width:100%;box-sizing:border-box;padding:10px 14px;border:1px solid #DCE7E2;border-radius:14px;background:rgba(255,255,255,.78);color:#1e293b}
   .comments-form textarea{min-height:96px;resize:vertical}
   .comments-form input:focus,.comments-form textarea:focus{outline:2px solid rgba(201,162,39,.65);outline-offset:1px;border-color:#c9a227}
   .comments-submit{align-self:flex-start;font:inherit;font-size:14px;font-weight:800;padding:10px 28px;border:0;border-radius:999px;background:linear-gradient(160deg,#16443d,#0d2b27);color:#f7f1e3;cursor:pointer;box-shadow:inset 0 0 0 1px rgba(201,162,39,.55);transition:transform .15s ease,opacity .2s ease}

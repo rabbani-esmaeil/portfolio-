@@ -11,11 +11,22 @@ eleventyComputed:
   sectionUrl: "/#art"
 ---
 {% include "item-head.njk" %}
-  <h1>{{ poem.title }}</h1>
-  <p class="meta">{{ poem.date }}</p>
-  {% for line in poem.content | splitLines %}<p>{{ line }}</p>{% endfor %}
+    <header class="item-header">
+      <p class="eyebrow">{{ sectionTitle }}</p>
+      <h1 class="item-title">{{ poem.title }}</h1>
+      {% if poem.date %}<p class="meta"><time>{{ poem.date | faDate }}</time></p>{% endif %}
+      <div class="ornament" aria-hidden="true"><span></span></div>
+    </header>
+    <div class="poem-body">
+      {% for line in poem.content | splitLines %}<p>{{ line }}</p>{% endfor %}
+    </div>
 {% set commentTargetType = "poem" %}{% set commentTargetId = poem.id %}
 {% include "comments.njk" %}
+    <footer class="item-footer">
+      <a class="back-btn" href="{{ sectionUrl }}"><span aria-hidden="true">→</span> بازگشت به {{ sectionTitle }}</a>
+      <span class="footer-name">اسماعیل ربانی</span>
+    </footer>
+  </article>
 </main>
 </body>
 </html>

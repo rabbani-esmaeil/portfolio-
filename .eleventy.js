@@ -37,6 +37,38 @@ module.exports = function (eleventyConfig) {
     return String(value || "").split(/\r?\n\s*\r?\n/)[0].trim();
   });
 
+  // Human Persian date for detail pages. Data arrives in three shapes:
+  // already-Persian strings («۱۴ آذر ۱۴۰۵», passed through), ISO-like strings
+  // whose Y/M/D are already Jalali («1405-09-13T20:34:16.000Z» -> «۱۳ آذر ۱۴۰۵»),
+  // and Gregorian ISO dates (converted with the fa-IR calendar).
+  eleventyConfig.addFilter("faDate", function (value) {
+    const raw = String(value || "").trim();
+    if (!raw) return "";
+    const faDigits = s => String(s).replace(/\d/g, d => "۰۱۲۳۴۵۶۷۸۹"[d]);
+    // Bare year (book pages): just Persian digits.
+    if (/^\d{4}$/.test(raw)) return faDigits(raw);
+    const iso = raw.match(/^(\d{4})-(\d{1,2})-(\d{1,2})(?:[T ].*)?$/);
+    if (!iso) return raw;
+    const year = Number(iso[1]);
+    const month = Number(iso[2]);
+    const day = Number(iso[3]);
+    if (year > 1300 && year < 1500) {
+      const months = ["فروردین", "اردیبهشت", "خرداد", "تیر", "مرداد", "شهریور",
+        "مهر", "آبان", "آذر", "دی", "بهمن", "اسفند"];
+      if (month < 1 || month > 12 || day < 1 || day > 31) return raw;
+      return faDigits(day) + " " + months[month - 1] + " " + faDigits(year);
+    }
+    if (year > 1900) {
+      const date = new Date(Date.UTC(year, month - 1, day));
+      if (!Number.isNaN(date.getTime())) {
+        return new Intl.DateTimeFormat("fa-IR", {
+          day: "numeric", month: "long", year: "numeric", timeZone: "UTC"
+        }).format(date);
+      }
+    }
+    return raw;
+  });
+
   eleventyConfig.addFilter("splitLines", function (value) {
     return String(value || "")
       .split(/\r?\n/)

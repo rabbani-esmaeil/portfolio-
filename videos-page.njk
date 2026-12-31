@@ -11,16 +11,29 @@ eleventyComputed:
   sectionUrl: "/#art"
 ---
 {% include "item-head.njk" %}
-  <h1>{{ video.title }}</h1>
-  <p class="meta">{{ video.date }}</p>
-  {% set embedUrl = video.video_url | videoEmbedUrl %}
-  {% if embedUrl %}
-  <div style="position:relative;width:100%;aspect-ratio:16/9;background:#000;border-radius:16px;overflow:hidden;margin:16px 0">
-    <iframe src="{{ embedUrl }}" title="{{ video.title }}" loading="lazy" style="position:absolute;inset:0;width:100%;height:100%;border:0" allow="autoplay; fullscreen" allowfullscreen></iframe>
-  </div>
-  {% endif %}
-  {% for line in video.description | splitLines %}<p>{{ line }}</p>{% endfor %}
-  {% if video.video_url %}<p><a href="{{ video.video_url }}" target="_blank" rel="noopener noreferrer">تماشای ویدیو</a></p>{% endif %}
+    <header class="item-header">
+      <p class="eyebrow">{{ sectionTitle }}</p>
+      <h1 class="item-title">{{ video.title }}</h1>
+      {% if video.date %}<p class="meta"><time>{{ video.date | faDate }}</time></p>{% endif %}
+      <div class="ornament" aria-hidden="true"><span></span></div>
+    </header>
+    {% set embedUrl = video.video_url | videoEmbedUrl %}
+    {% if embedUrl %}
+    <figure class="media">
+      <div class="video-frame">
+        <iframe src="{{ embedUrl }}" title="{{ video.title }}" loading="lazy" allow="autoplay; fullscreen" allowfullscreen></iframe>
+      </div>
+    </figure>
+    {% endif %}
+    <div class="prose">
+      {% for line in video.description | splitLines %}<p>{{ line }}</p>{% endfor %}
+    </div>
+    {% if video.video_url %}<p class="watch-row"><a class="watch-link" href="{{ video.video_url }}" target="_blank" rel="noopener noreferrer">تماشای ویدیو</a></p>{% endif %}
+    <footer class="item-footer">
+      <a class="back-btn" href="{{ sectionUrl }}"><span aria-hidden="true">→</span> بازگشت به {{ sectionTitle }}</a>
+      <span class="footer-name">اسماعیل ربانی</span>
+    </footer>
+  </article>
 </main>
 </body>
 </html>

@@ -11,10 +11,25 @@ eleventyComputed:
   sectionUrl: "/#book"
 ---
 {% include "item-head.njk" %}
-  <h1>{{ book.title }}</h1>
-  <p class="meta">{{ book.publisher }}{% if book.year %} | {{ book.year }}{% endif %}</p>
-  {% if book.cover_url %}<img class="cover" src="{{ book.cover_url | localImage }}" alt="{{ book.title }}" />{% endif %}
-  {% for line in book.summary | splitLines %}<p>{{ line }}</p>{% endfor %}
+    <header class="item-header">
+      <p class="eyebrow">{{ sectionTitle }}</p>
+      <h1 class="item-title">{{ book.title }}</h1>
+      {% if book.publisher or book.year %}<p class="meta">{% if book.publisher %}<span>{{ book.publisher }}</span>{% endif %}{% if book.year %}<span class="tag-chip">{{ book.year | faDate }}</span>{% endif %}</p>{% endif %}
+      <div class="ornament" aria-hidden="true"><span></span></div>
+    </header>
+    {% if book.cover_url %}
+    <figure class="media">
+      <img class="cover cover-book" src="{{ book.cover_url | localImage }}" alt="{{ book.title }}" />
+    </figure>
+    {% endif %}
+    <div class="prose">
+      {% for line in book.summary | splitLines %}<p>{{ line }}</p>{% endfor %}
+    </div>
+    <footer class="item-footer">
+      <a class="back-btn" href="{{ sectionUrl }}"><span aria-hidden="true">→</span> بازگشت به {{ sectionTitle }}</a>
+      <span class="footer-name">اسماعیل ربانی</span>
+    </footer>
+  </article>
 </main>
 </body>
 </html>
