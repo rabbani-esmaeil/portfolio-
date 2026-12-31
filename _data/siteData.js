@@ -44,7 +44,7 @@ const BOOK_FALLBACK = [{
   year: "",
   summary: "ترجمه‌ی محمدعلی امیری آتشگاه و سید اسماعیل ربانی از اثر جمعی از نویسندگان. کتاب دانشگاهی در ۲۸۲ صفحه، با جلد شومیز و قطع وزیری، به اصول ناوبری اینرسی، مکان‌یابی ماهواره‌ای و تلفیق این دو سامانه می‌پردازد. شابک: 9786001332395",
   cover_url: "https://dkstatics-public.digikala.com/digikala-products/8ee73a5396a0d2c3c700b4bc611b78654594cdeb_1732090345.jpg?x-oss-process=image/resize,m_lfit,h_800,w_800/quality,q_90",
-  buy_url: "https://www.digikala.com/product/dkp-17461470/",
+  buy_url: "",
   status: "published",
   views: 0
 }];
