@@ -6,15 +6,21 @@ pagination:
 permalink: "videos/{{ video.id }}/index.html"
 eleventyComputed:
   itemTitle: "{{ video.title }}"
-  itemDescription: "{{ video.description or video.title }}"
+  itemDescription: "{{ (video.description | firstParagraph) or video.title }}"
   sectionTitle: "ویدیوها"
   sectionUrl: "/#art"
 ---
 {% include "item-head.njk" %}
   <h1>{{ video.title }}</h1>
   <p class="meta">{{ video.date }}</p>
+  {% set embedUrl = video.video_url | videoEmbedUrl %}
+  {% if embedUrl %}
+  <div style="position:relative;width:100%;aspect-ratio:16/9;background:#000;border-radius:16px;overflow:hidden;margin:16px 0">
+    <iframe src="{{ embedUrl }}" title="{{ video.title }}" loading="lazy" style="position:absolute;inset:0;width:100%;height:100%;border:0" allow="autoplay; fullscreen" allowfullscreen></iframe>
+  </div>
+  {% endif %}
   {% for line in video.description | splitLines %}<p>{{ line }}</p>{% endfor %}
-  {% if video.video_url %}<p><a href="{{ video.video_url }}">تماشای ویدیو</a></p>{% endif %}
+  {% if video.video_url %}<p><a href="{{ video.video_url }}" target="_blank" rel="noopener noreferrer">تماشای ویدیو</a></p>{% endif %}
 </main>
 </body>
 </html>

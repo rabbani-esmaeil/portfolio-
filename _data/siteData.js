@@ -15,6 +15,24 @@ const PUBLIC_ARRAY_FIELDS = [
 
 const PUBLIC_PROFILE_FIELDS = ["name", "bio", "tags", "avatar_url", "resume_pdf_url"];
 
+// Fallback descriptions for video pages whose API description is empty,
+// so the independent video pages are not thin stubs. A description
+// entered in the admin panel always takes precedence over these.
+const VIDEO_DESCRIPTION_FALLBACKS = {
+  videos_1796540170810: [
+    "این اجرا مال یه شب توی کافه‌ست؛ مسابقه‌ی آنپلاگد موسیقی بود و دوستا و خونواده‌ام هم بودن. بین همه‌ی آهنگ‌هایی که می‌تونستم بخونم، «کلنل» رو انتخاب کردم؛ آهنگی که با صدای سالار عقیلی شنیدمش و همیشه یه حس غرور و ایستادگی بهم داده.",
+    "راستش اجرای زنده، اونم جلوی آدم‌هایی که دوستشون داری، یه استرس شیرین داره. ولی وقتی شروع کردم، همه‌چیز آروم شد و فقط خود آهنگ موند و من. این ویدیو یادگار همون شبه؛ شبی که موسیقی، دوستا و خونواده کنار هم بودن."
+  ].join("\n\n"),
+  videos_1796539274768: [
+    "این ویدیو از اجرای من توی یه کافه‌ست، توی مسابقه‌ی آنپلاگد موسیقی؛ دوستا و خونواده‌ام هم اون شب کنارم بودن. «آهسته آهسته»ی دنگ شو رو خوندم، چون از اون آهنگ‌هاییه که فضای کافه و اجرای آکوستیک بهش میاد؛ آروم، صمیمی و بی‌ادعا.",
+    "اجرای آنپلاگد یعنی هیچی بین تو و شنونده نیست؛ نه افکت، نه شلوغی. فقط صدا و ساز و یه جمع کوچیک که با دقت گوش می‌دن. همین صمیمیت اون شب رو برام خاص کرد و دلم خواست یادگاریش اینجا بمونه."
+  ].join("\n\n"),
+  videos_1796487484826: [
+    "این اجرا رو توی یه کافه خوندم؛ مسابقه‌ی آنپلاگد موسیقی بود و دوستا و خونواده‌ام هم حضور داشتن. «بی تو»ی ایهام رو انتخاب کردم، چون حس دلتنگی‌اش توی فضای صمیمی کافه و اجرای آکوستیک، یه جور دیگه به دل می‌شینه.",
+    "وقتی جلوی آدم‌های نزدیکت می‌خونی، آهنگ از یه اجرا تبدیل می‌شه به یه خاطره‌ی مشترک. این ویدیو برای من دقیقاً همینه؛ یادگار یه شب خوب کنار آدم‌هایی که دوستشون دارم."
+  ].join("\n\n")
+};
+
 // Drive-hosted images mirrored into assets/images at build time so visitors
 // load them from this site's own domain instead of Google image hosting,
 // which is slow or unreachable on some networks. Keep this list in sync
@@ -115,6 +133,13 @@ module.exports = async function () {
   for (const field of PUBLIC_PROFILE_FIELDS) {
     if (rawProfile && typeof rawProfile[field] === "string") {
       data.profile[field] = rawProfile[field];
+    }
+  }
+
+  for (const video of data.videos) {
+    const fallback = video && VIDEO_DESCRIPTION_FALLBACKS[video.id];
+    if (fallback && !String(video.description || "").trim()) {
+      video.description = fallback;
     }
   }
 

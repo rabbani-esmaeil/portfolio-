@@ -122,7 +122,28 @@ function safeUrl(raw) {
   if (!u) return '';
   if (/^www\./i.test(u)) u = 'https://' + u;
   if (/^(https?:\/\/|mailto:|tel:|sms:|\/|uploads\/|assets\/)/i.test(u)) return u;
+  // Bare domains entered without a scheme (e.g. linkedin.com/in/...)
+  // would otherwise resolve as a relative path on this site.
+  const bareDomain = u.match(/^([a-z0-9-]+(?:\.[a-z0-9-]+)+)(\/[^\s]*)?$/i);
+  if (bareDomain && /\.[a-z]{2,}$/i.test(bareDomain[1]) &&
+      !/\.(mp3|mp4|jpg|jpeg|png|gif|webp|svg|pdf)$/i.test(bareDomain[1])) {
+    return 'https://' + u;
+  }
   return '';
+}
+
+const ITEM_SECTIONS = ['music', 'poems', 'videos', 'notes', 'book'];
+
+// Canonical independent page for an item, e.g. /notes/<id>/.
+function itemUrl(section, id) {
+  if (!ITEM_SECTIONS.includes(section) || id === undefined || id === null || String(id) === '') return '';
+  return `/${section}/${encodeURIComponent(String(id))}/`;
+}
+
+function detailLinkHtml(section, item, label) {
+  const url = itemUrl(section, item && item.id);
+  if (!url) return '';
+  return `<a href="${url}" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-50 dark:bg-emerald-950 hover:bg-emerald-100 dark:hover:bg-emerald-900 text-emerald-800 dark:text-emerald-200 text-xs font-bold transition">${icon('external', 'w-3.5 h-3.5')}<span>${label}</span></a>`;
 }
 
 // ================= Toast و Confirm اختصاصی =================
@@ -368,7 +389,7 @@ function trackItemView(section, id) {
 }
 
 async function sharePost(section, id, title) {
-  const shareUrl = `${window.location.origin}${window.location.pathname}?type=${encodeURIComponent(section)}&id=${encodeURIComponent(id)}`;
+  const shareUrl = window.location.origin + (itemUrl(section, id) || window.location.pathname);
   const fullTitle = `${title} | اسماعیل ربانی`;
   if (navigator.share) {
     try {
@@ -418,23 +439,10 @@ function handleDeepLink() {
   if (!type || !id) return;
   window._deepLinkHandled = true;
 
-  const tabMap = { music: 'art', poems: 'art', videos: 'art', notes: 'notes', book: 'book' };
-  const targetTab = tabMap[type];
-  if (!targetTab) return;
-
-  switchTab(targetTab, false);
-  if (targetTab === 'art') switchArtSubTab(type);
-  trackItemView(type, id);
-
-  setTimeout(() => {
-    const card = document.getElementById(`post-${type}-${id}`);
-    if (card) {
-      card.scrollIntoView({ behavior: 'smooth', block: 'center' });
-      card.classList.add('ring-2', 'ring-emerald-500', 'ring-offset-2', 'dark:ring-offset-[#071614]');
-      setTimeout(() => card.classList.remove('ring-2', 'ring-emerald-500', 'ring-offset-2', 'dark:ring-offset-[#071614]'), 4000);
-    }
-    if (type === 'notes') openNoteModal(id);
-  }, 250);
+  // Old share links (?type=<section>&id=<id>) now land on the item's
+  // canonical independent page instead of focusing a homepage card.
+  const url = itemUrl(type, id);
+  if (url) window.location.replace(url);
 }
 
 // Images mirrored at build time (see _data/siteData.js) so the homepage
@@ -653,7 +661,7 @@ function renderHome() {
                </div>`
             : `<div class="w-20 h-20 rounded-2xl bg-emerald-50 dark:bg-emerald-950 flex items-center justify-center text-emerald-700 dark:text-emerald-300 shrink-0">${icon('music', 'w-7 h-7')}</div>`}
           <div class="min-w-0 flex-1">
-            <h3 class="font-extrabold text-base text-[#0D2B27] dark:text-white truncate">${escapeHtml(topTrack.title)}</h3>
+            <h3 class="font-extrabold text-base text-[#0D2B27] dark:text-white truncate"><a href="${itemUrl('music', topTrack.id)}" class="hover:underline">${escapeHtml(topTrack.title)}</a></h3>
             <p class="text-xs text-slate-500 dark:text-slate-300 line-clamp-2 mt-1 leading-6">${escapeHtml(String(topTrack.description || '').replace(/\r?\n/g, ' • '))}</p>
           </div>
           ${getTrackSrc(topTrack) ? `
@@ -677,12 +685,12 @@ function renderHome() {
           <button onclick="switchTab('notes')" class="text-xs font-bold text-slate-500 hover:text-[#0D2B27] dark:text-emerald-200/70 dark:hover:text-emerald-300">همه یادداشت‌ها ←</button>
         </div>
         <div>
-          <h3 class="font-extrabold text-base text-[#0D2B27] dark:text-white mb-1.5">${escapeHtml(topNote.title)}</h3>
+          <h3 class="font-extrabold text-base text-[#0D2B27] dark:text-white mb-1.5"><a href="${itemUrl('notes', topNote.id)}" class="hover:underline">${escapeHtml(topNote.title)}</a></h3>
           <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 line-clamp-2 leading-7">${escapeHtml(topNote.summary || topNote.content)}</p>
         </div>
         <div class="flex items-center justify-between pt-1">
           <span class="text-[11px] px-2.5 py-0.5 rounded-full bg-emerald-50 dark:bg-emerald-950 text-emerald-800 dark:text-emerald-300 font-bold">${escapeHtml(topNote.tag || 'یادداشت')}</span>
-          <button onclick="openNoteModal('${escapeHtml(topNote.id)}')" class="text-xs font-extrabold text-emerald-700 dark:text-emerald-400 hover:underline">مطالعه کامل ←</button>
+          <a href="${itemUrl('notes', topNote.id)}" class="text-xs font-extrabold text-emerald-700 dark:text-emerald-400 hover:underline">مطالعه کامل ←</a>
         </div>
       </div>
     `);
@@ -721,7 +729,7 @@ function renderHome() {
               ? `<img src="${escapeHtml(bCover)}" alt="${escapeHtml(topBook.title)}" class="book-cover-3d w-16 h-24 object-contain bg-[#F2F6F4] dark:bg-[#071614] rounded-r-sm rounded-l-lg shrink-0">`
               : `<div class="w-16 h-24 rounded-xl bg-emerald-50 dark:bg-emerald-950 flex items-center justify-center text-emerald-700 shrink-0">${icon('book', 'w-7 h-7')}</div>`}
             <div class="min-w-0">
-              <h3 class="font-extrabold text-sm text-[#0D2B27] dark:text-white leading-6 line-clamp-2">${escapeHtml(topBook.title)}</h3>
+              <h3 class="font-extrabold text-sm text-[#0D2B27] dark:text-white leading-6 line-clamp-2"><a href="${itemUrl('book', topBook.id)}" class="hover:underline">${escapeHtml(topBook.title)}</a></h3>
               <p class="text-[11px] text-emerald-700 dark:text-emerald-400 font-bold mt-1">${escapeHtml(topBook.publisher || '')} ${topBook.year ? `• ${escapeHtml(toFaDigits(topBook.year))}` : ''}</p>
             </div>
           </div>
@@ -735,7 +743,7 @@ function renderHome() {
             <button onclick="switchTab('art'); switchArtSubTab('poems')" class="text-xs font-bold text-slate-500 hover:text-[#0D2B27] dark:text-emerald-200/70 dark:hover:text-emerald-300">همه اشعار ←</button>
           </div>
           <div>
-            <h3 class="font-extrabold text-sm text-[#0D2B27] dark:text-white mb-1">${escapeHtml(topPoem.title)}</h3>
+            <h3 class="font-extrabold text-sm text-[#0D2B27] dark:text-white mb-1"><a href="${itemUrl('poems', topPoem.id)}" class="hover:underline">${escapeHtml(topPoem.title)}</a></h3>
             <p class="text-xs text-slate-600 dark:text-slate-300 line-clamp-3 leading-7 whitespace-pre-line">${escapeHtml(topPoem.content)}</p>
           </div>
         </div>
@@ -750,7 +758,7 @@ function renderHome() {
           <span class="inline-flex items-center gap-1.5 text-xs font-extrabold text-emerald-700 dark:text-emerald-400">${icon('feather', 'w-4 h-4')}<span>برگزیده شعر</span></span>
           <button onclick="switchTab('art'); switchArtSubTab('poems')" class="text-xs font-bold text-slate-500 hover:text-[#0D2B27] dark:text-emerald-200/70 dark:hover:text-emerald-300">همه اشعار ←</button>
         </div>
-        <h3 class="font-extrabold text-lg text-[#0D2B27] dark:text-white text-center mb-2">${escapeHtml(topPoem.title)}</h3>
+        <h3 class="font-extrabold text-lg text-[#0D2B27] dark:text-white text-center mb-2"><a href="${itemUrl('poems', topPoem.id)}" class="hover:underline">${escapeHtml(topPoem.title)}</a></h3>
         <p class="poem-text text-sm md:text-[15px] text-slate-700 dark:text-slate-200 text-center line-clamp-4 max-w-2xl mx-auto">${escapeHtml(topPoem.content)}</p>
       </div>
     `);
@@ -1710,7 +1718,7 @@ function renderMusic() {
           </div>
           <div class="p-5">
             <div class="mb-3">
-              <h4 class="font-extrabold text-lg text-[#0D2B27] dark:text-white">${escapeHtml(m.title)}</h4>
+              <h4 class="font-extrabold text-lg text-[#0D2B27] dark:text-white"><a href="${itemUrl('music', m.id)}" class="hover:underline">${escapeHtml(m.title)}</a></h4>
               ${m.date ? `<p class="text-xs text-slate-400 mt-0.5">${escapeHtml(formatDate(m.date))}</p>` : ''}
             </div>
             ${formatMusicDescription(m.description)}
@@ -1721,6 +1729,7 @@ function renderMusic() {
                 <span class="inline-flex items-center gap-1">${icon('eye', 'w-3.5 h-3.5')}<span id="views-music-${escapeHtml(m.id)}">${toFaNum(m.views || 0)}</span></span>
               </div>
               <div class="flex items-center gap-1.5">
+                ${detailLinkHtml('music', m, 'صفحه‌ی اثر')}
                 ${musicDownloadBtnHtml(m)}
                 ${shareBtnHtml('music', m)}
                 <button onclick="handleLike('music', '${escapeHtml(m.id)}', this)" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-rose-50 dark:bg-rose-950/50 text-rose-600 hover:bg-rose-100 font-bold transition">${icon('heart', 'w-3.5 h-3.5')}<span>${toFaNum(m.likes || 0)}</span></button>
@@ -1751,7 +1760,7 @@ function renderPoems() {
           <div>
             <h4 class="font-extrabold text-base text-[#0D2B27] dark:text-white flex items-center gap-2">
               <span class="w-1.5 h-5 rounded-full bg-emerald-500"></span>
-              <span>${escapeHtml(p.title)}</span>
+              <a href="${itemUrl('poems', p.id)}" class="hover:underline">${escapeHtml(p.title)}</a>
             </h4>
             <span class="text-xs text-slate-400 mr-3.5">${escapeHtml(formatDate(p.date))}</span>
           </div>
@@ -1767,6 +1776,7 @@ function renderPoems() {
           <span class="inline-flex items-center gap-1">${icon('eye', 'w-3.5 h-3.5')}<span id="views-poems-${escapeHtml(p.id)}">${toFaNum(p.views || 0)}</span> بازدید</span>
           <div class="flex items-center gap-1.5">
             <button onclick="copyPoem('${escapeHtml(p.id)}')" title="کپی متن شعر" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-[#F2F6F4] dark:bg-emerald-950 hover:bg-emerald-100 dark:hover:bg-emerald-900 text-slate-700 dark:text-emerald-200 text-xs font-bold transition">${icon('copy', 'w-3.5 h-3.5')}<span>کپی</span></button>
+            ${detailLinkHtml('poems', p, 'صفحه‌ی شعر')}
             ${shareBtnHtml('poems', p)}
             <button onclick="handleLike('poem', '${escapeHtml(p.id)}', this)" class="inline-flex items-center gap-1.5 text-xs px-3 py-1.5 rounded-xl bg-rose-50 dark:bg-rose-950/50 text-rose-600 hover:bg-rose-100 font-bold transition">${icon('heart', 'w-3.5 h-3.5')}<span>${toFaNum(p.likes || 0)}</span></button>
           </div>
@@ -1791,7 +1801,7 @@ function renderVideos() {
       <div>
         <div class="flex items-start justify-between gap-2 mb-3">
           <div>
-            <h4 class="font-extrabold text-base text-[#0D2B27] dark:text-white">${escapeHtml(v.title)}</h4>
+            <h4 class="font-extrabold text-base text-[#0D2B27] dark:text-white"><a href="${itemUrl('videos', v.id)}" class="hover:underline">${escapeHtml(v.title)}</a></h4>
             <p class="text-xs text-slate-400">${escapeHtml(formatDate(v.date))}</p>
           </div>
           ${adminControlsHtml('videos', v)}
@@ -1801,6 +1811,7 @@ function renderVideos() {
         <div class="flex items-center justify-between gap-2 text-xs text-slate-500 dark:text-emerald-200/70">
           <span class="inline-flex items-center gap-1">${icon('eye', 'w-3.5 h-3.5')}<span id="views-videos-${escapeHtml(v.id)}">${toFaNum(v.views || 0)}</span> بازدید</span>
           <div class="flex items-center gap-1.5">
+            ${detailLinkHtml('videos', v, 'صفحه‌ی ویدیو')}
             ${shareBtnHtml('videos', v)}
             <button onclick="handleLike('video', '${escapeHtml(v.id)}', this)" class="inline-flex items-center gap-1.5 text-xs px-3 py-1.5 rounded-xl bg-rose-50 dark:bg-rose-950/50 text-rose-600 hover:bg-rose-100 font-bold transition">${icon('heart', 'w-3.5 h-3.5')}<span>${toFaNum(v.likes || 0)}</span></button>
           </div>
@@ -1857,12 +1868,12 @@ function renderNotes() {
             ${adminControlsHtml('notes', n)}
           </div>
         </div>
-        <h4 class="font-extrabold text-lg mb-2 text-[#0D2B27] dark:text-white">${escapeHtml(n.title)}</h4>
+        <h4 class="font-extrabold text-lg mb-2 text-[#0D2B27] dark:text-white"><a href="${itemUrl('notes', n.id)}" class="hover:underline">${escapeHtml(n.title)}</a></h4>
         <p class="text-sm text-slate-600 dark:text-slate-300 line-clamp-3 mb-4 leading-7">${escapeHtml(n.summary || n.content)}</p>
       </div>
       <div>
         <div class="flex flex-wrap items-center justify-between gap-2">
-          <button onclick="openNoteModal('${escapeHtml(n.id)}')" class="text-xs font-extrabold text-emerald-700 dark:text-emerald-400 hover:underline">مطالعه کامل ←</button>
+          <a href="${itemUrl('notes', n.id)}" class="text-xs font-extrabold text-emerald-700 dark:text-emerald-400 hover:underline">مطالعه کامل ←</a>
           <div class="flex items-center gap-1.5 text-xs text-slate-500">
             <span class="inline-flex items-center gap-1">${icon('eye', 'w-3.5 h-3.5')}<span id="views-notes-${escapeHtml(n.id)}">${toFaNum(n.views || 0)}</span></span>
             ${shareBtnHtml('notes', n)}
@@ -1892,7 +1903,7 @@ function renderBook() {
         </div>
         <div class="flex-1 space-y-3 w-full">
           <div class="flex flex-wrap items-start justify-between gap-2">
-            <h3 class="text-xl font-extrabold text-[#0D2B27] dark:text-white leading-snug">${escapeHtml(b.title)}</h3>
+            <h3 class="text-xl font-extrabold text-[#0D2B27] dark:text-white leading-snug"><a href="${itemUrl('book', b.id)}" class="hover:underline">${escapeHtml(b.title)}</a></h3>
             ${adminControlsHtml('book', b)}
           </div>
           <div class="flex flex-wrap items-center gap-2 text-xs font-bold">
@@ -1906,6 +1917,7 @@ function renderBook() {
             </div>
             <div class="flex items-center gap-2 text-xs text-slate-500">
               <span class="inline-flex items-center gap-1">${icon('eye', 'w-3.5 h-3.5')}<span id="views-book-${escapeHtml(b.id)}">${toFaNum(b.views || 0)}</span> بازدید</span>
+              ${detailLinkHtml('book', b, 'صفحه‌ی کتاب')}
               ${shareBtnHtml('book', b)}
             </div>
           </div>
@@ -1941,29 +1953,6 @@ function renderContacts() {
   }).join('');
 }
 
-function openNoteModal(id) {
-  const n = (SITE_DATA.notes || []).find(x => String(x.id) === String(id));
-  if (!n) return;
-  trackItemView('notes', n.id);
-  const words = String(n.content || '').trim().split(/\s+/).filter(Boolean).length;
-  const readMins = Math.max(1, Math.round(words / 180));
-  document.getElementById('noteModalBody').innerHTML = `
-    <div class="flex flex-wrap items-center justify-between gap-2 pl-10">
-      <div class="flex items-center gap-2 text-xs font-bold text-emerald-700 dark:text-emerald-400">
-        <span>${escapeHtml(n.tag || 'یادداشت')}</span>
-        <span>•</span>
-        <span>${escapeHtml(formatDate(n.date))}</span>
-        <span>•</span>
-        <span class="inline-flex items-center gap-1 text-slate-500 dark:text-emerald-200/70">${icon('clock', 'w-3.5 h-3.5')}<span>زمان مطالعه: ${toFaNum(readMins)} دقیقه</span></span>
-      </div>
-      ${shareBtnHtml('notes', n)}
-    </div>
-    <h3 class="text-xl font-extrabold mt-3 mb-4 text-[#0D2B27] dark:text-white">${escapeHtml(n.title)}</h3>
-    <div class="text-sm leading-8 text-slate-700 dark:text-slate-200 whitespace-pre-line">${escapeHtml(n.content)}</div>
-  `;
-  document.getElementById('noteModal').classList.remove('hidden');
-}
-
 function openImageLightbox(rawUrl, caption = '') {
   const url = safeUrl(rawUrl);
   if (!url) return;
@@ -1980,7 +1969,6 @@ function openImageLightbox(rawUrl, caption = '') {
 document.addEventListener('keydown', e => {
   if (e.key === 'Escape') {
     closeModal('imageLightboxModal');
-    closeModal('noteModal');
   }
 });
 
