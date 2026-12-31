@@ -1287,3 +1287,239 @@ body tbody tr:hover { background: rgba(201,162,39,0.08); }
 body .text-slate-500 { color: #46584f; }
 body .text-slate-400 { color: #5a6d63; }
 .dark body .text-slate-500, .dark body .text-slate-400 { color: rgba(209,250,229,0.75); }
+
+/* =====================================================================
+   قالب‌های سایت (انتخاب از داشبورد مدیریت): data-template روی <html>
+   گلس مدرن = پیش‌فرض بالا؛ سه قالب دیگر فقط توکن‌ها و چند سطح کلیدی
+   (شفق، سایدبار، هیرو، نشانگر، داک) را بازتعریف می‌کنند تا همه‌ی
+   بخش‌ها و افکت‌ها هماهنگ بمانند. روشن و تیره در هر قالب کار می‌کند.
+   ===================================================================== */
+
+/* --- کارت‌های انتخاب قالب در داشبورد --- */
+.template-card {
+  position: relative; text-align: right; cursor: pointer;
+  display: flex; flex-direction: column; gap: 4px;
+  padding: 10px; border-radius: 20px;
+  background-color: var(--glass-bg-soft);
+  border: 1px solid var(--glass-border);
+  box-shadow: inset 0 1px 0 var(--glass-highlight);
+  color: var(--ink);
+  transition: transform .18s ease, border-color .2s ease, box-shadow .2s ease;
+}
+.template-card:hover { transform: translateY(-2px); border-color: rgba(201,162,39,.6); }
+.template-card:active { transform: scale(.98); }
+.template-card.is-selected {
+  border-color: var(--gold);
+  box-shadow: 0 0 0 2px var(--gold), var(--glass-shadow), inset 0 1px 0 var(--glass-highlight);
+}
+.template-card__name { font-weight: 800; font-size: 14px; }
+.template-card__desc { font-size: 11.5px; line-height: 1.7; color: var(--ink-muted); }
+.template-card__check {
+  position: absolute; top: 16px; inset-inline-start: 16px;
+  width: 22px; height: 22px; border-radius: 999px;
+  display: flex; align-items: center; justify-content: center;
+  background: linear-gradient(145deg, #e3c566, var(--gold)); color: #0d2b27;
+  font-size: 13px; font-weight: 900; opacity: 0; transform: scale(.6);
+  transition: opacity .2s ease, transform .2s cubic-bezier(.34,1.56,.64,1);
+}
+.template-card.is-selected .template-card__check { opacity: 1; transform: scale(1); }
+.template-preview {
+  position: relative; display: block; height: 74px; border-radius: 14px; overflow: hidden;
+  border: 1px solid rgba(255,255,255,.5); margin-bottom: 6px;
+}
+.template-preview__card {
+  position: absolute; inset-inline-start: 12px; top: 14px; width: 58%; height: 34px;
+  border-radius: 10px; background: rgba(255,253,246,.55);
+  border: 1px solid rgba(255,255,255,.75);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.9), 0 8px 16px -8px rgba(0,0,0,.35);
+  backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+}
+.template-preview__bar {
+  position: absolute; inset-inline-start: 12px; bottom: 10px; width: 38%; height: 9px;
+  border-radius: 999px; background: linear-gradient(90deg, #e3c566, #c9a227);
+}
+.template-preview--glass { background: radial-gradient(120px 70px at 85% 0%, rgba(201,162,39,.55), transparent 65%), radial-gradient(120px 80px at 0% 90%, rgba(20,140,115,.5), transparent 65%), linear-gradient(150deg, #f4ecd7, #dfe9d8); }
+.template-preview--paper { background: linear-gradient(160deg, #faf4e3, #eee1c2); }
+.template-preview--paper .template-preview__card { background: #fffdf6; backdrop-filter: none; -webkit-backdrop-filter: none; border-color: rgba(160,130,60,.35); }
+.template-preview--noir { background: radial-gradient(120px 70px at 85% 0%, rgba(201,162,39,.35), transparent 60%), linear-gradient(150deg, #131a17, #050807); }
+.template-preview--noir .template-preview__card { background: rgba(255,255,255,.08); border-color: rgba(255,255,255,.25); }
+.template-preview--dawn { background: radial-gradient(120px 70px at 85% 0%, rgba(244,180,160,.75), transparent 65%), radial-gradient(120px 80px at 0% 90%, rgba(190,170,230,.65), transparent 65%), linear-gradient(150deg, #fdf0ea, #f3e4f2); }
+@media (prefers-reduced-motion: reduce) {
+  .template-card, .template-card__check { transition: none; }
+  .template-card:hover, .template-card:active { transform: none; }
+}
+
+/* --- قالب کاغذی کلاسیک: مات، گرم، بدون بلور --- */
+html[data-template="paper"] {
+  --glass-bg: #fffdf6; --glass-bg-strong: #fffaf0; --glass-bg-soft: #f7f1e3;
+  --glass-border: rgba(160,130,60,.32); --glass-edge: rgba(120,95,40,.12);
+  --glass-highlight: rgba(255,255,255,.9);
+  --glass-shadow: 0 10px 26px -16px rgba(96,74,28,.35), 0 2px 8px -4px rgba(96,74,28,.18);
+  --glass-blur: none; --glass-radius: 20px;
+  --ink: #2b332c; --ink-muted: #5c6659;
+}
+html.dark[data-template="paper"] {
+  --glass-bg: #122b26; --glass-bg-strong: #0e241f; --glass-bg-soft: #17332c;
+  --glass-border: rgba(201,162,39,.28); --glass-edge: rgba(0,0,0,.4);
+  --glass-highlight: rgba(255,255,255,.10);
+  --glass-shadow: 0 14px 30px -16px rgba(0,0,0,.6);
+  --ink: #f2ecdc; --ink-muted: rgba(242,236,220,.72);
+}
+html[data-template="paper"] body.paper-bg {
+  background: linear-gradient(170deg, #faf4e3 0%, #f4ead2 55%, #ecdfc0 100%);
+}
+html.dark[data-template="paper"] body.paper-bg {
+  background: linear-gradient(170deg, #0a1f1a 0%, #071713 60%, #05110e 100%);
+}
+html[data-template="paper"] body.paper-bg::before { display: none; }
+html[data-template="paper"] .glass, html[data-template="paper"] .glass-card,
+html[data-template="paper"] .glass-panel, html[data-template="paper"] body .bento-card,
+html[data-template="paper"] .glass-strong, html[data-template="paper"] .glass-soft,
+html[data-template="paper"] body .glass-sidebar, html[data-template="paper"] body .glass-hero,
+html[data-template="paper"] body .mob-dock, html[data-template="paper"] body #miniPlayer,
+html[data-template="paper"] body input, html[data-template="paper"] body textarea,
+html[data-template="paper"] body select, html[data-template="paper"] body .art-sub-btn,
+html[data-template="paper"] body .resume-sub-btn, html[data-template="paper"] body .cfilter-btn,
+html[data-template="paper"] body .adm-tab {
+  -webkit-backdrop-filter: none; backdrop-filter: none;
+}
+html[data-template="paper"] body .glass-sidebar {
+  background: linear-gradient(165deg, #123b34, #0a2622);
+}
+html[data-template="paper"] body .glass-hero {
+  background: linear-gradient(120deg, #0d2b27, #16443d 55%, #0a2622);
+}
+html[data-template="paper"] body .text-slate-500 { color: #55614f; }
+html[data-template="paper"] body .text-slate-400 { color: #6a7563; }
+html.dark[data-template="paper"] body .text-slate-500,
+html.dark[data-template="paper"] body .text-slate-400 { color: rgba(242,236,220,.72); }
+
+/* --- قالب نوار سینمایی: دودی و تیره، کنتراست بالا، طلایی --- */
+html[data-template="noir"] {
+  --gold: #d4af37; --gold-soft: rgba(212,175,55,.5);
+  --glass-bg: rgba(250,248,242,.62); --glass-bg-strong: rgba(250,248,242,.82);
+  --glass-bg-soft: rgba(255,255,255,.42);
+  --glass-border: rgba(20,26,22,.18); --glass-edge: rgba(20,26,22,.14);
+  --glass-shadow: 0 22px 44px -20px rgba(10,14,12,.45), 0 4px 14px -6px rgba(10,14,12,.25);
+  --glass-radius: 22px;
+  --ink: #141a17; --ink-muted: #3f4a44;
+}
+html.dark[data-template="noir"] {
+  --glass-bg: rgba(18,24,21,.58); --glass-bg-strong: rgba(12,17,15,.78);
+  --glass-bg-soft: rgba(255,255,255,.06);
+  --glass-border: rgba(255,255,255,.14); --glass-edge: rgba(0,0,0,.55);
+  --glass-highlight: rgba(255,255,255,.14);
+  --glass-shadow: 0 24px 50px -20px rgba(0,0,0,.85), 0 4px 14px -6px rgba(0,0,0,.55);
+  --ink: #f4f1e6; --ink-muted: rgba(244,241,230,.68);
+}
+html[data-template="noir"] body.paper-bg {
+  background:
+    radial-gradient(52rem 30rem at 88% -8%, rgba(212,175,55,.22), transparent 60%),
+    radial-gradient(44rem 30rem at -10% 25%, rgba(30,45,40,.20), transparent 60%),
+    linear-gradient(165deg, #e9e6da 0%, #d8d4c4 55%, #c6c1ae 100%);
+}
+html.dark[data-template="noir"] body.paper-bg {
+  background:
+    radial-gradient(52rem 30rem at 88% -8%, rgba(212,175,55,.14), transparent 60%),
+    radial-gradient(44rem 30rem at -10% 25%, rgba(24,60,50,.30), transparent 60%),
+    linear-gradient(165deg, #070a09 0%, #0c100e 55%, #050707 100%);
+}
+html[data-template="noir"] body.paper-bg::before {
+  background:
+    radial-gradient(32vmax 32vmax at 18% 24%, rgba(40,70,60,.16), transparent 65%),
+    radial-gradient(28vmax 28vmax at 84% 78%, rgba(212,175,55,.16), transparent 65%);
+}
+html.dark[data-template="noir"] body.paper-bg::before {
+  background:
+    radial-gradient(32vmax 32vmax at 18% 24%, rgba(24,80,66,.18), transparent 65%),
+    radial-gradient(28vmax 28vmax at 84% 78%, rgba(212,175,55,.12), transparent 65%);
+}
+html[data-template="noir"] body .glass-sidebar {
+  background: linear-gradient(165deg, rgba(16,22,19,.92), rgba(6,9,8,.9));
+}
+html[data-template="noir"] body .glass-hero {
+  background: linear-gradient(120deg, rgba(8,12,10,.94), rgba(24,34,29,.88) 55%, rgba(6,9,8,.94));
+}
+html[data-template="noir"] .segmented .seg-indicator,
+html[data-template="noir"] body .mob-nav-btn.is-active {
+  background: linear-gradient(155deg, rgba(28,38,33,.96), rgba(10,15,13,.95));
+}
+html.dark[data-template="noir"] .segmented .seg-indicator {
+  background: linear-gradient(155deg, rgba(212,175,55,.95), rgba(160,128,32,.92));
+}
+html.dark[data-template="noir"] body .art-sub-btn.is-active,
+html.dark[data-template="noir"] body .resume-sub-btn.is-active,
+html.dark[data-template="noir"] body .cfilter-btn.is-active,
+html.dark[data-template="noir"] body .adm-tab.is-active { color: #141a17; }
+html[data-template="noir"] body .text-slate-500 { color: #3c4741; }
+html[data-template="noir"] body .text-slate-400 { color: #525e57; }
+html.dark[data-template="noir"] body .text-slate-500,
+html.dark[data-template="noir"] body .text-slate-400 { color: rgba(244,241,230,.70); }
+
+/* --- قالب سپیده‌دم: رز، هلویی، یاسی --- */
+html[data-template="dawn"] {
+  --gold: #c98a5e; --gold-soft: rgba(201,138,94,.5);
+  --glass-bg: rgba(255,250,246,.55); --glass-bg-strong: rgba(255,250,246,.76);
+  --glass-bg-soft: rgba(255,255,255,.42);
+  --glass-border: rgba(255,255,255,.7); --glass-edge: rgba(140,90,90,.10);
+  --glass-shadow: 0 18px 40px -18px rgba(150,95,95,.32), 0 4px 14px -6px rgba(150,95,95,.16);
+  --ink: #3a2e33; --ink-muted: #6d5a60;
+}
+html.dark[data-template="dawn"] {
+  --glass-bg: rgba(52,36,48,.5); --glass-bg-strong: rgba(44,30,42,.72);
+  --glass-bg-soft: rgba(255,255,255,.07);
+  --glass-border: rgba(255,220,225,.18); --glass-edge: rgba(0,0,0,.35);
+  --glass-highlight: rgba(255,230,235,.2);
+  --glass-shadow: 0 20px 44px -18px rgba(10,5,12,.65), 0 4px 14px -6px rgba(10,5,12,.4);
+  --ink: #fdf2f0; --ink-muted: rgba(253,235,232,.72);
+}
+html[data-template="dawn"] body.paper-bg {
+  background:
+    radial-gradient(58rem 34rem at 88% -8%, rgba(244,180,160,.5), transparent 62%),
+    radial-gradient(46rem 32rem at -10% 22%, rgba(200,180,235,.42), transparent 60%),
+    radial-gradient(40rem 30rem at 108% 68%, rgba(248,200,180,.42), transparent 62%),
+    radial-gradient(36rem 26rem at 30% 112%, rgba(230,190,220,.38), transparent 60%),
+    linear-gradient(165deg, #fdf3ec 0%, #f7e6ee 52%, #e9ddf2 100%);
+}
+html.dark[data-template="dawn"] body.paper-bg {
+  background:
+    radial-gradient(58rem 34rem at 88% -8%, rgba(190,110,110,.26), transparent 62%),
+    radial-gradient(46rem 32rem at -10% 22%, rgba(110,90,170,.32), transparent 60%),
+    radial-gradient(40rem 30rem at 108% 68%, rgba(170,100,120,.24), transparent 62%),
+    linear-gradient(165deg, #170f1c 0%, #241426 55%, #180f1e 100%);
+}
+html[data-template="dawn"] body.paper-bg::before {
+  background:
+    radial-gradient(34vmax 34vmax at 18% 24%, rgba(220,180,240,.28), transparent 65%),
+    radial-gradient(30vmax 30vmax at 84% 78%, rgba(250,190,160,.3), transparent 65%);
+}
+html.dark[data-template="dawn"] body.paper-bg::before {
+  background:
+    radial-gradient(34vmax 34vmax at 18% 24%, rgba(140,110,200,.22), transparent 65%),
+    radial-gradient(30vmax 30vmax at 84% 78%, rgba(220,140,130,.18), transparent 65%);
+}
+html[data-template="dawn"] body .glass-sidebar {
+  background: linear-gradient(165deg, rgba(74,44,62,.85), rgba(46,28,44,.82));
+}
+html[data-template="dawn"] body .glass-hero {
+  background: linear-gradient(120deg, rgba(58,34,52,.88), rgba(110,62,78,.76) 55%, rgba(46,28,44,.86));
+}
+html[data-template="dawn"] #hero_name {
+  background: linear-gradient(100deg, #fffaf6 20%, #f6cfc0 55%, #e8a98f 80%);
+  -webkit-background-clip: text; background-clip: text;
+}
+html[data-template="dawn"] .segmented .seg-indicator,
+html[data-template="dawn"] body .mob-nav-btn.is-active {
+  background: linear-gradient(155deg, rgba(110,62,78,.94), rgba(74,44,62,.92));
+}
+html.dark[data-template="dawn"] .segmented .seg-indicator {
+  background: linear-gradient(155deg, rgba(232,169,143,.95), rgba(201,138,94,.92));
+}
+html.dark[data-template="dawn"] body .art-sub-btn.is-active,
+html.dark[data-template="dawn"] body .resume-sub-btn.is-active,
+html.dark[data-template="dawn"] body .cfilter-btn.is-active,
+html.dark[data-template="dawn"] body .adm-tab.is-active { color: #2c1c26; }
+html[data-template="dawn"] body .text-slate-500 { color: #66525a; }
+html[data-template="dawn"] body .text-slate-400 { color: #7d6870; }
+html.dark[data-template="dawn"] body .text-slate-500,
+html.dark[data-template="dawn"] body .text-slate-400 { color: rgba(253,235,232,.74); }

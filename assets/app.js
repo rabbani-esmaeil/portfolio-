@@ -240,6 +240,39 @@ async function handleLockClick() {
   }
 }
 
+
+// ================= قالب سایت (انتخاب از مدیریت) =================
+// بک‌اند Apps Script تنظیم عمومی key-value ندارد، پس انتخاب قالب در
+// localStorage همین مرورگر ذخیره می‌شود؛ پیش‌فرض همه‌ی بازدیدکننده‌ها
+// «گلس مدرن» است. اسکریپت داخل head قالب را پیش از نقاشی اعمال می‌کند.
+const SITE_TEMPLATES = {
+  glass: 'گلس مدرن',
+  paper: 'کاغذی کلاسیک',
+  noir: 'نوار سینمایی',
+  dawn: 'سپیده‌دم'
+};
+function currentSiteTemplate() {
+  const t = document.documentElement.getAttribute('data-template');
+  return SITE_TEMPLATES[t] ? t : 'glass';
+}
+function syncTemplatePicker() {
+  const cur = currentSiteTemplate();
+  document.querySelectorAll('[data-template-card]').forEach(card => {
+    const sel = card.dataset.templateCard === cur;
+    card.classList.toggle('is-selected', sel);
+    card.setAttribute('aria-pressed', sel ? 'true' : 'false');
+  });
+  const label = document.getElementById('templateCurrentName');
+  if (label) label.textContent = 'قالب فعلی: ' + SITE_TEMPLATES[cur];
+}
+function setSiteTemplate(name) {
+  if (!SITE_TEMPLATES[name]) name = 'glass';
+  document.documentElement.setAttribute('data-template', name);
+  try { localStorage.setItem('siteTemplate', name); } catch (_) { /* ignore */ }
+  syncTemplatePicker();
+  showToast('قالب «' + SITE_TEMPLATES[name] + '» اعمال شد');
+}
+
 function toggleTheme() {
   document.documentElement.classList.toggle('dark');
   localStorage.theme = document.documentElement.classList.contains('dark') ? 'dark' : 'light';
@@ -2636,5 +2669,6 @@ if (initialTab && !window.location.search.includes('type=')) {
   if (initialTab === 'art' && initialSub) switchArtSubTab(initialSub);
 } else if (!window.location.search.includes('type=')) switchTab('home', false);
 initDesignEffects();
+syncTemplatePicker();
 hydrateInitialData();
 loadSiteData();
