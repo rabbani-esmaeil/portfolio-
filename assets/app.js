@@ -252,10 +252,10 @@ function switchTab(tabName, updateHash = true) {
 
   document.querySelectorAll('.mob-nav-btn').forEach(btn => {
     const isActive = btn.dataset.tab === tabName;
-    const hiddenCls = (btn.id === 'mobDashboardBtn' && !isAdmin()) ? 'hidden ' : '';
-    btn.className = hiddenCls + (isActive
-      ? 'mob-nav-btn shrink-0 flex flex-col items-center gap-0.5 px-2.5 py-1.5 rounded-2xl text-[10px] font-extrabold text-[#0D2B27] dark:text-emerald-300 bg-emerald-100/80 dark:bg-emerald-400/15 transition'
-      : 'mob-nav-btn shrink-0 flex flex-col items-center gap-0.5 px-2.5 py-1.5 rounded-2xl text-[10px] font-medium text-slate-500 dark:text-emerald-100/70 transition');
+    btn.classList.toggle('is-active', isActive);
+    if (btn.id === 'mobDashboardBtn') btn.classList.toggle('hidden', !isAdmin());
+    if (isActive) btn.setAttribute('aria-current', 'page');
+    else btn.removeAttribute('aria-current');
   });
 
   if (tabName === 'dashboard') renderDashboard();

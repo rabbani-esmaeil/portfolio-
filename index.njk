@@ -441,40 +441,40 @@
     </div>
   </div>
 
-  <!-- نوار ناوبری پایین صفحه در موبایل -->
-  <nav id="mobileBottomNav" class="lg:hidden fixed bottom-0 inset-x-0 z-40 bg-white/90 dark:bg-[#0B221F]/95 backdrop-blur-lg border-t border-[#DCE7E2] dark:border-emerald-900/70 px-1 pt-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] flex items-stretch justify-around gap-0.5 shadow-lg">
-    <button onclick="switchTab('home')" data-tab="home" class="mob-nav-btn flex-1 min-w-0 flex flex-col items-center gap-1 px-1 py-2 rounded-2xl text-xs font-extrabold text-[#0D2B27] dark:text-emerald-300 bg-emerald-100/80 dark:bg-emerald-400/15 transition">
-      <svg width="16" height="16" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
-      <span>خانه</span>
+  <!-- نوار ناوبری شناور پایین صفحه در موبایل -->
+  <nav id="mobileBottomNav" class="mob-dock lg:hidden" aria-label="ناوبری اصلی">
+    <button type="button" onclick="switchTab('home')" data-tab="home" class="mob-nav-btn is-active" aria-label="خانه" aria-current="page">
+      <svg class="mob-nav-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+      <span class="mob-nav-label">خانه</span>
     </button>
-    <button onclick="switchTab('resume')" data-tab="resume" class="mob-nav-btn flex-1 min-w-0 flex flex-col items-center gap-1 px-1 py-2 rounded-2xl text-xs font-medium text-slate-500 dark:text-emerald-100/70 transition">
-      <svg width="16" height="16" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="14" x="2" y="7" rx="2" ry="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>
-      <span>رزومه</span>
+    <button type="button" onclick="switchTab('resume')" data-tab="resume" class="mob-nav-btn" aria-label="رزومه">
+      <svg class="mob-nav-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="14" x="2" y="7" rx="2" ry="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>
+      <span class="mob-nav-label">رزومه</span>
     </button>
-    <button onclick="switchTab('art')" data-tab="art" class="mob-nav-btn flex-1 min-w-0 flex flex-col items-center gap-1 px-1 py-2 rounded-2xl text-xs font-medium text-slate-500 dark:text-emerald-100/70 transition">
-      <svg width="16" height="16" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
-      <span>آثار هنری</span>
+    <button type="button" onclick="switchTab('art')" data-tab="art" class="mob-nav-btn" aria-label="آثار هنری">
+      <svg class="mob-nav-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+      <span class="mob-nav-label">آثار</span>
     </button>
-    <button onclick="switchTab('notes')" data-tab="notes" class="mob-nav-btn flex-1 min-w-0 flex flex-col items-center gap-1 px-1 py-2 rounded-2xl text-xs font-medium text-slate-500 dark:text-emerald-100/70 transition">
-      <svg width="16" height="16" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/></svg>
-      <span>یادداشت</span>
+    <button type="button" onclick="switchTab('notes')" data-tab="notes" class="mob-nav-btn" aria-label="یادداشت">
+      <svg class="mob-nav-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/></svg>
+      <span class="mob-nav-label">یادداشت</span>
     </button>
-    <button onclick="switchTab('book')" data-tab="book" class="mob-nav-btn flex-1 min-w-0 flex flex-col items-center gap-1 px-1 py-2 rounded-2xl text-xs font-medium text-slate-500 dark:text-emerald-100/70 transition">
-      <svg width="16" height="16" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
-      <span>کتاب</span>
+    <button type="button" onclick="switchTab('book')" data-tab="book" class="mob-nav-btn" aria-label="کتاب">
+      <svg class="mob-nav-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+      <span class="mob-nav-label">کتاب</span>
     </button>
-    <button onclick="switchTab('contact')" data-tab="contact" class="mob-nav-btn flex-1 min-w-0 relative flex flex-col items-center gap-1 px-1 py-2 rounded-2xl text-xs font-medium text-slate-500 dark:text-emerald-100/70 transition">
-      <svg width="16" height="16" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
-      <span>تماس</span>
+    <button type="button" onclick="switchTab('contact')" data-tab="contact" class="mob-nav-btn" aria-label="تماس">
+      <svg class="mob-nav-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
+      <span class="mob-nav-label">تماس</span>
     </button>
-    <button onclick="switchTab('dashboard')" id="mobDashboardBtn" data-tab="dashboard" class="mob-nav-btn hidden flex-1 min-w-0 flex flex-col items-center gap-1 px-1 py-2 rounded-2xl text-xs font-medium text-slate-500 dark:text-emerald-100/70 transition">
-      <svg width="16" height="16" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" x2="18" y1="20" y2="10"/><line x1="12" x2="12" y1="20" y2="4"/><line x1="6" x2="6" y1="20" y2="14"/></svg>
-      <span>آمار</span>
+    <button type="button" onclick="switchTab('dashboard')" id="mobDashboardBtn" data-tab="dashboard" class="mob-nav-btn hidden" aria-label="آمار">
+      <svg class="mob-nav-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><line x1="18" x2="18" y1="20" y2="10"/><line x1="12" x2="12" y1="20" y2="4"/><line x1="6" x2="6" y1="20" y2="14"/></svg>
+      <span class="mob-nav-label">آمار</span>
     </button>
   </nav>
 
   <!-- مینی‌پلیر شناور پایین صفحه -->
-  <div id="miniPlayer" class="hidden fixed bottom-[92px] lg:bottom-5 left-1/2 -translate-x-1/2 z-50 w-[calc(100%-1.5rem)] max-w-xl bg-[#0D2B27]/95 dark:bg-[#0B221F]/95 backdrop-blur-xl text-white border border-emerald-400/25 rounded-[22px] p-2.5 sm:px-4 sm:py-3 shadow-2xl">
+  <div id="miniPlayer" class="hidden fixed bottom-[84px] lg:bottom-5 left-1/2 -translate-x-1/2 z-50 w-[calc(100%-1.5rem)] max-w-xl bg-[#0D2B27]/95 dark:bg-[#0B221F]/95 backdrop-blur-xl text-white border border-emerald-400/25 rounded-[22px] p-2.5 sm:px-4 sm:py-3 shadow-2xl">
     <div class="flex items-center gap-3">
       <button onclick="toggleMiniPlay()" id="miniPlayBtn" class="w-10 h-10 rounded-full bg-emerald-400 hover:bg-emerald-300 text-[#071917] flex items-center justify-center shrink-0 shadow transition" title="پخش / توقف"></button>
       <img id="miniCover" src="" alt="" class="hidden w-10 h-10 rounded-xl object-cover shrink-0 ring-1 ring-white/20">

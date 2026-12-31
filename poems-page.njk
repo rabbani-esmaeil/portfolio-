@@ -14,6 +14,8 @@ eleventyComputed:
   <h1>{{ poem.title }}</h1>
   <p class="meta">{{ poem.date }}</p>
   {% for line in poem.content | splitLines %}<p>{{ line }}</p>{% endfor %}
+{% set commentTargetType = "poem" %}{% set commentTargetId = poem.id %}
+{% include "comments.njk" %}
 </main>
 </body>
 </html>
