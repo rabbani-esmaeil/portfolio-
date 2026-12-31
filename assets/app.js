@@ -259,7 +259,7 @@ function switchTab(tabName, updateHash = true) {
   });
 
   if (tabName === 'dashboard') renderDashboard();
-  if (updateHash) history.replaceState(null, '', window.location.pathname + '#' + tabName);
+  if (updateHash) history.replaceState(null, '', window.location.pathname + '#' + tabName + (tabName === 'art' ? '/' + CURRENT_ART_SUB : ''));
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
@@ -290,6 +290,10 @@ function switchArtSubTab(subName) {
   const validSubs = ['music', 'poems', 'videos'];
   if (!validSubs.includes(subName)) subName = 'music';
   CURRENT_ART_SUB = subName;
+  const artSection = document.getElementById('tab-art');
+  if (artSection && artSection.classList.contains('active')) {
+    history.replaceState(null, '', window.location.pathname + '#art/' + subName);
+  }
 
   document.querySelectorAll('.art-sub-panel').forEach(el => el.classList.remove('active'));
   const panel = document.getElementById('art-sub-' + subName);
@@ -2412,8 +2416,12 @@ async function submitAdminItem(e) {
   btn.textContent = isEdit ? 'ذخیره تغییرات' : 'ذخیره و انتشار در سایت';
 }
 
-const initialTab = window.location.hash.replace('#', '');
-if (initialTab && !window.location.search.includes('type=')) switchTab(initialTab, false);
-else if (!window.location.search.includes('type=')) switchTab('home', false);
+const initialHash = window.location.hash.replace('#', '');
+const [initialTab, initialSub] = initialHash.split('/');
+if (initialTab && !window.location.search.includes('type=')) {
+  if (initialTab === 'art' && initialSub) CURRENT_ART_SUB = initialSub;
+  switchTab(initialTab, false);
+  if (initialTab === 'art' && initialSub) switchArtSubTab(initialSub);
+} else if (!window.location.search.includes('type=')) switchTab('home', false);
 hydrateInitialData();
 loadSiteData();
