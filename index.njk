@@ -24,8 +24,10 @@
   <link rel="stylesheet" href="/assets/styles.css?v={{ buildVersion }}" />
   <script>
     if (localStorage.theme === 'dark') document.documentElement.classList.add('dark');
-    // قالب سایت: انتخاب مدیر در همین مرورگر ذخیره می‌شود (بک‌اند تنظیم عمومی ندارد)
-    (function(){var t='glass';try{t=localStorage.getItem('siteTemplate')||'glass';}catch(e){}
+    // قالب سایت: انتخاب مدیر برای همه‌ی بازدیدکننده‌هاست؛ اول کش همین
+    // مرورگر (آخرین قالب سراسری دیده‌شده)، وگرنه قالب اسنپ‌شات بیلد.
+    (function(){var d='{{ siteData.template or "glass" }}';var t=d;
+      try{t=localStorage.getItem('siteTemplate')||d;}catch(e){}
       if(['glass','paper','noir','dawn'].indexOf(t)<0)t='glass';
       document.documentElement.setAttribute('data-template',t);})();
   </script>
@@ -422,7 +424,7 @@
               <h3 class="font-extrabold text-base text-[#0D2B27] dark:text-white">قالب سایت</h3>
               <span id="templateCurrentName" class="text-xs font-bold text-slate-500 dark:text-emerald-200/60"></span>
             </div>
-            <p class="text-xs text-slate-500 dark:text-emerald-200/60 mb-4">با انتخاب هر قالب، ظاهر کل سایت همان لحظه عوض می‌شود و انتخابتان در همین مرورگر ذخیره می‌ماند.</p>
+            <p class="text-xs text-slate-500 dark:text-emerald-200/60 mb-4">با انتخاب هر قالب، ظاهر کل سایت همان لحظه عوض می‌شود و برای همه‌ی بازدیدکننده‌ها اعمال می‌شود.</p>
             <div class="grid grid-cols-2 lg:grid-cols-4 gap-3" role="group" aria-label="انتخاب قالب سایت">
               <button type="button" class="template-card" data-template-card="glass" onclick="setSiteTemplate('glass')" aria-pressed="false">
                 <span class="template-preview template-preview--glass" aria-hidden="true"><span class="template-preview__card"></span><span class="template-preview__bar"></span></span>

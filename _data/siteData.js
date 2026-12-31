@@ -161,6 +161,20 @@ module.exports = async function () {
 
   if (!data.book.length) data.book = BOOK_FALLBACK;
 
+  // انتخاب قالب سایت در یک آیتم مخفی contacts ذخیره می‌شود
+  // (title = «__site_template__»، url = کلید قالب) تا بدون تغییر بک‌اند
+  // برای همه‌ی بازدیدکننده‌ها اعمال شود. اینجا از contacts جدا و به‌صورت
+  // data.template در اسنپ‌شات بیلد گذاشته می‌شود تا قالب پیش‌فرض صفحه
+  // از همان اول درست رندر شود؛ خود آیتم هیچ‌جا دیده نمی‌شود.
+  const SITE_TEMPLATE_KEYS = ["glass", "paper", "noir", "dawn"];
+  data.template = null;
+  data.contacts = data.contacts.filter((c) => {
+    if (!c || String(c.title || "").trim() !== "__site_template__") return true;
+    const key = String(c.url || "").trim().toLowerCase();
+    if (!data.template && SITE_TEMPLATE_KEYS.includes(key)) data.template = key;
+    return false;
+  });
+
   const contentCount = PUBLIC_ARRAY_FIELDS.reduce((sum, field) => sum + data[field].length, 0);
   if (contentCount === 0 && !data.profile.name) {
     fail("Public API payload is empty.");

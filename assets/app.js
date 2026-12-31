@@ -7,7 +7,7 @@ const CHART_JS_URL = "https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd
 let chartJsPromise = null;
 
 let SITE_DATA = {
-  resume: [], music: [], poems: [], videos: [], notes: [], book: [], contacts: [],
+  resume: [], music: [], poems: [], videos: [], notes: [], book: [], contacts: [], template: null,
   comments: [], pending_comments: [], all_comments: [], messages: [],
   daily_stats: [], stats: [], profile: {}
 };
@@ -241,16 +241,42 @@ async function handleLockClick() {
 }
 
 
-// ================= قالب سایت (انتخاب از مدیریت) =================
-// بک‌اند Apps Script تنظیم عمومی key-value ندارد، پس انتخاب قالب در
-// localStorage همین مرورگر ذخیره می‌شود؛ پیش‌فرض همه‌ی بازدیدکننده‌ها
-// «گلس مدرن» است. اسکریپت داخل head قالب را پیش از نقاشی اعمال می‌کند.
+// ================= قالب سایت (انتخاب از مدیریت، برای همه) =================
+// بک‌اند Apps Script تنظیم عمومی key-value ندارد و کدش هم اینجا نیست،
+// پس انتخاب قالب در یک آیتم مخفی از بخش contacts ذخیره می‌شود:
+// title = «__site_template__» و url = کلید قالب. این آیتم هنگام بارگذاری
+// داده از contacts جدا می‌شود و هیچ‌جا (کارت تماس، هیرو، مدیریت) دیده
+// نمی‌شود. localStorage فقط کش پیش از نقاشی است و با دیدن مقدار سراسری
+// یا انتخاب مدیر به‌روز می‌شود؛ صفحه‌های مستقل و ۴۰۴ از همین کش می‌خوانند.
 const SITE_TEMPLATES = {
   glass: 'گلس مدرن',
   paper: 'کاغذی کلاسیک',
   noir: 'نوار سینمایی',
   dawn: 'سپیده‌دم'
 };
+const SITE_TEMPLATE_TITLE = '__site_template__';
+let SITE_TEMPLATE_ITEM_ID = null;   // شناسه‌ی آیتم مخفی، وقتی در داده‌ی مدیر دیده شود
+let SITE_TEMPLATE_EXTRA_IDS = [];   // آیتم‌های مخفی تکراری، برای پاک‌سازی
+let SITE_TEMPLATE_SESSION_CHOICE = null; // انتخاب مدیر در همین نشست؛ داده‌ی کهنه برنمی‌گرداندش
+let SITE_TEMPLATE_SAVE_SEQ = 0;
+let SITE_TEMPLATE_SAVE_CHAIN = Promise.resolve();
+
+function isSiteTemplateItem(c) {
+  return !!c && String(c.title || '').trim() === SITE_TEMPLATE_TITLE;
+}
+
+// آیتم(های) مخفی قالب را از contacts جدا می‌کند و قالب معتبر را برمی‌گرداند.
+function extractSiteTemplate(contacts) {
+  const list = Array.isArray(contacts) ? contacts : [];
+  const hidden = list.filter(isSiteTemplateItem);
+  let theme = null;
+  for (const item of hidden) {
+    const key = String(item.url || '').trim().toLowerCase();
+    if (SITE_TEMPLATES[key]) { theme = key; break; }
+  }
+  return { theme, hidden, contacts: list.filter(c => !isSiteTemplateItem(c)) };
+}
+
 function currentSiteTemplate() {
   const t = document.documentElement.getAttribute('data-template');
   return SITE_TEMPLATES[t] ? t : 'glass';
@@ -265,12 +291,65 @@ function syncTemplatePicker() {
   const label = document.getElementById('templateCurrentName');
   if (label) label.textContent = 'قالب فعلی: ' + SITE_TEMPLATES[cur];
 }
-function setSiteTemplate(name) {
-  if (!SITE_TEMPLATES[name]) name = 'glass';
+function applySiteTemplate(name) {
   document.documentElement.setAttribute('data-template', name);
   try { localStorage.setItem('siteTemplate', name); } catch (_) { /* ignore */ }
   syncTemplatePicker();
-  showToast('قالب «' + SITE_TEMPLATES[name] + '» اعمال شد');
+}
+// قالب سراسریِ آمده از داده؛ انتخاب همین نشست مدیر را داده‌ی کهنه خنثی نمی‌کند.
+function applyGlobalSiteTemplate(name) {
+  if (!SITE_TEMPLATES[name]) return;
+  if (SITE_TEMPLATE_SESSION_CHOICE && name !== SITE_TEMPLATE_SESSION_CHOICE) return;
+  applySiteTemplate(name);
+}
+
+// ذخیره‌ی قالب در بک‌اند با همان اکشن‌های موجود مدیریت آیتم‌ها.
+async function persistSiteTemplate(name) {
+  const fields = { section: 'contacts', title: SITE_TEMPLATE_TITLE, subtitle: '', url: name, icon: '' };
+  let res;
+  if (SITE_TEMPLATE_ITEM_ID) {
+    res = await adminPost({ action: 'admin_edit_item', id: SITE_TEMPLATE_ITEM_ID, ...fields });
+  } else {
+    res = await adminPost({
+      action: 'admin_add_item',
+      date: new Intl.DateTimeFormat('fa-IR', { year: 'numeric', month: 'long', day: 'numeric' }).format(new Date()),
+      ...fields
+    });
+    if (res && res.ok) {
+      // شناسه‌ی آیتم تازه را از پاسخ یا با بارگذاری دوباره‌ی داده‌ی مدیر بگیر
+      // تا انتخاب بعدی ویرایش شود، نه اینکه آیتم تکراری ساخته شود.
+      const newId = res.id || (res.item && res.item.id) || (res.data && res.data.id);
+      if (newId) SITE_TEMPLATE_ITEM_ID = newId;
+      else await loadSiteData();
+    }
+  }
+  if (!res || !res.ok) return false;
+  // پاک‌سازی آیتم‌های مخفی تکراری، اگر روزی ساخته شده باشند.
+  const extras = SITE_TEMPLATE_EXTRA_IDS;
+  SITE_TEMPLATE_EXTRA_IDS = [];
+  for (const id of extras) {
+    try { await adminPost({ action: 'admin_delete_item', section: 'contacts', id }); } catch (_) { /* ignore */ }
+  }
+  return true;
+}
+
+function setSiteTemplate(name) {
+  if (!SITE_TEMPLATES[name]) name = 'glass';
+  SITE_TEMPLATE_SESSION_CHOICE = name;
+  applySiteTemplate(name); // پیش‌نمایش لحظه‌ای
+  if (!isAdmin()) {
+    showToast('قالب «' + SITE_TEMPLATES[name] + '» اعمال شد');
+    return;
+  }
+  // ذخیره‌ها پشت سر هم انجام می‌شوند تا کلیک‌های سریع ترتیب را به هم نزنند.
+  const seq = ++SITE_TEMPLATE_SAVE_SEQ;
+  SITE_TEMPLATE_SAVE_CHAIN = SITE_TEMPLATE_SAVE_CHAIN.catch(() => {}).then(async () => {
+    let ok = false;
+    try { ok = await persistSiteTemplate(name); } catch (_) { ok = false; }
+    if (seq !== SITE_TEMPLATE_SAVE_SEQ) return; // انتخاب تازه‌تری در راه است
+    if (ok) showToast('قالب «' + SITE_TEMPLATES[name] + '» برای همه‌ی بازدیدکننده‌ها اعمال شد');
+    else showToast('ذخیره‌ی قالب برای بازدیدکننده‌ها انجام نشد', 'error');
+  });
 }
 
 function toggleTheme() {
@@ -550,6 +629,10 @@ const BOOK_FALLBACK = [{
 
 function pickPublicData(data) {
   const source = data && typeof data === 'object' ? data : {};
+  // آیتم مخفی قالب از contacts جدا می‌شود؛ در اسنپ‌شات بیلد و کش، قالب
+  // به‌صورت فیلد template می‌آید و همان حفظ می‌شود.
+  const tpl = extractSiteTemplate(source.contacts);
+  const theme = tpl.theme || (SITE_TEMPLATES[source.template] ? source.template : null);
   return localizeImageUrls({
     resume: Array.isArray(source.resume) ? source.resume : [],
     music: Array.isArray(source.music) ? source.music : [],
@@ -557,7 +640,8 @@ function pickPublicData(data) {
     notes: Array.isArray(source.notes) ? source.notes : [],
     book: Array.isArray(source.book) && source.book.length ? source.book : BOOK_FALLBACK,
     videos: Array.isArray(source.videos) ? source.videos : [],
-    contacts: Array.isArray(source.contacts) ? source.contacts : [],
+    contacts: tpl.contacts,
+    template: theme,
     comments: Array.isArray(source.comments) ? source.comments : [],
     stats: Array.isArray(source.stats) ? source.stats : [],
     profile: source.profile && typeof source.profile === 'object' && !Array.isArray(source.profile)
@@ -605,6 +689,7 @@ function hydrateInitialData() {
 
   if (hasPublicContent(initial)) {
     SITE_DATA = { ...SITE_DATA, ...initial };
+    applyGlobalSiteTemplate(initial.template);
     renderAll();
     handleDeepLink();
     const lb = document.getElementById('loadingBar');
@@ -635,8 +720,22 @@ async function loadSiteData() {
     }
 
     if (json && json.ok && json.data) {
-      SITE_DATA = isAdmin() ? json.data : { ...SITE_DATA, ...pickPublicData(json.data) };
-      if (!isAdmin()) savePublicCache(json.data);
+      if (isAdmin()) {
+        // داده‌ی مدیر خام می‌آید: آیتم مخفی قالب را جدا کن، شناسه‌اش را
+        // برای ویرایش بعدی نگه دار و از فهرست تماس‌ها (و مدیریت) حذفش کن.
+        const tpl = extractSiteTemplate(json.data.contacts);
+        SITE_TEMPLATE_ITEM_ID = tpl.hidden.length ? tpl.hidden[0].id : null;
+        SITE_TEMPLATE_EXTRA_IDS = tpl.hidden.slice(1).map(x => x.id).filter(Boolean);
+        json.data.contacts = tpl.contacts;
+        json.data.template = tpl.theme;
+        SITE_DATA = json.data;
+        applyGlobalSiteTemplate(tpl.theme);
+      } else {
+        const picked = pickPublicData(json.data);
+        SITE_DATA = { ...SITE_DATA, ...picked };
+        applyGlobalSiteTemplate(picked.template);
+        savePublicCache(json.data);
+      }
       renderAll();
       handleDeepLink();
       if (!window._viewCounted) {
@@ -1505,7 +1604,7 @@ function renderProfile() {
   // دکمه‌های سریع ارتباطی داخل Hero
   const quickEl = document.getElementById('hero_quick_contacts');
   if (quickEl) {
-    const contacts = (SITE_DATA.contacts || []).filter(c => !isArchived(c)).slice(0, 4);
+    const contacts = (SITE_DATA.contacts || []).filter(c => !isArchived(c) && !isSiteTemplateItem(c)).slice(0, 4);
     quickEl.innerHTML = contacts.map(c => {
       const url = safeUrl(c.url);
       if (!url) return '';
@@ -2082,7 +2181,8 @@ function renderBook() {
 
 function renderContacts() {
   const el = document.getElementById('contactsList');
-  const items = SITE_DATA.contacts || [];
+  // آیتم مخفی قالب سایت هیچ‌جا دیده نمی‌شود، حتی در مدیریت تماس‌ها.
+  const items = (SITE_DATA.contacts || []).filter(c => !isSiteTemplateItem(c));
   if (!items.length) {
     el.innerHTML = '<p class="text-slate-400 text-sm col-span-full">هنوز راه ارتباطی ثبت نشده است. از دکمه «افزودن پست جدید» اضافه کنید.</p>';
     return;
