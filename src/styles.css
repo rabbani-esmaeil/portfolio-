@@ -1547,3 +1547,51 @@ body a:focus-visible, .mob-nav-btn:focus-visible, .shelf-item:focus-visible {
 body table td, body table th { font-variant-numeric: tabular-nums; }
 /* سپیده‌دم روشن: متن کم‌رنگ روی صورتی کنتراست مرزی داشت */
 html[data-template="dawn"] body .text-slate-400 { color: #6d5560; }
+
+/* ================= Baseline Craft & Accessibility Polish ================= */
+html {
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+.theme-switching,
+.theme-switching *,
+.theme-switching *::before,
+.theme-switching *::after {
+  transition: none !important;
+  animation-duration: 0.001ms !important;
+}
+
+h1,
+h2,
+h3,
+h4 {
+  text-wrap: balance;
+}
+
+p {
+  text-wrap: pretty;
+  overflow-wrap: break-word;
+}
+
+[role="dialog"] > div {
+  overscroll-behavior: contain;
+}
+
+button:not(:disabled):active {
+  transform: scale(0.96);
+}
+
+@media (max-width: 767px) {
+  input:not([type="range"]):not([type="checkbox"]):not([type="radio"]),
+  textarea,
+  select {
+    font-size: 16px !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  button:not(:disabled):active {
+    transform: none !important;
+  }
+}
