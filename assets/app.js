@@ -120,6 +120,8 @@ function clearAdminSession() {
 function safeUrl(raw) {
   let u = String(raw || '').trim();
   if (!u) return '';
+  // Telegram profile URLs break with an @ (t.me/@name -> t.me/name)
+  u = u.replace(/^(https?:\/\/)?(t\.me|telegram\.me)\/@/i, '$1$2/');
   if (/^www\./i.test(u)) u = 'https://' + u;
   if (/^(https?:\/\/|mailto:|tel:|sms:|\/|uploads\/|assets\/)/i.test(u)) return u;
   // Bare domains entered without a scheme (e.g. linkedin.com/in/...)
@@ -166,8 +168,8 @@ function showToast(msg, variant = 'success') {
   if (!toast) return;
   const isErr = variant === 'error';
   toast.className = isErr
-    ? 'fixed top-5 left-1/2 -translate-x-1/2 z-50 px-5 py-3 rounded-2xl bg-rose-600 text-white text-xs font-extrabold shadow-2xl border border-white/10 flex items-center gap-2 transition-[transform,opacity,background-color,border-color,color,box-shadow]'
-    : 'fixed top-5 left-1/2 -translate-x-1/2 z-50 px-5 py-3 rounded-2xl bg-[#0D2B27] dark:bg-emerald-400 text-white dark:text-[#071917] text-xs font-extrabold shadow-2xl border border-white/10 flex items-center gap-2 transition-[transform,opacity,background-color,border-color,color,box-shadow]';
+    ? 'fixed top-5 left-1/2 -translate-x-1/2 z-50 px-5 py-3 rounded-2xl bg-rose-600 text-white text-xs font-extrabold shadow-2xl border border-white/10 flex items-center gap-2 transition-all'
+    : 'fixed top-5 left-1/2 -translate-x-1/2 z-50 px-5 py-3 rounded-2xl bg-[#0D2B27] dark:bg-emerald-400 text-white dark:text-[#071917] text-xs font-extrabold shadow-2xl border border-white/10 flex items-center gap-2 transition-all';
   toast.innerHTML = `${icon(isErr ? 'lock' : 'check', 'w-4 h-4')}<span>${escapeHtml(msg)}</span>`;
   clearTimeout(window._toastTimer);
   window._toastTimer = setTimeout(() => toast.classList.add('hidden'), 2800);
@@ -353,13 +355,8 @@ function setSiteTemplate(name) {
 }
 
 function toggleTheme() {
-  const root = document.documentElement;
-  root.classList.add('theme-switching');
-  root.classList.toggle('dark');
-  localStorage.theme = root.classList.contains('dark') ? 'dark' : 'light';
-  requestAnimationFrame(() => {
-    requestAnimationFrame(() => root.classList.remove('theme-switching'));
-  });
+  document.documentElement.classList.toggle('dark');
+  localStorage.theme = document.documentElement.classList.contains('dark') ? 'dark' : 'light';
   const dashTab = document.getElementById('tab-dashboard');
   if (dashTab && dashTab.classList.contains('active')) renderDashboardCharts();
 }
