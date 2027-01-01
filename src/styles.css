@@ -1523,3 +1523,27 @@ html[data-template="dawn"] body .text-slate-500 { color: #66525a; }
 html[data-template="dawn"] body .text-slate-400 { color: #7d6870; }
 html.dark[data-template="dawn"] body .text-slate-500,
 html.dark[data-template="dawn"] body .text-slate-400 { color: rgba(253,235,232,.74); }
+
+/* =====================================================================
+   لایه‌ی UX Laws (ممیزی ۲۰۲۷-۰۱-۰۱): وضعیت‌ها، فوکوس، کنتراست، اعداد
+   ===================================================================== */
+/* وضعیت غیرفعال دکمه‌ها در همه‌ی قالب‌ها خوانا باشد (نه فقط کم‌رنگ) */
+body button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+  transform: none !important;
+}
+/* حلقه‌ی فوکوس: طلایی روی کرم روشن کنتراست کافی ندارد؛ در روشن تیره‌تر */
+body main button:focus-visible, body aside button:focus-visible,
+body a:focus-visible, .mob-nav-btn:focus-visible, .shelf-item:focus-visible {
+  outline-color: #8a6d2f;
+}
+.dark body main button:focus-visible, .dark body aside button:focus-visible,
+.dark body a:focus-visible, .dark .mob-nav-btn:focus-visible,
+.dark .shelf-item:focus-visible {
+  outline-color: #e3c566;
+}
+/* اعداد قابل مقایسه در جدول‌ها و آمار هم‌عرض باشند */
+body table td, body table th { font-variant-numeric: tabular-nums; }
+/* سپیده‌دم روشن: متن کم‌رنگ روی صورتی کنتراست مرزی داشت */
+html[data-template="dawn"] body .text-slate-400 { color: #6d5560; }

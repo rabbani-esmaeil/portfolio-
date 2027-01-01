@@ -51,14 +51,14 @@
 
           <!-- دکمه‌های سریع در موبایل -->
           <div class="flex lg:hidden items-center gap-1.5">
-            <button onclick="openAdminModal()" id="adminAddBtnMob" title="افزودن پست جدید" class="hidden w-9 h-9 rounded-xl bg-emerald-400 hover:bg-emerald-300 text-[#071917] flex items-center justify-center shadow-sm transition">
+            <button onclick="openAdminModal()" id="adminAddBtnMob" title="افزودن پست جدید" aria-label="افزودن پست جدید" class="hidden w-11 h-11 rounded-xl bg-emerald-400 hover:bg-emerald-300 text-[#071917] flex items-center justify-center shadow-sm transition">
               <svg width="16" height="16" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>
             </button>
-            <button onclick="toggleTheme()" title="تغییر تم" class="theme-toggle-btn w-9 h-9 rounded-xl bg-white/10 hover:bg-white/20 flex items-center justify-center transition">
+            <button onclick="toggleTheme()" title="تغییر تم" aria-label="تغییر تم روشن و تیره" class="theme-toggle-btn w-11 h-11 rounded-xl bg-white/10 hover:bg-white/20 flex items-center justify-center transition">
               <svg width="16" height="16" class="w-4 h-4 hidden dark:block" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
               <svg width="16" height="16" class="w-4 h-4 dark:hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
             </button>
-            <button onclick="handleLockClick()" id="adminLockBtnMob" title="ورود / خروج مدیریت" class="w-9 h-9 rounded-xl bg-white/10 hover:bg-white/20 flex items-center justify-center transition">
+            <button onclick="handleLockClick()" id="adminLockBtnMob" title="ورود / خروج مدیریت" aria-label="ورود / خروج مدیریت" class="w-11 h-11 rounded-xl bg-white/10 hover:bg-white/20 flex items-center justify-center transition">
               <svg width="16" height="16" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
             </button>
           </div>
@@ -279,7 +279,7 @@
               </div>
               <div class="relative w-full md:w-72">
                 <svg width="16" height="16" class="w-4 h-4 text-slate-400 absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
-                <input type="search" id="artSearch" oninput="renderArtFiltered()" placeholder="جست‌وجو در آثار هنری..." class="w-full pr-10 pl-4 py-2.5 rounded-2xl bg-[#F2F6F4] dark:bg-[#071614] border border-[#DCE7E2] dark:border-emerald-900/70 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                <input type="search" id="artSearch" aria-label="جست‌وجو در آثار هنری" oninput="renderArtFiltered()" placeholder="جست‌وجو در آثار هنری..." class="w-full pr-10 pl-4 py-2.5 rounded-2xl bg-[#F2F6F4] dark:bg-[#071614] border border-[#DCE7E2] dark:border-emerald-900/70 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
               </div>
             </div>
 
@@ -330,7 +330,7 @@
               </div>
               <div class="relative w-full sm:w-72">
                 <svg width="16" height="16" class="w-4 h-4 text-slate-400 absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
-                <input type="search" id="notesSearch" oninput="renderNotes()" placeholder="جست‌وجو در یادداشت‌ها..." class="w-full pr-10 pl-4 py-2.5 rounded-2xl bg-[#F2F6F4] dark:bg-[#071614] border border-[#DCE7E2] dark:border-emerald-900/70 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                <input type="search" id="notesSearch" aria-label="جست‌وجو در یادداشت‌ها" oninput="renderNotes()" placeholder="جست‌وجو در یادداشت‌ها..." class="w-full pr-10 pl-4 py-2.5 rounded-2xl bg-[#F2F6F4] dark:bg-[#071614] border border-[#DCE7E2] dark:border-emerald-900/70 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
               </div>
             </div>
             <div id="notesTagFilter" class="flex flex-wrap items-center gap-1.5 pt-2 border-t border-[#E8F0EC] dark:border-emerald-900/50 text-xs font-bold"></div>
@@ -385,16 +385,16 @@
             <form id="contactForm" onsubmit="submitContact(event)" class="space-y-4">
               <input type="text" id="c_website" name="website" tabindex="-1" autocomplete="off" class="hidden" aria-hidden="true">
               <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <input type="text" id="c_name" required maxlength="100" placeholder="نام شما" class="w-full px-4 py-2.5 rounded-2xl bg-[#F2F6F4] dark:bg-[#071614] border border-[#DCE7E2] dark:border-emerald-900/70 focus:outline-none focus:ring-2 focus:ring-emerald-500">
-                <input type="email" id="c_email" required maxlength="150" placeholder="ایمیل یا راه ارتباطی" class="w-full px-4 py-2.5 rounded-2xl bg-[#F2F6F4] dark:bg-[#071614] border border-[#DCE7E2] dark:border-emerald-900/70 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                <input type="text" id="c_name" aria-label="نام شما" autocomplete="name" required maxlength="100" placeholder="نام شما" class="w-full px-4 py-2.5 rounded-2xl bg-[#F2F6F4] dark:bg-[#071614] border border-[#DCE7E2] dark:border-emerald-900/70 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                <input type="email" id="c_email" aria-label="ایمیل یا راه ارتباطی" autocomplete="email" required maxlength="150" placeholder="ایمیل یا راه ارتباطی" class="w-full px-4 py-2.5 rounded-2xl bg-[#F2F6F4] dark:bg-[#071614] border border-[#DCE7E2] dark:border-emerald-900/70 focus:outline-none focus:ring-2 focus:ring-emerald-500">
               </div>
-              <input type="text" id="c_subject" maxlength="200" placeholder="موضوع پیام" class="w-full px-4 py-2.5 rounded-2xl bg-[#F2F6F4] dark:bg-[#071614] border border-[#DCE7E2] dark:border-emerald-900/70 focus:outline-none focus:ring-2 focus:ring-emerald-500">
-              <textarea id="c_message" required maxlength="4000" rows="4" placeholder="متن پیام شما..." class="w-full px-4 py-2.5 rounded-2xl bg-[#F2F6F4] dark:bg-[#071614] border border-[#DCE7E2] dark:border-emerald-900/70 focus:outline-none focus:ring-2 focus:ring-emerald-500"></textarea>
+              <input type="text" id="c_subject" aria-label="موضوع پیام" maxlength="200" placeholder="موضوع پیام" class="w-full px-4 py-2.5 rounded-2xl bg-[#F2F6F4] dark:bg-[#071614] border border-[#DCE7E2] dark:border-emerald-900/70 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+              <textarea id="c_message" aria-label="متن پیام شما" required maxlength="4000" rows="4" placeholder="متن پیام شما..." class="w-full px-4 py-2.5 rounded-2xl bg-[#F2F6F4] dark:bg-[#071614] border border-[#DCE7E2] dark:border-emerald-900/70 focus:outline-none focus:ring-2 focus:ring-emerald-500"></textarea>
               <button type="submit" id="c_btn" class="inline-flex items-center gap-2 px-6 py-2.5 bg-[#0D2B27] hover:bg-[#16443d] dark:bg-emerald-400 dark:hover:bg-emerald-300 text-white dark:text-[#071917] font-extrabold rounded-2xl transition shadow-sm">
                 <svg width="16" height="16" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg>
                 <span>ارسال پیام</span>
               </button>
-              <p id="c_status" class="text-sm mt-2 hidden"></p>
+              <p id="c_status" role="status" aria-live="polite" class="text-sm mt-2 hidden"></p>
             </form>
           </div>
         </section>
@@ -529,23 +529,23 @@
   <!-- مینی‌پلیر شناور پایین صفحه -->
   <div id="miniPlayer" class="glass-player hidden fixed bottom-[84px] lg:bottom-5 left-1/2 -translate-x-1/2 z-50 w-[calc(100%-1.5rem)] max-w-xl bg-[#0D2B27]/95 dark:bg-[#0B221F]/95 backdrop-blur-xl text-white border border-emerald-400/25 rounded-[22px] p-2.5 sm:px-4 sm:py-3 shadow-2xl">
     <div class="flex items-center gap-3">
-      <button onclick="toggleMiniPlay()" id="miniPlayBtn" class="w-10 h-10 rounded-full bg-emerald-400 hover:bg-emerald-300 text-[#071917] flex items-center justify-center shrink-0 shadow transition" title="پخش / توقف"></button>
+      <button onclick="toggleMiniPlay()" id="miniPlayBtn" aria-label="پخش یا توقف" class="w-11 h-11 rounded-full bg-emerald-400 hover:bg-emerald-300 text-[#071917] flex items-center justify-center shrink-0 shadow transition" title="پخش / توقف"></button>
       <img id="miniCover" src="" alt="" class="hidden w-10 h-10 rounded-xl object-cover shrink-0 ring-1 ring-white/20">
       <div class="flex-1 min-w-0">
         <div class="flex items-center justify-between gap-2 mb-1">
           <button onclick="jumpToActiveTrack()" id="miniTitle" class="text-xs sm:text-sm font-extrabold truncate hover:text-emerald-300 transition text-right"></button>
           <span id="miniTime" class="text-[11px] text-emerald-200/80 shrink-0 tabular-nums" dir="ltr">00:00 / 00:00</span>
         </div>
-        <input id="miniSeek" type="range" min="0" max="100" value="0" step="0.1" dir="ltr" oninput="seekActiveAudio(this.value)" class="audio-range w-full bg-white/15 rounded-full h-1.5">
+        <input id="miniSeek" type="range" aria-label="جایگاه پخش آهنگ" min="0" max="100" value="0" step="0.1" dir="ltr" oninput="seekActiveAudio(this.value)" class="audio-range w-full bg-white/15 rounded-full h-1.5">
       </div>
-      <button onclick="closeMiniPlayer()" title="بستن پخش‌کننده" class="w-8 h-8 rounded-xl bg-white/10 hover:bg-white/20 flex items-center justify-center shrink-0 transition">
+      <button onclick="closeMiniPlayer()" title="بستن پخش‌کننده" aria-label="بستن پخش‌کننده" class="w-11 h-11 rounded-xl bg-white/10 hover:bg-white/20 flex items-center justify-center shrink-0 transition">
         <svg width="16" height="16" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
       </button>
     </div>
   </div>
 
   <!-- اعلان Toast -->
-  <div id="shareToast" class="glass-toast fixed top-5 left-1/2 -translate-x-1/2 z-50 hidden px-5 py-3 rounded-2xl bg-[#0D2B27] dark:bg-emerald-400 text-white dark:text-[#071917] text-xs font-extrabold shadow-2xl border border-white/10 flex items-center gap-2"></div>
+  <div id="shareToast" role="status" aria-live="polite" class="glass-toast fixed top-5 left-1/2 -translate-x-1/2 z-50 hidden px-5 py-3 rounded-2xl bg-[#0D2B27] dark:bg-emerald-400 text-white dark:text-[#071917] text-xs font-extrabold shadow-2xl border border-white/10 flex items-center gap-2"></div>
 
   <!-- مودال تایید اختصاصی -->
   <div id="confirmModal" class="fixed inset-0 z-50 hidden bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
@@ -561,7 +561,7 @@
 
   <!-- مودال نمایش تمام‌اندازه تصویر -->
   <div id="imageLightboxModal" onclick="if (event.target === this) closeModal('imageLightboxModal')" class="fixed inset-0 z-50 hidden bg-black/85 backdrop-blur-sm flex items-center justify-center p-4">
-    <button onclick="closeModal('imageLightboxModal')" aria-label="بستن" class="fixed top-4 left-4 w-10 h-10 rounded-full bg-white/15 hover:bg-white/25 text-white flex items-center justify-center transition">
+    <button onclick="closeModal('imageLightboxModal')" aria-label="بستن" class="fixed top-4 left-4 w-11 h-11 rounded-full bg-white/15 hover:bg-white/25 text-white flex items-center justify-center transition">
       <svg width="20" height="20" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
     </button>
     <div class="max-w-4xl w-full flex flex-col items-center gap-3 pointer-events-none">
@@ -573,7 +573,7 @@
   <!-- مودال ورود و پنل مدیریت -->
   <div id="adminModal" class="fixed inset-0 z-50 hidden bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="glass-panel border border-[#DCE7E2] dark:border-emerald-900 rounded-[28px] max-w-2xl w-full max-h-[90vh] overflow-y-auto p-6 relative shadow-2xl">
-      <button onclick="closeModal('adminModal')" class="absolute top-4 left-4 w-8 h-8 rounded-full bg-slate-100 dark:bg-emerald-950 text-slate-500 hover:text-rose-500 flex items-center justify-center transition">
+      <button onclick="closeModal('adminModal')" aria-label="بستن پنجره مدیریت" class="absolute top-3 left-3 w-11 h-11 rounded-full bg-slate-100 dark:bg-emerald-950 text-slate-500 hover:text-rose-500 flex items-center justify-center transition">
         <svg width="16" height="16" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
       </button>
 
@@ -585,10 +585,10 @@
         </h3>
         <p class="text-xs text-slate-500 dark:text-emerald-200/60 mb-5">برای افزودن، ویرایش یا مشاهده داشبورد آمار وارد شوید.</p>
         <form onsubmit="handleAdminLogin(event)" class="space-y-3 text-sm">
-          <input type="text" id="login_user" required placeholder="نام کاربری" class="w-full px-4 py-2.5 rounded-2xl bg-[#F2F6F4] dark:bg-[#071614] border border-[#DCE7E2] dark:border-emerald-900">
-          <input type="password" id="login_pass" required placeholder="رمز عبور" class="w-full px-4 py-2.5 rounded-2xl bg-[#F2F6F4] dark:bg-[#071614] border border-[#DCE7E2] dark:border-emerald-900">
+          <input type="text" id="login_user" aria-label="نام کاربری" autocomplete="username" required placeholder="نام کاربری" class="w-full px-4 py-2.5 rounded-2xl bg-[#F2F6F4] dark:bg-[#071614] border border-[#DCE7E2] dark:border-emerald-900">
+          <input type="password" id="login_pass" aria-label="رمز عبور" autocomplete="current-password" required placeholder="رمز عبور" class="w-full px-4 py-2.5 rounded-2xl bg-[#F2F6F4] dark:bg-[#071614] border border-[#DCE7E2] dark:border-emerald-900">
           <button type="submit" id="login_btn" class="w-full py-2.5 bg-[#0D2B27] hover:bg-[#16443d] dark:bg-emerald-400 dark:hover:bg-emerald-300 text-white dark:text-[#071917] font-extrabold rounded-2xl transition">ورود به پنل</button>
-          <p id="login_err" class="text-center text-xs text-rose-600 hidden"></p>
+          <p id="login_err" role="alert" class="text-center text-xs text-rose-600 hidden"></p>
         </form>
       </div>
 
@@ -623,7 +623,7 @@
           </div>
 
           <button type="submit" id="adm_btn" class="w-full py-2.5 bg-[#0D2B27] hover:bg-[#16443d] dark:bg-emerald-400 dark:hover:bg-emerald-300 text-white dark:text-[#071917] font-extrabold rounded-2xl transition">ذخیره و انتشار در سایت</button>
-          <p id="adm_status" class="text-center text-xs hidden"></p>
+          <p id="adm_status" role="status" aria-live="polite" class="text-center text-xs hidden"></p>
         </form>
       </div>
     </div>

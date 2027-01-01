@@ -401,6 +401,7 @@ function switchResumeSubTab(subName) {
 
   document.querySelectorAll('.resume-sub-btn').forEach(btn => {
     const active = btn.dataset.ressub === subName;
+    btn.setAttribute('aria-pressed', active ? 'true' : 'false');
     btn.className = active
       ? 'resume-sub-btn is-active inline-flex items-center gap-2 px-4 py-2 rounded-full bg-[#0D2B27] text-white dark:bg-emerald-400 dark:text-[#071917] shadow-sm transition'
       : 'resume-sub-btn inline-flex items-center gap-2 px-4 py-2 rounded-full bg-[#F2F6F4] dark:bg-emerald-950/70 text-slate-700 dark:text-emerald-100 hover:bg-emerald-100/70 dark:hover:bg-emerald-900/60 transition';
@@ -429,6 +430,7 @@ function switchArtSubTab(subName) {
 
   document.querySelectorAll('.art-sub-btn').forEach(btn => {
     const active = btn.dataset.artsub === subName;
+    btn.setAttribute('aria-pressed', active ? 'true' : 'false');
     btn.className = active
       ? 'art-sub-btn is-active inline-flex items-center gap-2 px-4 py-2 rounded-full bg-[#0D2B27] text-white dark:bg-emerald-400 dark:text-[#071917] shadow-sm transition'
       : 'art-sub-btn inline-flex items-center gap-2 px-4 py-2 rounded-full bg-[#F2F6F4] dark:bg-emerald-950/70 text-slate-700 dark:text-emerald-100 hover:bg-emerald-100/70 dark:hover:bg-emerald-900/60 transition';
@@ -792,7 +794,7 @@ function shelfCaptionHtml(track, idx, total) {
         <p class="shelf-index text-[11px] font-bold text-emerald-700 dark:text-emerald-400 mt-1.5">${toFaNum(idx + 1)} از ${toFaNum(total)}${plays ? ` • ${toFaNum(plays)} پخش` : ''}</p>
       </div>
       <div class="flex items-center gap-2 shrink-0">
-        <button type="button" onclick="stepShelfTrack(-1)" class="w-10 h-10 rounded-full border border-[#DCE7E2] dark:border-emerald-900 text-slate-600 dark:text-emerald-200 hover:border-[#c9a227] hover:text-[#0D2B27] dark:hover:text-white flex items-center justify-center transition" aria-label="قطعه قبلی">
+        <button type="button" onclick="stepShelfTrack(-1)" class="w-11 h-11 rounded-full border border-[#DCE7E2] dark:border-emerald-900 text-slate-600 dark:text-emerald-200 hover:border-[#c9a227] hover:text-[#0D2B27] dark:hover:text-white flex items-center justify-center transition" aria-label="قطعه قبلی">
           <svg width="16" height="16" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
         </button>
         ${getTrackSrc(track) ? `
@@ -801,7 +803,7 @@ function shelfCaptionHtml(track, idx, total) {
             ${icon('play', 'w-5 h-5')}
           </button>
         ` : ''}
-        <button type="button" onclick="stepShelfTrack(1)" class="w-10 h-10 rounded-full border border-[#DCE7E2] dark:border-emerald-900 text-slate-600 dark:text-emerald-200 hover:border-[#c9a227] hover:text-[#0D2B27] dark:hover:text-white flex items-center justify-center transition" aria-label="قطعه بعدی">
+        <button type="button" onclick="stepShelfTrack(1)" class="w-11 h-11 rounded-full border border-[#DCE7E2] dark:border-emerald-900 text-slate-600 dark:text-emerald-200 hover:border-[#c9a227] hover:text-[#0D2B27] dark:hover:text-white flex items-center justify-center transition" aria-label="قطعه بعدی">
           <svg width="16" height="16" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg>
         </button>
         <a href="${itemUrl('music', track.id)}" class="text-xs font-extrabold text-emerald-700 dark:text-emerald-400 hover:underline whitespace-nowrap">صفحه‌ی اثر ←</a>
@@ -1043,7 +1045,7 @@ function musicDownloadBtnHtml(m, compact = false) {
     ? `download="${escapeHtml(fileName)}"`
     : 'target="_blank" rel="noopener noreferrer"';
   if (compact) {
-    return `<a href="${escapeHtml(dlUrl)}" ${attrs} title="دانلود ${escapeHtml(m.title || 'موزیک')}" class="w-9 h-9 rounded-full bg-[#F2F6F4] dark:bg-emerald-950 hover:bg-emerald-100 dark:hover:bg-emerald-900 text-slate-700 dark:text-emerald-200 flex items-center justify-center shrink-0 transition" aria-label="دانلود">${icon('download', 'w-4 h-4')}</a>`;
+    return `<a href="${escapeHtml(dlUrl)}" ${attrs} title="دانلود ${escapeHtml(m.title || 'موزیک')}" class="w-11 h-11 rounded-full bg-[#F2F6F4] dark:bg-emerald-950 hover:bg-emerald-100 dark:hover:bg-emerald-900 text-slate-700 dark:text-emerald-200 flex items-center justify-center shrink-0 transition" aria-label="دانلود">${icon('download', 'w-4 h-4')}</a>`;
   }
   return `<a href="${escapeHtml(dlUrl)}" ${attrs} title="دانلود فایل MP3" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#F2F6F4] dark:bg-emerald-950 hover:bg-emerald-100 dark:hover:bg-emerald-900 text-slate-700 dark:text-emerald-200 text-xs font-bold transition">${icon('download', 'w-3.5 h-3.5')}<span>دانلود</span></a>`;
 }
@@ -1430,6 +1432,7 @@ function setDashCommentFilter(filter) {
   CURRENT_DASH_COMMENT_FILTER = filter;
   document.querySelectorAll('.cfilter-btn').forEach(btn => {
     const active = btn.dataset.cfilter === filter;
+    btn.setAttribute('aria-pressed', active ? 'true' : 'false');
     btn.className = active
       ? 'cfilter-btn is-active px-3.5 py-1.5 rounded-full bg-[#0D2B27] text-white dark:bg-emerald-400 dark:text-[#071917]'
       : 'cfilter-btn px-3.5 py-1.5 rounded-full bg-[#F2F6F4] dark:bg-emerald-950/70';
@@ -1720,11 +1723,11 @@ function adminControlsHtml(section, item) {
   return `
     <div class="flex flex-wrap items-center gap-1">
       ${arch ? `<span class="text-[10px] px-2 py-0.5 rounded-full bg-slate-200 dark:bg-emerald-950 text-slate-600 dark:text-emerald-300 font-bold">آرشیوشده</span>` : ''}
-      <button onclick="moveItem('${section}', '${escId}', 'up')" title="انتقال به قبل" class="p-1.5 rounded-lg bg-[#F2F6F4] dark:bg-emerald-950 hover:bg-emerald-100 text-slate-600 dark:text-emerald-200">${icon('arrowUp', 'w-3.5 h-3.5')}</button>
-      <button onclick="moveItem('${section}', '${escId}', 'down')" title="انتقال به بعد" class="p-1.5 rounded-lg bg-[#F2F6F4] dark:bg-emerald-950 hover:bg-emerald-100 text-slate-600 dark:text-emerald-200">${icon('arrowDown', 'w-3.5 h-3.5')}</button>
-      <button onclick="openEditModal('${section}', '${escId}')" title="ویرایش" class="p-1.5 rounded-lg bg-amber-100 dark:bg-amber-900/40 text-amber-700 dark:text-amber-300">${icon('edit', 'w-3.5 h-3.5')}</button>
-      <button onclick="toggleArchiveItem('${section}', '${escId}')" title="${arch ? 'خروج از آرشیو و انتشار' : 'آرشیو (مخفی کردن)'}" class="p-1.5 rounded-lg ${arch ? 'bg-emerald-100 dark:bg-emerald-900/40 text-emerald-700 dark:text-emerald-300' : 'bg-slate-200 dark:bg-emerald-950 text-slate-700 dark:text-slate-200'}">${icon(arch ? 'eye' : 'archive', 'w-3.5 h-3.5')}</button>
-      <button onclick="deleteItem('${section}', '${escId}')" title="حذف دائمی" class="p-1.5 rounded-lg bg-rose-100 dark:bg-rose-900/40 text-rose-700 dark:text-rose-300">${icon('trash', 'w-3.5 h-3.5')}</button>
+      <button onclick="moveItem('${section}', '${escId}', 'up')" title="انتقال به قبل" aria-label="انتقال به قبل" class="p-2.5 rounded-lg bg-[#F2F6F4] dark:bg-emerald-950 hover:bg-emerald-100 text-slate-600 dark:text-emerald-200">${icon('arrowUp', 'w-3.5 h-3.5')}</button>
+      <button onclick="moveItem('${section}', '${escId}', 'down')" title="انتقال به بعد" aria-label="انتقال به بعد" class="p-2.5 rounded-lg bg-[#F2F6F4] dark:bg-emerald-950 hover:bg-emerald-100 text-slate-600 dark:text-emerald-200">${icon('arrowDown', 'w-3.5 h-3.5')}</button>
+      <button onclick="openEditModal('${section}', '${escId}')" title="ویرایش" aria-label="ویرایش" class="p-2.5 rounded-lg bg-amber-100 dark:bg-amber-900/40 text-amber-700 dark:text-amber-300">${icon('edit', 'w-3.5 h-3.5')}</button>
+      <button onclick="toggleArchiveItem('${section}', '${escId}')" title="${arch ? 'خروج از آرشیو و انتشار' : 'آرشیو (مخفی کردن)'}" aria-label="${arch ? 'خروج از آرشیو و انتشار' : 'آرشیو (مخفی کردن)'}" class="p-2.5 rounded-lg ${arch ? 'bg-emerald-100 dark:bg-emerald-900/40 text-emerald-700 dark:text-emerald-300' : 'bg-slate-200 dark:bg-emerald-950 text-slate-700 dark:text-slate-200'}">${icon(arch ? 'eye' : 'archive', 'w-3.5 h-3.5')}</button>
+      <button onclick="deleteItem('${section}', '${escId}')" title="حذف دائمی" aria-label="حذف دائمی" class="p-2.5 rounded-lg bg-rose-100 dark:bg-rose-900/40 text-rose-700 dark:text-rose-300">${icon('trash', 'w-3.5 h-3.5')}</button>
     </div>
   `;
 }
@@ -1882,7 +1885,7 @@ function getAudioPlayerHtml(m) {
   const escId = escapeHtml(m.id);
   return `
     <div class="mb-4 p-3 rounded-2xl bg-[#F2F6F4] dark:bg-[#071614] border border-[#DCE7E2] dark:border-emerald-900/60 flex items-center gap-3">
-      <button type="button" onclick="toggleTrackPlay('${escId}')" data-card-play="${escId}" class="w-10 h-10 rounded-full bg-[#0D2B27] hover:bg-[#16443d] dark:bg-emerald-400 dark:hover:bg-emerald-300 text-white dark:text-[#071917] flex items-center justify-center shrink-0 shadow-sm transition hover:scale-105" aria-label="پخش یا توقف">
+      <button type="button" onclick="toggleTrackPlay('${escId}')" data-card-play="${escId}" class="w-11 h-11 rounded-full bg-[#0D2B27] hover:bg-[#16443d] dark:bg-emerald-400 dark:hover:bg-emerald-300 text-white dark:text-[#071917] flex items-center justify-center shrink-0 shadow-sm transition hover:scale-105" aria-label="پخش یا توقف">
         ${icon('play', 'w-4 h-4')}
       </button>
       <div class="flex-1 min-w-0">
@@ -1979,7 +1982,7 @@ function renderMusic() {
                 ${detailLinkHtml('music', m, 'صفحه‌ی اثر')}
                 ${musicDownloadBtnHtml(m)}
                 ${shareBtnHtml('music', m)}
-                <button onclick="handleLike('music', '${escapeHtml(m.id)}', this)" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-rose-50 dark:bg-rose-950/50 text-rose-600 hover:bg-rose-100 font-bold transition">${icon('heart', 'w-3.5 h-3.5')}<span>${toFaNum(m.likes || 0)}</span></button>
+                <button aria-label="پسندیدن" onclick="handleLike('music', '${escapeHtml(m.id)}', this)" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-rose-50 dark:bg-rose-950/50 text-rose-600 hover:bg-rose-100 font-bold transition">${icon('heart', 'w-3.5 h-3.5')}<span>${toFaNum(m.likes || 0)}</span></button>
               </div>
             </div>
             ${renderCommentsBox('music', m.id)}
@@ -2025,7 +2028,7 @@ function renderPoems() {
             <button onclick="copyPoem('${escapeHtml(p.id)}')" title="کپی متن شعر" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-[#F2F6F4] dark:bg-emerald-950 hover:bg-emerald-100 dark:hover:bg-emerald-900 text-slate-700 dark:text-emerald-200 text-xs font-bold transition">${icon('copy', 'w-3.5 h-3.5')}<span>کپی</span></button>
             ${detailLinkHtml('poems', p, 'صفحه‌ی شعر')}
             ${shareBtnHtml('poems', p)}
-            <button onclick="handleLike('poem', '${escapeHtml(p.id)}', this)" class="inline-flex items-center gap-1.5 text-xs px-3 py-1.5 rounded-xl bg-rose-50 dark:bg-rose-950/50 text-rose-600 hover:bg-rose-100 font-bold transition">${icon('heart', 'w-3.5 h-3.5')}<span>${toFaNum(p.likes || 0)}</span></button>
+            <button aria-label="پسندیدن" onclick="handleLike('poem', '${escapeHtml(p.id)}', this)" class="inline-flex items-center gap-1.5 text-xs px-3 py-1.5 rounded-xl bg-rose-50 dark:bg-rose-950/50 text-rose-600 hover:bg-rose-100 font-bold transition">${icon('heart', 'w-3.5 h-3.5')}<span>${toFaNum(p.likes || 0)}</span></button>
           </div>
         </div>
         ${renderCommentsBox('poem', p.id)}
@@ -2060,7 +2063,7 @@ function renderVideos() {
           <div class="flex items-center gap-1.5">
             ${detailLinkHtml('videos', v, 'صفحه‌ی ویدیو')}
             ${shareBtnHtml('videos', v)}
-            <button onclick="handleLike('video', '${escapeHtml(v.id)}', this)" class="inline-flex items-center gap-1.5 text-xs px-3 py-1.5 rounded-xl bg-rose-50 dark:bg-rose-950/50 text-rose-600 hover:bg-rose-100 font-bold transition">${icon('heart', 'w-3.5 h-3.5')}<span>${toFaNum(v.likes || 0)}</span></button>
+            <button aria-label="پسندیدن" onclick="handleLike('video', '${escapeHtml(v.id)}', this)" class="inline-flex items-center gap-1.5 text-xs px-3 py-1.5 rounded-xl bg-rose-50 dark:bg-rose-950/50 text-rose-600 hover:bg-rose-100 font-bold transition">${icon('heart', 'w-3.5 h-3.5')}<span>${toFaNum(v.likes || 0)}</span></button>
           </div>
         </div>
       </div>
@@ -2086,13 +2089,13 @@ function renderNotesTagFilter() {
   const allBtnCls = CURRENT_NOTE_TAG === 'all'
     ? 'px-3 py-1 rounded-full bg-[#0D2B27] text-white dark:bg-emerald-400 dark:text-[#071917]'
     : 'px-3 py-1 rounded-full bg-[#F2F6F4] dark:bg-emerald-950/70 text-slate-600 dark:text-emerald-100 hover:bg-emerald-100/70';
-  wrap.innerHTML = `<button onclick="setNoteTagFilter('all')" class="${allBtnCls} transition">همه موضوعات</button>` +
+  wrap.innerHTML = `<button onclick="setNoteTagFilter('all')" aria-pressed="${!CURRENT_NOTE_TAG || CURRENT_NOTE_TAG === 'all'}" class="${allBtnCls} transition">همه موضوعات</button>` +
     tags.map(t => {
       const active = CURRENT_NOTE_TAG === t;
       const cls = active
         ? 'px-3 py-1 rounded-full bg-[#0D2B27] text-white dark:bg-emerald-400 dark:text-[#071917]'
         : 'px-3 py-1 rounded-full bg-[#F2F6F4] dark:bg-emerald-950/70 text-slate-600 dark:text-emerald-100 hover:bg-emerald-100/70';
-      return `<button onclick="setNoteTagFilter('${escapeHtml(t)}')" class="${cls} transition">${escapeHtml(t)}</button>`;
+      return `<button onclick="setNoteTagFilter('${escapeHtml(t)}')" aria-pressed="${CURRENT_NOTE_TAG === t}" class="${cls} transition">${escapeHtml(t)}</button>`;
     }).join('');
 }
 
@@ -2124,7 +2127,7 @@ function renderNotes() {
           <div class="flex items-center gap-1.5 text-xs text-slate-500">
             <span class="inline-flex items-center gap-1">${icon('eye', 'w-3.5 h-3.5')}<span id="views-notes-${escapeHtml(n.id)}">${toFaNum(n.views || 0)}</span></span>
             ${shareBtnHtml('notes', n)}
-            <button onclick="handleLike('note', '${escapeHtml(n.id)}', this)" class="inline-flex items-center gap-1.5 text-xs px-3 py-1.5 rounded-xl bg-rose-50 dark:bg-rose-950/50 text-rose-600 font-bold transition">${icon('heart', 'w-3.5 h-3.5')}<span>${toFaNum(n.likes || 0)}</span></button>
+            <button aria-label="پسندیدن" onclick="handleLike('note', '${escapeHtml(n.id)}', this)" class="inline-flex items-center gap-1.5 text-xs px-3 py-1.5 rounded-xl bg-rose-50 dark:bg-rose-950/50 text-rose-600 font-bold transition">${icon('heart', 'w-3.5 h-3.5')}<span>${toFaNum(n.likes || 0)}</span></button>
           </div>
         </div>
         ${renderCommentsBox('note', n.id)}
@@ -2364,6 +2367,7 @@ function selectAdminTab(tab) {
   resetAdminModalFeedback();
   document.querySelectorAll('.adm-tab').forEach(btn => {
     const active = btn.dataset.admtab === tab;
+    btn.setAttribute('aria-pressed', active ? 'true' : 'false');
     btn.className = active
       ? 'adm-tab is-active px-3 py-2 rounded-xl bg-[#0D2B27] text-white dark:bg-emerald-400 dark:text-[#071917]'
       : 'adm-tab px-3 py-2 rounded-xl bg-[#F2F6F4] dark:bg-emerald-950/70';
