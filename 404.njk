@@ -12,6 +12,7 @@ eleventyExcludeFromCollections: true
   <link rel="icon" type="image/jpeg" href="/profile.jpg" />
   <link rel="stylesheet" href="/assets/styles.css?v={{ buildVersion }}" />
   <script>(function(){var t='glass';try{t=localStorage.getItem('siteTemplate')||'glass';}catch(e){}if(['glass','paper','noir','dawn'].indexOf(t)<0)t='glass';document.documentElement.setAttribute('data-template',t);if(localStorage.theme==='dark')document.documentElement.classList.add('dark');})();</script>
+  <script>(function(){fetch('https://script.google.com/macros/s/AKfycbymm-pXFjkeSM4dLrL9VOTdf8ii4b2J7py4qZY_A9RA1AG1usrYVms5v6rlyMGmxL9OZQ/exec').then(function(r){return r.json()}).then(function(j){var c=(j&&j.data&&j.data.contacts)||[];for(var i=0;i<c.length;i++){if(c[i]&&c[i].title==='__site_template__'){var t=String(c[i].url||'').trim().toLowerCase();if(['glass','paper','noir','dawn'].indexOf(t)>=0){document.documentElement.setAttribute('data-template',t);try{localStorage.setItem('siteTemplate',t)}catch(e){}}break}}}).catch(function(){})})();</script>
 </head>
 <body class="paper-bg font-sans text-slate-800 min-h-screen flex items-center justify-center p-6">
   <main class="app-shell glass-panel max-w-md w-full text-center space-y-4 rounded-[28px] p-10">
